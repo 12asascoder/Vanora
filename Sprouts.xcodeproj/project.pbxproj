@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B7C2A0013081D2DC00FEE642 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = B7C2A0033081D2DC00FEE642 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		478630613081D2DC00FEE640 /* Sprouts.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sprouts.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -22,6 +26,7 @@
 		4786305E3081D2DC00FEE640 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				B7C2A0013081D2DC00FEE642 /* Supabase in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -63,6 +68,9 @@
 				478630633081D2DC00FEE640 /* Sprouts */,
 			);
 			name = Sprouts;
+			packageProductDependencies = (
+				B7C2A0033081D2DC00FEE642 /* Supabase */,
+			);
 			productName = Sprouts;
 			productReference = 478630613081D2DC00FEE640 /* Sprouts.app */;
 			productType = "com.apple.product-type.application";
@@ -93,6 +101,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A8F1E0013081D2DC00FEE641 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+				B7C2A0023081D2DC00FEE642 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 478630623081D2DC00FEE640 /* Products */;
@@ -259,6 +268,11 @@
 				DEVELOPMENT_TEAM = 5KDGWFU93T;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_DOCTOR_API_URL = "http://127.0.0.1:8000";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Sprouts uses the camera to photograph a plant for diagnosis.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Sprouts uses the microphone when you add a voice note about a plant.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Sprouts uses your photo library so you can choose a plant picture.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -291,6 +305,11 @@
 				DEVELOPMENT_TEAM = 5KDGWFU93T;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_DOCTOR_API_URL = "http://127.0.0.1:8000";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Sprouts uses the camera to photograph a plant for diagnosis.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Sprouts uses the microphone when you add a voice note about a plant.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Sprouts uses your photo library so you can choose a plant picture.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -343,6 +362,14 @@
 				minimumVersion = 0.65.1;
 			};
 		};
+		B7C2A0023081D2DC00FEE642 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 2.37.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -350,6 +377,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A8F1E0013081D2DC00FEE641 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		B7C2A0033081D2DC00FEE642 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7C2A0023081D2DC00FEE642 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
