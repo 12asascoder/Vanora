@@ -6,13 +6,11 @@
 	<string>http://10.9.243.150:8000</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 	</dict>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Sprouts needs local network access to send plant photos to the diagnosis server on your Mac.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp.</string>
