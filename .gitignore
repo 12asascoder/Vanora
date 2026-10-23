@@ -1,4 +1,9 @@
+<<<<<<< Updated upstream
 backend/data
+=======
+backend/.venv/
+backend/data/
+>>>>>>> Stashed changes
 __pycache__/
 .DS_Store
 *.pyc
