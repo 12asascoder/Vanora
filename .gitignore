@@ -1,0 +1,6 @@
+backend/.venv/
+backend/data/
+__pycache__/
+.DS_Store
+*.pyc
+Sprouts.xcodeproj/project.xcworkspace/xcuserdata/
