@@ -7,9 +7,27 @@ protocol DoctorService {
     func startPlan(for diagnosis: Diagnosis) async throws -> RecoveryTrack
 }
 
-enum DoctorServiceError: Error {
+enum DoctorServiceError: LocalizedError {
     case unavailable
     case notSure
+    case badURL
+    case badStatus(Int)
+    case decodeFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .unavailable:
+            return "The diagnosis service is unavailable."
+        case .notSure:
+            return "Not sure yet."
+        case .badURL:
+            return "DOCTOR_API_URL is missing from the app Info.plist."
+        case .badStatus(let code):
+            return "Diagnosis server returned HTTP \(code)."
+        case .decodeFailed:
+            return "The diagnosis response could not be read."
+        }
+    }
 }
 
 struct EmptyDoctorService: DoctorService {
@@ -49,12 +67,15 @@ private struct WireDiagnosis: Decodable {
 
 private struct WireTask: Decodable {
     var title: String
+    var detail: String?
     var isDone: Bool
     var sourceName: String
+    var day: Int?
 }
 
 private struct WireTrack: Decodable {
     var plantName: String
+    var diseaseName: String?
     var day: Int
     var totalDays: Int
     var doneCount: Int
@@ -79,15 +100,19 @@ struct LiveDoctorService: DoctorService {
         let payload = imageBody(imageData, notes)
         let (data, response) = try await session.upload(for: request, from: payload)
         try check(response)
-        let wire = try decoder.decode(WireDiagnosis.self, from: data)
-        return Diagnosis(
-            plantName: wire.plantName,
-            confidence: wire.confidence,
-            diseaseName: wire.diseaseName,
-            explanation: wire.explanation,
-            steps: wire.steps.map(step(from:)),
-            isUnsure: wire.isUnsure
-        )
+        do {
+            let wire = try decoder.decode(WireDiagnosis.self, from: data)
+            return Diagnosis(
+                plantName: wire.plantName,
+                confidence: wire.confidence,
+                diseaseName: wire.diseaseName,
+                explanation: wire.explanation,
+                steps: wire.steps.map(step(from:)),
+                isUnsure: wire.isUnsure
+            )
+        } catch {
+            throw DoctorServiceError.decodeFailed
+        }
     }
 
     func startPlan(for diagnosis: Diagnosis) async throws -> RecoveryTrack {
@@ -98,16 +123,26 @@ struct LiveDoctorService: DoctorService {
         request.httpBody = try JSONSerialization.data(withJSONObject: planBody(diagnosis))
         let (data, response) = try await session.data(for: request)
         try check(response)
-        let wire = try decoder.decode(WireTrack.self, from: data)
-        return RecoveryTrack(
-            plantName: wire.plantName,
-            day: wire.day,
-            totalDays: wire.totalDays,
-            doneCount: wire.doneCount,
-            totalTasks: wire.totalTasks,
-            tasks: wire.tasks.map(task(from:)),
-            photos: []
-        )
+        do {
+            let wire = try decoder.decode(WireTrack.self, from: data)
+            var track = RecoveryTrack(
+                plantName: wire.plantName,
+                day: wire.day,
+                totalDays: wire.totalDays,
+                doneCount: wire.doneCount,
+                totalTasks: wire.totalTasks,
+                tasks: wire.tasks.map(task(from:)),
+                photos: [],
+                issue: wire.diseaseName ?? diagnosis.diseaseName
+            )
+            for index in track.tasks.indices {
+                let scheduled = track.tasks[index].day
+                track.tasks[index].when = scheduled == track.day ? "Today" : "Day \(scheduled)"
+            }
+            return track
+        } catch {
+            throw DoctorServiceError.decodeFailed
+        }
     }
 }
 
@@ -120,24 +155,26 @@ private var decoder: JSONDecoder {
 }
 
 private func apiURL(_ path: String) throws -> URL {
-    guard
-        let text = Bundle.main.object(forInfoDictionaryKey: "DOCTOR_API_URL") as? String,
-        let url = URL(string: text)
-    else {
-        throw DoctorServiceError.unavailable
+    let text = Bundle.main.object(forInfoDictionaryKey: "DOCTOR_API_URL") as? String
+    guard let text, let base = URL(string: text) else {
+        throw DoctorServiceError.badURL
     }
-    return url.appendingPathComponent(path)
+    return base.appendingPathComponent(path)
 }
 
 private func check(_ response: URLResponse) throws {
-    guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+    guard let http = response as? HTTPURLResponse else {
         throw DoctorServiceError.unavailable
+    }
+    guard (200..<300).contains(http.statusCode) else {
+        throw DoctorServiceError.badStatus(http.statusCode)
     }
 }
 
 private func imageRequest(_ url: URL) -> URLRequest {
     var request = URLRequest(url: url)
     request.httpMethod = "POST"
+    request.timeoutInterval = 60
     let header = "multipart/form-data; boundary=\(boundary)"
     request.setValue(header, forHTTPHeaderField: "Content-Type")
     return request
@@ -171,19 +208,28 @@ private func step(from wire: WireStep) -> CareStep {
 }
 
 private func task(from wire: WireTask) -> RecoveryTask {
-    RecoveryTask(id: UUID(), title: wire.title, isDone: wire.isDone, sourceName: wire.sourceName)
+    RecoveryTask(
+        id: UUID(),
+        title: wire.title,
+        detail: wire.detail ?? "",
+        isDone: wire.isDone,
+        sourceName: wire.sourceName,
+        day: wire.day ?? 1
+    )
 }
 
 private func planBody(_ diagnosis: Diagnosis) -> [String: Any] {
     let steps = diagnosis.steps.map { step in
         [
             "title": step.title,
+            "detail": step.detail,
             "source_name": step.sourceName,
             "source_url": step.sourceURL
         ]
     }
     return [
         "plant_name": diagnosis.plantName,
+        "disease_name": diagnosis.diseaseName,
         "is_unsure": diagnosis.isUnsure,
         "steps": steps
     ]

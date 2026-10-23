@@ -1,134 +1,5 @@
 import Foundation
 
-enum DoctorRoute: Hashable {
-    case camera
-    case detected
-    case analysing
-    case diagnosis
-    case planStarted
-    case recovery
-}
-
-enum DoctorPhase: Equatable {
-    case idle
-    case capturing
-    case detected
-    case analysing
-    case result
-    case tracking
-    case failed
-}
-
-struct DiagnosisSummary: Identifiable, Hashable {
-    var id: UUID
-    var plantName: String
-    var issue: String
-    var status: String
-    var when: String = ""
-}
-
-struct CareStep: Identifiable, Hashable {
-    var id: UUID
-    var order: Int
-    var title: String
-    var detail: String
-    var sourceName: String
-    var sourceURL: String
-}
-
-struct Diagnosis: Hashable {
-    var plantName: String
-    var confidence: Double
-    var diseaseName: String
-    var explanation: String
-    var steps: [CareStep]
-    var isUnsure: Bool
-    var scannedDetail: String = ""
-    var issueNote: String = ""
-}
-
-struct GardenPlant: Identifiable, Hashable {
-    var id: UUID
-    var name: String
-    var room: String
-}
-
-struct RecoveryTask: Identifiable, Hashable {
-    var id: UUID
-    var title: String
-    var isDone: Bool
-    var sourceName: String
-    var when: String = ""
-}
-
-struct ProgressPhoto: Identifiable, Hashable {
-    var id: UUID
-    var dayLabel: String
-    var imageData: Data?
-}
-
-struct RecoveryTrack: Hashable {
-    var plantName: String
-    var day: Int
-    var totalDays: Int
-    var doneCount: Int
-    var totalTasks: Int
-    var tasks: [RecoveryTask]
-    var photos: [ProgressPhoto]
-    var issue: String = ""
-}
-
-struct HomeTask: Identifiable, Hashable {
-    var id: UUID
-    var title: String
-    var detail: String
-}
-
-struct HomePlant: Identifiable, Hashable {
-    var id: UUID
-    var name: String
-    var detail: String
-    var action: String
-    var alert: String = ""
-}
-
-struct HomeContent {
-    var name: String
-    var place: String
-    var temperature: String
-    var condition: String
-    var humidity: String = ""
-    var streakDays: Int
-    var tasksLeft: Int
-    var tasks: [HomeTask]
-    var plants: [HomePlant]
-    var careNote: String = ""
-
-    static let empty = HomeContent(
-        name: "",
-        place: "",
-        temperature: "",
-        condition: "",
-        humidity: "",
-        streakDays: 0,
-        tasksLeft: 0,
-        tasks: [],
-        plants: [],
-        careNote: ""
-    )
-}
-
-struct DetectedDraft {
-    var photo: Data?
-    var plantName: String
-    var confidence: Double
-    var rooms: [GardenPlant]
-    var selectedRoomID: UUID?
-    var notes: String
-    var isLoading: Bool
-    var errorMessage: String?
-}
-
 @Observable
 final class DoctorModel {
     var path: [DoctorRoute] = []
@@ -151,20 +22,28 @@ final class DoctorModel {
 
     init(service: any DoctorService = LiveDoctorService()) {
         self.service = service
+        recent = RecentDiagnosesStore.load()
     }
 
     func loadRecent() async {
         isLoadingRecent = true
         recentError = nil
+        // Prefer local history so listings show after a scan on-device.
+        recent = RecentDiagnosesStore.load()
         do {
-            recent = try await service.recentDiagnoses()
+            let remote = try await service.recentDiagnoses()
+            if remote.isEmpty == false {
+                recent = RecentDiagnosesStore.merge(remote, onto: recent)
+                RecentDiagnosesStore.save(recent)
+            }
             gardenPlants = try await service.gardenPlants()
             isLoadingRecent = false
         } catch {
-            recent = []
             gardenPlants = []
             isLoadingRecent = false
-            recentError = "Your diagnoses could not be loaded."
+            if recent.isEmpty {
+                recentError = "Your diagnoses could not be loaded."
+            }
         }
     }
 
@@ -211,12 +90,15 @@ final class DoctorModel {
         do {
             let result = try await service.diagnose(imageData: photoData ?? Data(), notes: notes)
             diagnosis = checked(result)
+            if let diagnosis, diagnosis.isUnsure == false {
+                rememberDiagnosis(diagnosis)
+            }
             phase = .result
             path = [.detected, .diagnosis]
             Haptics.success()
         } catch {
             phase = .failed
-            failureMessage = "Not sure yet. Take a clearer photo and try again."
+            failureMessage = diagnoseFailureMessage(error)
         }
     }
 
@@ -227,13 +109,22 @@ final class DoctorModel {
             return
         }
         do {
-            track = try await service.startPlan(for: diagnosis)
+            let remote = try await service.startPlan(for: diagnosis)
+            let plan = LocalRecoveryBuilder.prepared(remote)
+            track = plan
+            recent = RecentDiagnosesStore.withTrack(plan, onto: recent)
+            RecentDiagnosesStore.save(recent)
             phase = .tracking
             path = [.diagnosis, .planStarted]
             Haptics.success()
         } catch {
-            failureMessage = "The recovery plan could not be saved."
-            phase = .failed
+            let local = LocalRecoveryBuilder.track(from: diagnosis)
+            track = local
+            recent = RecentDiagnosesStore.withTrack(local, onto: recent)
+            RecentDiagnosesStore.save(recent)
+            phase = .tracking
+            path = [.diagnosis, .planStarted]
+            Haptics.success()
         }
     }
 
@@ -243,6 +134,52 @@ final class DoctorModel {
         }
         path = [.planStarted, .recovery]
         Haptics.tap()
+    }
+
+    @MainActor
+    func openRecent(_ summary: DiagnosisSummary) async {
+        Haptics.tap()
+        failureMessage = ""
+        recentError = nil
+
+        if let saved = summary.track {
+            presentTrack(saved, for: summary)
+            return
+        }
+
+        if let savedDiagnosis = summary.diagnosis, savedDiagnosis.isUnsure == false {
+            diagnosis = savedDiagnosis
+            do {
+                let remote = try await service.startPlan(for: savedDiagnosis)
+                presentTrack(remote, for: summary)
+                return
+            } catch {
+                // Fall through to a local plan so the card still opens offline.
+            }
+            presentTrack(LocalRecoveryBuilder.track(from: savedDiagnosis), for: summary)
+            return
+        }
+
+        presentTrack(LocalRecoveryBuilder.track(from: summary), for: summary)
+    }
+
+    @MainActor
+    private func presentTrack(_ plan: RecoveryTrack, for summary: DiagnosisSummary) {
+        let ready = LocalRecoveryBuilder.prepared(plan)
+        track = ready
+        if let index = recent.firstIndex(where: { $0.id == summary.id }) {
+            recent[index].track = ready
+            recent[index].status = ready.statusLabel
+            recent[index].plantName = ready.plantName.isEmpty
+                ? recent[index].plantName
+                : ready.plantName
+        } else {
+            recent = RecentDiagnosesStore.withTrack(ready, onto: recent)
+        }
+        RecentDiagnosesStore.save(recent)
+        phase = .tracking
+        path = [.recovery]
+        Haptics.success()
     }
 
     func scanAnother() {
@@ -261,18 +198,43 @@ final class DoctorModel {
         path.removeLast()
     }
 
+    func returnToDoctorHub() {
+        path = []
+        phase = .idle
+        Haptics.tap()
+    }
+
     private func checked(_ result: Diagnosis) -> Diagnosis {
         let tooLow = result.confidence < Theme.confidenceThreshold
         guard tooLow || result.isUnsure else {
             return result
         }
+        let explanation = result.explanation.isEmpty
+            ? "Not sure yet. Take a clearer photo of the affected leaf."
+            : result.explanation
         return Diagnosis(
             plantName: "",
             confidence: result.confidence,
             diseaseName: "",
-            explanation: "Not sure yet. Take a clearer photo of the affected leaf.",
+            explanation: explanation,
             steps: [],
             isUnsure: true
         )
+    }
+
+    private func diagnoseFailureMessage(_ error: Error) -> String {
+        if let service = error as? DoctorServiceError {
+            return service.localizedDescription
+        }
+        let detail = (error as NSError).localizedDescription
+        return "Could not reach the diagnosis server (\(detail)). "
+            + "Allow Local Network for Sprouts in Settings."
+    }
+
+    private func rememberDiagnosis(_ diagnosis: Diagnosis) {
+        var summary = RecentDiagnosesStore.summary(from: diagnosis)
+        summary.diagnosis = diagnosis
+        recent = RecentDiagnosesStore.merge([summary], onto: recent)
+        RecentDiagnosesStore.save(recent)
     }
 }

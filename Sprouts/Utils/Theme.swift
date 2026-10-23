@@ -57,6 +57,26 @@ struct SproutScreen<Content: View>: View {
     }
 }
 
+/// One continuous canvas: no separate header/footer chrome containers.
+struct SproutScrollScreen<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        SproutScreen {
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Theme.pad)
+                    .padding(.bottom, 24)
+            }
+            .scrollIndicators(.hidden)
+            .background(Color.clear)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
+    }
+}
+
 struct SproutCard<Content: View>: View {
     @Environment(\.colorScheme) private var scheme
     @ViewBuilder var content: Content
@@ -105,6 +125,7 @@ struct SproutTopBar: View {
                 .foregroundStyle(Theme.ink(scheme))
             Spacer()
         }
+        .background(Color.clear)
     }
 }
 
@@ -130,8 +151,7 @@ struct SproutStateMessage: View {
     var onRetry: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 16) {
-            ProudView(mood: .idle, size: 120)
+        VStack(spacing: 10) {
             Text(title)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.ink(scheme))
@@ -145,6 +165,7 @@ struct SproutStateMessage: View {
                     .buttonStyle(SproutButtonStyle())
             }
         }
+        .frame(maxWidth: .infinity, alignment: .center)
         .padding(Theme.pad)
     }
 }

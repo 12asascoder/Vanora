@@ -20,6 +20,8 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from PIL import Image
 from torchvision import models, transforms
 
+from api.disease_profiles import description_for
+
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "data" / "models"
 KNOWLEDGE = ROOT / "data" / "knowledge" / "accepted.jsonl"
@@ -75,21 +77,37 @@ def split_label(label: str) -> tuple[str, str]:
     return host, disease
 
 
-def sourced_steps(disease_name: str) -> list[dict]:
-    if not KNOWLEDGE.exists():
+def _norm(text: str) -> str:
+    return " ".join(
+        text.lower().replace("_", " ").replace("(", " ").replace(")", " ").split()
+    )
+
+
+def knowledge_rows(disease_name: str) -> list[dict]:
+    if not KNOWLEDGE.exists() or not disease_name.strip():
         return []
-    steps = []
-    needle = disease_name.lower()
+    if _norm(disease_name) == "healthy":
+        return []
+    rows = []
+    needle = _norm(disease_name)
     for line in KNOWLEDGE.read_text().splitlines():
         if not line.strip():
             continue
         row = json.loads(line)
         if row.get("kind") != "cure":
             continue
-        if needle not in row.get("disease_name", "").lower():
-            continue
         if not row.get("licence") or not row.get("source_url"):
             continue
+        label = _norm(row.get("disease_name", ""))
+        if needle not in label and label not in needle:
+            continue
+        rows.append(row)
+    return rows
+
+
+def sourced_steps(disease_name: str) -> list[dict]:
+    steps = []
+    for row in knowledge_rows(disease_name):
         steps.append(
             {
                 "order": len(steps) + 1,
@@ -100,6 +118,59 @@ def sourced_steps(disease_name: str) -> list[dict]:
             }
         )
     return steps
+
+
+def protocol_days_for(disease_name: str, step_count: int) -> int:
+    for row in knowledge_rows(disease_name):
+        days = row.get("protocol_days")
+        if isinstance(days, int) and days >= 3:
+            return days
+    return max(7, step_count * 2)
+
+
+def schedule_recovery_tasks(steps: list[dict], total_days: int) -> list[dict]:
+    """Spread curated steps across the protocol instead of finishing in one day."""
+    count = len(steps)
+    tasks = []
+    for index, step in enumerate(steps):
+        if count == 1:
+            day = 1
+        else:
+            day = 1 + int(round(index * (total_days - 1) / (count - 1)))
+            day = min(max(day, 1), total_days)
+        tasks.append(
+            {
+                "title": step.get("title", ""),
+                "detail": step.get("detail", ""),
+                "is_done": False,
+                "source_name": step.get("source_name", ""),
+                "source_url": step.get("source_url", ""),
+                "day": day,
+            }
+        )
+    # Every calendar day of the plan gets at least one check-in task.
+    filled_days = {task["day"] for task in tasks}
+    fallback = steps[0] if steps else {}
+    for day in range(1, total_days + 1):
+        if day in filled_days:
+            continue
+        tasks.append(
+            {
+                "title": "Scout and continue ongoing care",
+                "detail": (
+                    "Check new growth, keep airflow, and note whether symptoms "
+                    "are slowing. Recovery is measured across days, not one fix."
+                ),
+                "is_done": False,
+                "source_name": fallback.get("source_name", "Sprouts recovery protocol"),
+                "source_url": fallback.get(
+                    "source_url", "https://agritech.tnau.ac.in"
+                ),
+                "day": day,
+            }
+        )
+    tasks.sort(key=lambda task: (task["day"], task["title"]))
+    return tasks
 
 
 def persist(
@@ -212,15 +283,17 @@ async def diagnose(
     index, confidence = choose(probabilities, runtime["classes"], notes)
     host, disease = split_label(runtime["classes"][index])
     unsure = confidence < THRESHOLD
-    steps = [] if unsure else sourced_steps(disease)
+    healthy = _norm(disease) == "healthy"
+    steps = [] if unsure or healthy else sourced_steps(disease)
     if unsure:
         explanation = "Not sure yet. Take a clearer photo of the affected leaf."
         host = ""
         disease = ""
-    elif not steps:
-        explanation = "The photo matched a class, and no sourced care step is stored for it."
+    elif healthy:
+        explanation = "No disease detected. Keep normal watering, light, and hygiene for this plant."
     else:
-        explanation = "The care steps below are copied only from rows that name a source and a licence."
+        # Plain-language disease write-up for the Need Attention overlay.
+        explanation = description_for(disease)
     saved = persist(authorization, host, disease, confidence, unsure, notes)
     return {
         "plant_name": host,
@@ -237,24 +310,31 @@ async def diagnose(
 async def recovery(body: dict) -> dict:
     steps = body.get("steps") or []
     sourced = [step for step in steps if step.get("source_name") and step.get("source_url")]
+    disease_name = str(body.get("disease_name") or "")
     if body.get("is_unsure") or not sourced:
         raise HTTPException(
             status_code=422,
             detail="Not sure yet. A recovery plan needs sourced care steps.",
         )
-    tasks = []
-    for step in sourced:
-        tasks.append(
+    # Prefer the full curated protocol from knowledge when the disease is known.
+    knowledge = knowledge_rows(disease_name)
+    if len(knowledge) >= len(sourced):
+        sourced = [
             {
-                "title": step["title"],
-                "is_done": False,
-                "source_name": step["source_name"],
+                "title": row.get("title", ""),
+                "detail": row.get("detail", ""),
+                "source_name": row.get("source_name", ""),
+                "source_url": row.get("source_url", ""),
             }
-        )
+            for row in knowledge
+        ]
+    total_days = protocol_days_for(disease_name, len(sourced))
+    tasks = schedule_recovery_tasks(sourced, total_days)
     return {
         "plant_name": body.get("plant_name", ""),
+        "disease_name": disease_name,
         "day": 1,
-        "total_days": len(tasks),
+        "total_days": total_days,
         "done_count": 0,
         "total_tasks": len(tasks),
         "tasks": tasks,

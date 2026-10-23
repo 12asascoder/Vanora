@@ -28,8 +28,8 @@ struct AnalysingView: View {
     }
 
     var body: some View {
-        SproutScreen {
-            VStack(spacing: 20) {
+        SproutScrollScreen {
+            VStack(alignment: .leading, spacing: 20) {
                 HStack {
                     Spacer()
                     Button("Cancel", action: cancel)
@@ -53,9 +53,7 @@ struct AnalysingView: View {
                     scanning
                 }
             }
-            .padding(Theme.pad)
         }
-        .toolbar(.hidden, for: .navigationBar)
         .task {
             await runChecks()
         }
@@ -70,7 +68,9 @@ struct AnalysingView: View {
                         .frame(width: ripple ? 230 : 150, height: ripple ? 230 : 150)
                         .opacity(ripple ? 0.15 : 0.7)
                 }
-                ProudView(mood: .thinking, size: 180)
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(Theme.primary)
             }
             .frame(height: 240)
             Text(title)
@@ -95,13 +95,14 @@ struct AnalysingView: View {
                 .tint(Theme.primary)
                 .accessibilityLabel("Analysis progress")
         }
+        .frame(maxWidth: .infinity)
     }
 
     private var title: String {
         if let plantName, plantName.isEmpty == false {
-            return "Proud is checking your \(plantName)"
+            return "Checking your \(plantName)"
         }
-        return "Proud is checking your plant"
+        return "Checking your plant"
     }
 
     private var progress: Double {

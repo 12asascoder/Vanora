@@ -14,21 +14,25 @@ struct PlanStartedView: View {
     var dayCount: Int
     var taskCount: Int
     var onOpenTrack: () -> Void
+    var onBack: () -> Void
 
     @State private var burst = false
 
     private let pieces = [
-        ConfettiPiece(id: 0, offsetX: -110, offsetY: -30, color: .orange),
-        ConfettiPiece(id: 1, offsetX: 120, offsetY: -50, color: .pink),
-        ConfettiPiece(id: 2, offsetX: -70, offsetY: 40, color: .blue),
-        ConfettiPiece(id: 3, offsetX: 80, offsetY: 30, color: .yellow),
-        ConfettiPiece(id: 4, offsetX: 10, offsetY: -80, color: .mint),
-        ConfettiPiece(id: 5, offsetX: -130, offsetY: 10, color: .red)
+        ConfettiPiece(id: 0, offsetX: -92, offsetY: -78, color: Color(red: 0.35, green: 0.78, blue: 0.92)),
+        ConfettiPiece(id: 1, offsetX: 88, offsetY: -54, color: Color(red: 1, green: 0.45, blue: 0.55)),
+        ConfettiPiece(id: 2, offsetX: -78, offsetY: 18, color: Color(red: 1, green: 0.55, blue: 0.28)),
+        ConfettiPiece(id: 3, offsetX: 96, offsetY: 28, color: Color(red: 1, green: 0.78, blue: 0.28)),
+        ConfettiPiece(id: 4, offsetX: -108, offsetY: -18, color: Color(red: 0.95, green: 0.32, blue: 0.32)),
+        ConfettiPiece(id: 5, offsetX: 42, offsetY: -96, color: Color(red: 0.45, green: 0.72, blue: 1))
     ]
 
     var body: some View {
         SproutScreen {
-            VStack(spacing: 22) {
+            VStack(spacing: 0) {
+                SproutTopBar(title: "Plan Started", backTitle: "Back", onBack: goBack)
+                    .padding(.horizontal, Theme.pad)
+                    .padding(.top, 8)
                 if plantName.isEmpty && dayCount == 0 {
                     SproutStateMessage(
                         title: "No plan yet",
@@ -36,64 +40,124 @@ struct PlanStartedView: View {
                         retryTitle: nil,
                         onRetry: nil
                     )
+                    Spacer()
                 } else if dayCount == 0 && taskCount == 0 && plantName == "…" {
                     ProgressView("Saving the plan")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: 220)
+                    Spacer()
                 } else {
+                    Spacer(minLength: 12)
                     celebration
-                    Button("Open Recovery Track", action: open)
-                        .buttonStyle(SproutButtonStyle())
+                    Spacer(minLength: 12)
+                    stats
+                        .padding(.horizontal, Theme.pad)
+                    Button(action: open) {
+                        Label("Open Recovery Track", systemImage: "leaf.fill")
+                    }
+                    .buttonStyle(SproutButtonStyle())
+                    .padding(.horizontal, Theme.pad)
+                    .padding(.top, 16)
+                    .padding(.bottom, 18)
                 }
             }
-            .padding(Theme.pad)
         }
-        .toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: play)
     }
 
     private var celebration: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 22) {
             ZStack {
                 if reduceMotion == false {
                     ForEach(pieces) { piece in
                         RoundedRectangle(cornerRadius: 3)
                             .fill(piece.color)
-                            .frame(width: 10, height: 14)
+                            .frame(width: 11, height: 16)
+                            .rotationEffect(.degrees(burst ? Double(piece.id * 28) : 0))
                             .offset(x: burst ? piece.offsetX : 0, y: burst ? piece.offsetY : 0)
                             .opacity(burst ? 1 : 0)
                     }
                 }
-                ProudView(mood: .happy, size: 190)
+                Circle()
+                    .fill(Theme.chip.opacity(0.55))
+                    .frame(width: 168, height: 168)
+                Circle()
+                    .fill(Theme.chip)
+                    .frame(width: 132, height: 132)
+                Circle()
+                    .fill(Theme.primary)
+                    .frame(width: 96, height: 96)
+                    .overlay {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 40, weight: .bold))
+                            .foregroundStyle(Theme.chip)
+                    }
             }
-            .frame(height: 280)
-            .accessibilityElement(children: .combine)
-            Text("Recovery plan started")
-                .font(.title.weight(.bold))
+            .frame(height: 210)
+            .accessibilityHidden(true)
+
+            Text("Recovery plan\nstarted")
+                .font(.largeTitle.weight(.bold))
                 .foregroundStyle(Theme.ink(scheme))
                 .multilineTextAlignment(.center)
-            Text(summary)
+            Text(blurb)
                 .font(.body)
                 .foregroundStyle(Theme.muted(scheme))
-            Text("+20 XP")
-                .font(.headline)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Theme.chip, in: Capsule())
-                .foregroundStyle(Theme.primary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
         }
-        .frame(maxHeight: .infinity)
     }
 
-    private var summary: String {
+    private var stats: some View {
+        HStack(spacing: 10) {
+            statCard(symbol: "calendar", value: "\(dayCount)", label: "days", fill: Theme.card(scheme))
+            statCard(
+                symbol: "line.3.horizontal.decrease",
+                value: "\(taskCount)",
+                label: "care tasks",
+                fill: Theme.card(scheme)
+            )
+            statCard(symbol: "bolt.fill", value: "+20", label: "XP", fill: Theme.primary, light: true)
+        }
+    }
+
+    private func statCard(
+        symbol: String,
+        value: String,
+        label: String,
+        fill: Color,
+        light: Bool = false
+    ) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(light ? Theme.chip : Theme.primary)
+            Text(value)
+                .font(.title.weight(.bold))
+                .foregroundStyle(light ? Color.white : Theme.ink(scheme))
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(light ? Color.white.opacity(0.85) : Theme.muted(scheme))
+        }
+        .frame(maxWidth: .infinity, minHeight: 118)
+        .background(fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: .black.opacity(light || scheme == .dark ? 0 : 0.05), radius: 8, y: 3)
+    }
+
+    private var blurb: String {
         let name = plantName.isEmpty ? "Your plant" : plantName
-        return "\(name) · \(dayCount) days · \(taskCount) care tasks"
+        return "\(name) has \(dayCount) days to bounce back. One small task at a time."
+    }
+
+    private func goBack() {
+        Haptics.tap()
+        onBack()
     }
 
     private func play() {
         guard reduceMotion == false, plantName.isEmpty == false else {
             return
         }
-        withAnimation(.spring(duration: 0.8)) {
+        withAnimation(.spring(duration: 0.85)) {
             burst = true
         }
     }
@@ -105,11 +169,7 @@ struct PlanStartedView: View {
 }
 
 #if DEBUG
-#Preview("Plan empty") {
-    PlanStartedView(plantName: "", dayCount: 0, taskCount: 0, onOpenTrack: {})
-}
-
-#Preview("Plan loading") {
-    PlanStartedView(plantName: "…", dayCount: 0, taskCount: 0, onOpenTrack: {})
+#Preview("Plan grape") {
+    PlanStartedView(plantName: "Grape", dayCount: 21, taskCount: 21, onOpenTrack: {}, onBack: {})
 }
 #endif

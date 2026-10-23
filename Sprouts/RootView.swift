@@ -17,10 +17,12 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             tabContent
-            tabBar
-                .padding(.horizontal, Theme.pad)
-                .padding(.top, 6)
-                .padding(.bottom, 15)
+            if showsTabBar {
+                tabBar
+                    .padding(.horizontal, Theme.pad)
+                    .padding(.top, 6)
+                    .padding(.bottom, 15)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.canvas(scheme).ignoresSafeArea())
@@ -28,6 +30,10 @@ struct RootView: View {
         .sheet(isPresented: $showAdd) {
             addSheet
         }
+    }
+
+    private var showsTabBar: Bool {
+        tab != .doctor || doctor.path.isEmpty
     }
 
     @ViewBuilder
@@ -59,7 +65,7 @@ struct RootView: View {
     }
 
     private func emptyTab(title: String, message: String) -> some View {
-        SproutScreen {
+        SproutScrollScreen {
             SproutStateMessage(title: title, message: message, retryTitle: nil, onRetry: nil)
         }
     }
@@ -75,15 +81,17 @@ struct RootView: View {
             .padding(6)
             .background(Theme.card(scheme), in: Capsule())
             .shadow(color: .black.opacity(0.08), radius: 16, y: 6)
-            Button(action: addPlant) {
-                Image(systemName: "plus")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 58, height: 58)
-                    .background(Theme.primary, in: Circle())
-                    .shadow(color: Theme.primary.opacity(0.25), radius: 8, y: 4)
+            if tab == .home {
+                Button(action: addPlant) {
+                    Image(systemName: "plus")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 58, height: 58)
+                        .background(Theme.primary, in: Circle())
+                        .shadow(color: Theme.primary.opacity(0.25), radius: 8, y: 4)
+                }
+                .accessibilityLabel("Add plant")
             }
-            .accessibilityLabel("Add plant")
         }
     }
 
@@ -122,16 +130,13 @@ struct RootView: View {
     }
 
     private var addSheet: some View {
-        SproutScreen {
-            VStack(spacing: 16) {
-                SproutStateMessage(
-                    title: "Add a plant",
-                    message: "Nothing is saved yet. Plants appear after your garden is connected.",
-                    retryTitle: "Close",
-                    onRetry: { showAdd = false }
-                )
-            }
-            .padding(Theme.pad)
+        SproutScrollScreen {
+            SproutStateMessage(
+                title: "Add a plant",
+                message: "Nothing is saved yet. Plants appear after your garden is connected.",
+                retryTitle: "Close",
+                onRetry: { showAdd = false }
+            )
         }
         .presentationDetents([.medium])
     }

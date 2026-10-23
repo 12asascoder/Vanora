@@ -8,26 +8,23 @@ struct DoctorView: View {
     var onDiagnose: () -> Void
     var onPhoto: (Data) -> Void
     var onRetry: () -> Void
+    var onOpenRecent: (DiagnosisSummary) -> Void
 
     @State private var pickedPhoto: PhotosPickerItem?
 
     var body: some View {
-        SproutScreen {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Plant Diagnosis")
-                        .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(Theme.ink(scheme))
-                    uploadCard
-                    Button(action: diagnose) {
-                        Text("Diagnose a Plant")
-                    }
-                    .buttonStyle(SproutButtonStyle())
-                    .accessibilityHint("Opens the camera")
-                    recentSection
+        SproutScrollScreen {
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Plant Diagnosis")
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundStyle(Theme.ink(scheme))
+                uploadCard
+                Button(action: diagnose) {
+                    Text("Diagnose a Plant")
                 }
-                .padding(Theme.pad)
-                .padding(.bottom, 12)
+                .buttonStyle(SproutButtonStyle())
+                .accessibilityHint("Opens the camera")
+                recentSection
             }
         }
         .onChange(of: pickedPhoto) { _, item in
@@ -93,10 +90,11 @@ struct DoctorView: View {
     }
 
     private var recentSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .center, spacing: 12) {
             Text("Recent Diagnoses")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(Theme.ink(scheme))
+                .frame(maxWidth: .infinity, alignment: .leading)
             if status.isLoading {
                 ProgressView("Loading diagnoses")
                     .frame(maxWidth: .infinity, minHeight: 160)
@@ -107,6 +105,7 @@ struct DoctorView: View {
                     retryTitle: "Try again",
                     onRetry: onRetry
                 )
+                .frame(maxWidth: .infinity, minHeight: 160)
             } else if recent.isEmpty {
                 SproutStateMessage(
                     title: "No diagnoses yet",
@@ -114,45 +113,43 @@ struct DoctorView: View {
                     retryTitle: nil,
                     onRetry: nil
                 )
+                .frame(maxWidth: .infinity, minHeight: 160)
             } else {
-                ForEach(recent) { item in
-                    diagnosisRow(item)
+                VStack(alignment: .center, spacing: 12) {
+                    ForEach(recent) { item in
+                        diagnosisRow(item)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                onOpenRecent(item)
+                            }
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityHint("Opens the recovery track")
+                    }
                 }
+                .frame(maxWidth: .infinity)
             }
         }
     }
 
     private func diagnosisRow(_ item: DiagnosisSummary) -> some View {
         SproutCard {
-            HStack(alignment: .center, spacing: 12) {
+            HStack(spacing: 12) {
                 Image(systemName: "leaf.fill")
-                    .foregroundStyle(Theme.primary)
-                    .frame(width: 58, height: 58)
-                    .background(Theme.chip, in: RoundedRectangle(cornerRadius: 16))
+                    .foregroundStyle(Theme.chip)
+                    .frame(width: 40, height: 40)
+                    .background(Theme.primary, in: Circle())
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.plantName)
-                        .font(.headline)
-                        .foregroundStyle(Theme.ink(scheme))
-                    Text(item.issue)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.issue)
-                    if item.when.isEmpty == false {
-                        Text(item.when)
-                            .font(.caption)
-                            .foregroundStyle(Theme.muted(scheme))
-                    }
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 8) {
-                    statusChip(item)
-                    Text("View  ›")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Theme.muted(scheme))
-                }
+                Text(item.plantName)
+                    .font(.headline)
+                    .foregroundStyle(Theme.ink(scheme))
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                statusChip(item)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(item.plantName), \(item.status)")
     }
 
     private func improving(_ item: DiagnosisSummary) -> Bool {
@@ -199,12 +196,18 @@ struct DoctorFlowView: View {
                 status: ScreenStatus(isLoading: model.isLoadingRecent, errorMessage: model.recentError),
                 onDiagnose: { model.openCamera() },
                 onPhoto: { model.usePhoto($0) },
-                onRetry: { Task { await model.loadRecent() } }
+                onRetry: { Task { await model.loadRecent() } },
+                onOpenRecent: { item in
+                    Task { await model.openRecent(item) }
+                }
             )
             .navigationDestination(for: DoctorRoute.self) { route in
                 destination(route)
+                    .toolbar(.hidden, for: .navigationBar)
+                    .toolbarBackground(.hidden, for: .navigationBar)
             }
         }
+        .toolbarBackground(.hidden, for: .navigationBar)
         .task {
             await model.loadRecent()
         }
@@ -267,7 +270,8 @@ struct DoctorFlowView: View {
             plantName: model.track?.plantName ?? "",
             dayCount: model.track?.totalDays ?? 0,
             taskCount: model.track?.totalTasks ?? 0,
-            onOpenTrack: { model.openTrack() }
+            onOpenTrack: { model.openTrack() },
+            onBack: { model.goBack() }
         )
     }
 
@@ -275,9 +279,12 @@ struct DoctorFlowView: View {
         RecoveryTrackView(
             track: model.track,
             status: ScreenStatus(errorMessage: model.failureMessage.isEmpty ? nil : model.failureMessage),
-            onUpdate: { Haptics.tap() },
+            onMarkStep: { model.markStepDone($0) },
+            onFinishDay: { model.finishCurrentDay() },
+            onCondition: { model.updateCondition($0, note: $1) },
+            onReDiagnose: { model.scanAnother() },
             onRetry: { Task { await model.startPlan() } },
-            onBack: { model.goBack() }
+            onBack: { model.returnToDoctorHub() }
         )
     }
 
@@ -297,11 +304,25 @@ struct DoctorFlowView: View {
 
 #if DEBUG
 #Preview("Doctor empty") {
-    DoctorView(recent: [], status: ScreenStatus(), onDiagnose: {}, onPhoto: { _ in }, onRetry: {})
+    DoctorView(
+        recent: [],
+        status: ScreenStatus(),
+        onDiagnose: {},
+        onPhoto: { _ in },
+        onRetry: {},
+        onOpenRecent: { _ in }
+    )
 }
 
 #Preview("Doctor loading") {
-    DoctorView(recent: [], status: ScreenStatus(isLoading: true), onDiagnose: {}, onPhoto: { _ in }, onRetry: {})
+    DoctorView(
+        recent: [],
+        status: ScreenStatus(isLoading: true),
+        onDiagnose: {},
+        onPhoto: { _ in },
+        onRetry: {},
+        onOpenRecent: { _ in }
+    )
 }
 
 #Preview("Doctor error") {
@@ -310,7 +331,8 @@ struct DoctorFlowView: View {
         status: ScreenStatus(errorMessage: "The diagnosis list could not be loaded."),
         onDiagnose: {},
         onPhoto: { _ in },
-        onRetry: {}
+        onRetry: {},
+        onOpenRecent: { _ in }
     )
 }
 #endif

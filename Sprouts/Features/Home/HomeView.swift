@@ -9,35 +9,31 @@ struct HomeView: View {
     var onRetry: () -> Void
 
     var body: some View {
-        SproutScreen {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    header
-                    if status.isLoading {
-                        ProgressView("Loading your garden")
-                            .frame(maxWidth: .infinity, minHeight: 220)
-                    } else if let message = status.errorMessage {
-                        SproutStateMessage(
-                            title: "Could not load home",
-                            message: message,
-                            retryTitle: "Try again",
-                            onRetry: onRetry
-                        )
-                    } else if content.plants.isEmpty && content.tasks.isEmpty {
-                        SproutStateMessage(
-                            title: "No plants yet",
-                            message: "When you add a plant, today's care and your streak will show up here.",
-                            retryTitle: nil,
-                            onRetry: nil
-                        )
-                    } else {
-                        streakCard
-                        tasksCard
-                        plantsSection
-                    }
+        SproutScrollScreen {
+            VStack(alignment: .leading, spacing: 18) {
+                header
+                if status.isLoading {
+                    ProgressView("Loading your garden")
+                        .frame(maxWidth: .infinity, minHeight: 220)
+                } else if let message = status.errorMessage {
+                    SproutStateMessage(
+                        title: "Could not load home",
+                        message: message,
+                        retryTitle: "Try again",
+                        onRetry: onRetry
+                    )
+                } else if content.plants.isEmpty && content.tasks.isEmpty {
+                    SproutStateMessage(
+                        title: "No plants yet",
+                        message: "When you add a plant, today's care and your streak will show up here.",
+                        retryTitle: nil,
+                        onRetry: nil
+                    )
+                } else {
+                    streakCard
+                    tasksCard
+                    plantsSection
                 }
-                .padding(Theme.pad)
-                .padding(.bottom, 12)
             }
         }
     }

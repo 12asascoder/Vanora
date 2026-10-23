@@ -75,7 +75,9 @@ struct DoctorCameraView: View {
                 .foregroundStyle(Color.white.opacity(0.7))
                 .frame(width: 240, height: 280)
                 .overlay {
-                    ProudView(mood: .thinking, size: 150)
+                    Image(systemName: "leaf.fill")
+                        .font(.system(size: 56))
+                        .foregroundStyle(.white.opacity(0.85))
                 }
             Text(placeholderTitle)
                 .font(.headline)

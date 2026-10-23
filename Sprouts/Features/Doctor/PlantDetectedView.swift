@@ -26,38 +26,32 @@ struct PlantDetectedView: View {
     }
 
     var body: some View {
-        SproutScreen {
-            VStack(alignment: .leading, spacing: 16) {
-                SproutTopBar(title: "Plant Diagnosis", backTitle: "Back to home", onBack: goBack)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        if draft.isLoading {
-                            ProgressView("Reading the photo")
-                                .frame(maxWidth: .infinity, minHeight: 180)
-                        } else if let message = draft.errorMessage {
-                            SproutStateMessage(
-                                title: "Photo not ready",
-                                message: message,
-                                retryTitle: nil,
-                                onRetry: nil
-                            )
-                        } else {
-                            photoCard
-                            roomMenu
-                            notesBox
-                            voiceButton
-                        }
-                    }
-                }
-                Button(action: analyse) {
-                    Text("Analyse Plant")
-                }
-                .buttonStyle(SproutButtonStyle())
-                .disabled(draft.isLoading)
+        SproutPinnedChrome {
+            SproutTopBar(title: "Plant Diagnosis", backTitle: "Back to home", onBack: goBack)
+        } content: {
+            if draft.isLoading {
+                ProgressView("Reading the photo")
+                    .frame(maxWidth: .infinity, minHeight: 180)
+            } else if let message = draft.errorMessage {
+                SproutStateMessage(
+                    title: "Photo not ready",
+                    message: message,
+                    retryTitle: nil,
+                    onRetry: nil
+                )
+            } else {
+                photoCard
+                roomMenu
+                notesBox
+                voiceButton
             }
-            .padding(Theme.pad)
+        } footer: {
+            Button(action: analyse) {
+                Text("Analyse Plant")
+            }
+            .buttonStyle(SproutButtonStyle())
+            .disabled(draft.isLoading)
         }
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     private var photoCard: some View {

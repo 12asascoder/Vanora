@@ -9,160 +9,180 @@ struct DiagnosisView: View {
     var onBack: () -> Void
 
     var body: some View {
-        SproutScreen {
-            VStack(spacing: 12) {
-                SproutTopBar(title: "Plant Diagnosis", backTitle: "Back", onBack: onBack)
-                if status.isLoading {
-                    ProgressView("Opening the diagnosis")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if let message = status.errorMessage, diagnosis == nil {
-                    SproutStateMessage(
-                        title: "No diagnosis",
-                        message: message,
-                        retryTitle: "Scan another plant",
-                        onRetry: onScanAnother
-                    )
-                } else if let diagnosis {
-                    report(diagnosis)
-                } else {
-                    SproutStateMessage(
-                        title: "No diagnosis yet",
-                        message: "Photograph a plant and Proud will only show a result the model is sure about.",
-                        retryTitle: "Scan a plant",
-                        onRetry: onScanAnother
-                    )
-                }
+        SproutPinnedChrome {
+            diagnosisHeader
+        } content: {
+            if status.isLoading {
+                ProgressView("Opening the diagnosis")
+                    .frame(maxWidth: .infinity, minHeight: 180)
+            } else if let message = status.errorMessage, diagnosis == nil {
+                SproutStateMessage(
+                    title: "No diagnosis",
+                    message: message,
+                    retryTitle: "Scan another plant",
+                    onRetry: onScanAnother
+                )
+            } else if let diagnosis {
+                report(diagnosis)
+            } else {
+                SproutStateMessage(
+                    title: "No diagnosis yet",
+                    message: "Photograph a plant to see a result the model is sure about.",
+                    retryTitle: "Scan a plant",
+                    onRetry: onScanAnother
+                )
             }
-            .padding(Theme.pad)
+        } footer: {
+            footerActions
         }
-        .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func report(_ diagnosis: Diagnosis) -> some View {
-        VStack(spacing: 12) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header(diagnosis)
-                    if diagnosis.isUnsure {
-                        unsureCard
-                    } else {
-                        issueCard(diagnosis)
-                        steps(diagnosis)
-                    }
-                }
+    private var diagnosisHeader: some View {
+        HStack(spacing: 14) {
+            Button(action: onBack) {
+                Image(systemName: "chevron.left")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.ink(scheme))
+                    .frame(width: 42, height: 42)
+                    .background(Theme.card(scheme), in: Circle())
+                    .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
             }
+            .accessibilityLabel("Back")
+            Text("Plant Diagnosis")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(Theme.ink(scheme))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+        }
+    }
+
+    @ViewBuilder
+    private var footerActions: some View {
+        if let diagnosis, status.isLoading == false {
             if diagnosis.isUnsure {
                 Button("Take a clearer photo", action: scan)
                     .buttonStyle(SproutButtonStyle())
             } else {
-                Button("Scan Another Plant", action: scan)
-                    .font(.subheadline.weight(.semibold))
+                VStack(spacing: 8) {
+                    Button("Scan Another Plant", action: scan)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.muted(scheme))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                    Button("Start Recovery", action: start)
+                        .buttonStyle(SproutButtonStyle())
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func report(_ diagnosis: Diagnosis) -> some View {
+        if diagnosis.isUnsure {
+            VStack(alignment: .leading, spacing: 6) {
+                plantRow(
+                    icon: "camera.fill",
+                    title: "Not sure yet",
+                    analysis: nil
+                )
+                unsureCard
+            }
+            .padding(.top, 18)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                plantRow(
+                    icon: "leaf.fill",
+                    title: diagnosis.plantName.isEmpty ? "Plant" : diagnosis.plantName,
+                    analysis: Int((diagnosis.confidence * 100).rounded())
+                )
+                diagnosisCard(diagnosis)
+            }
+            .padding(.top, 18)
+            steps(diagnosis)
+        }
+    }
+
+    /// Leaf/plant name/analysis sit on the canvas — not inside the white card.
+    /// Plant title is 0.5% larger than Analysis so it stays related but a bit stronger.
+    private func plantRow(icon: String, title: String, analysis: Int?) -> some View {
+        let analysisSize: CGFloat = 13
+        let plantSize = analysisSize * 1.005
+        let iconSize = plantSize * 1.15
+        let circleSize = plantSize * 2.4
+        return HStack(alignment: .center, spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: iconSize, weight: .semibold))
+                .foregroundStyle(Theme.chip)
+                .frame(width: circleSize, height: circleSize)
+                .background(Theme.primary, in: Circle())
+            Text(title)
+                .font(.system(size: plantSize, weight: .bold))
+                .foregroundStyle(Theme.ink(scheme))
+            Spacer(minLength: 8)
+            if let analysis {
+                Text("Analysis: \(analysis)%")
+                    .font(.system(size: analysisSize, weight: .semibold))
                     .foregroundStyle(Theme.muted(scheme))
-                    .frame(minHeight: 44)
-                Button("Start Recovery Plan", action: start)
-                    .buttonStyle(SproutButtonStyle())
             }
         }
     }
 
-    private func header(_ diagnosis: Diagnosis) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(Theme.primary)
-                    .frame(width: 8, height: 8)
-                Text(matchLine(diagnosis))
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Theme.primary)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Theme.chip, in: Capsule())
-            if diagnosis.isUnsure {
-                Text("Needs a clearer photo")
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(Theme.ink(scheme))
-            } else {
-                plantCard(diagnosis)
-            }
-        }
-    }
+    private func diagnosisCard(_ diagnosis: Diagnosis) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Needs Attention")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.warningInk)
 
-    private func plantCard(_ diagnosis: Diagnosis) -> some View {
-        SproutCard {
-            HStack(spacing: 12) {
-                Image(systemName: "leaf.fill")
-                    .foregroundStyle(Theme.primary)
-                    .frame(width: 58, height: 58)
-                    .background(Theme.chip, in: Circle())
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Scan complete")
-                        .font(.caption.weight(.bold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .foregroundStyle(Theme.primary)
-                        .background(Theme.chip, in: Capsule())
-                    Text(diagnosis.plantName)
-                        .font(.headline)
-                        .foregroundStyle(Theme.ink(scheme))
-                    if diagnosis.scannedDetail.isEmpty == false {
-                        Text(diagnosis.scannedDetail)
-                            .font(.caption)
+            Text(possibleIssue(diagnosis.diseaseName))
+                .font(.title3.weight(.bold))
+                .foregroundStyle(Theme.ink(scheme))
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(diseasePoints(diagnosis), id: \.self) { point in
+                    HStack(alignment: .top, spacing: 8) {
+                        Text("•")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.ink(scheme))
+                        Text(point)
+                            .font(.body)
                             .foregroundStyle(Theme.muted(scheme))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer()
             }
         }
-    }
-
-    private func matchLine(_ diagnosis: Diagnosis) -> String {
-        let percent = Int((diagnosis.confidence * 100).rounded())
-        return "DIAGNOSTIC ANALYSIS · \(percent)% MATCH"
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            Theme.card(scheme),
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+        )
     }
 
     private var unsureCard: some View {
-        SproutCard {
-            Text("Not sure yet. Take a clearer photo of the affected leaf.")
-                .foregroundStyle(Theme.ink(scheme))
-        }
-    }
-
-    private func issueCard(_ diagnosis: Diagnosis) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                Text("Needs attention")
-                    .font(.caption.weight(.bold))
-            }
-            .foregroundStyle(Theme.warningInk)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color(red: 1, green: 0.90, blue: 0.88), in: Capsule())
-            Text("Possible issue: \(diagnosis.diseaseName)")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(Theme.ink(scheme))
-            if diagnosis.issueNote.isEmpty == false {
-                Text(diagnosis.issueNote)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.muted(scheme))
-            }
-            Text(diagnosis.explanation)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Needs Attention")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.warningInk)
+            Text("Take a clearer photo of one affected leaf in good light.")
                 .font(.body)
                 .foregroundStyle(Theme.muted(scheme))
         }
-        .padding(Theme.pad)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.warning, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+        .background(
+            Theme.card(scheme),
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+        )
     }
 
     private func steps(_ diagnosis: Diagnosis) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("WHAT YOU CAN DO")
-                .font(.caption.weight(.bold))
+        let sourced = diagnosis.steps.filter { $0.sourceName.isEmpty == false }
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("What you can do")
+                .font(.title3.weight(.bold))
                 .foregroundStyle(Theme.ink(scheme))
-            let sourced = diagnosis.steps.filter { $0.sourceName.isEmpty == false }
             if sourced.isEmpty {
                 Text("No sourced care steps yet.")
                     .foregroundStyle(Theme.muted(scheme))
@@ -172,32 +192,27 @@ struct DiagnosisView: View {
                 }
             }
         }
+        .padding(.top, 8)
     }
 
     private func stepRow(_ step: CareStep) -> some View {
-        SproutCard {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: step.order == 1 ? "drop.fill" : "arrow.down.to.line")
-                    .foregroundStyle(Theme.primary)
-                    .frame(width: 42, height: 42)
-                    .background(Theme.chip, in: Circle())
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text(step.title)
-                            .font(.headline)
-                            .foregroundStyle(Theme.ink(scheme))
-                        Spacer()
-                        Text("Step \(step.order)")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Theme.primary)
-                    }
-                    Text(step.detail)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.muted(scheme))
-                    sourceLine(step)
-                }
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(step.title)
+                .font(.headline)
+                .foregroundStyle(Theme.ink(scheme))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(step.detail)
+                .font(.subheadline)
+                .foregroundStyle(Theme.muted(scheme))
+                .fixedSize(horizontal: false, vertical: true)
+            sourceLine(step)
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            Theme.card(scheme),
+            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+        )
     }
 
     @ViewBuilder
@@ -210,6 +225,17 @@ struct DiagnosisView: View {
                 .font(.caption)
                 .foregroundStyle(Theme.muted(scheme))
         }
+    }
+
+    private func possibleIssue(_ name: String) -> String {
+        if name.isEmpty {
+            return "Possible issue"
+        }
+        return "Possible \(name)"
+    }
+
+    private func diseasePoints(_ diagnosis: Diagnosis) -> [String] {
+        DiseaseCopy.points(for: diagnosis.diseaseName, explanation: diagnosis.explanation)
     }
 
     private func start() {
@@ -228,25 +254,33 @@ struct DiagnosisView: View {
     DiagnosisView(diagnosis: nil, status: ScreenStatus(), onStartPlan: {}, onScanAnother: {}, onBack: {})
 }
 
-#Preview("Diagnosis loading") {
-    DiagnosisView(
-        diagnosis: nil,
-        status: ScreenStatus(isLoading: true),
-        onStartPlan: {},
-        onScanAnother: {},
-        onBack: {}
-    )
-}
-
-#Preview("Diagnosis unsure") {
+#Preview("Diagnosis grape") {
     DiagnosisView(
         diagnosis: Diagnosis(
-            plantName: "",
-            confidence: 0.42,
-            diseaseName: "",
-            explanation: "",
-            steps: [],
-            isUnsure: true
+            plantName: "Grape",
+            confidence: 0.65,
+            diseaseName: "Leaf blight (Isariopsis Leaf Spot)",
+            explanation: "Leaf blight is a fungal disease of grape leaves that "
+                + "forms irregular spots and can cause early leaf drop in wet weather.",
+            steps: [
+                CareStep(
+                    id: UUID(),
+                    order: 1,
+                    title: "Clear infected and fallen leaves",
+                    detail: "Remove fallen leaves and infected foliage.",
+                    sourceName: "University of Kentucky Extension",
+                    sourceURL: "https://example.com"
+                ),
+                CareStep(
+                    id: UUID(),
+                    order: 2,
+                    title: "Open the canopy for air",
+                    detail: "Improve airflow around vines.",
+                    sourceName: "University of Kentucky Extension",
+                    sourceURL: "https://example.com"
+                )
+            ],
+            isUnsure: false
         ),
         status: ScreenStatus(),
         onStartPlan: {},
