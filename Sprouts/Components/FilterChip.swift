@@ -25,23 +25,6 @@ struct FilterChip: View {
     }
 }
 
-struct PlantStatusBadge: View {
-    var status: PlantStatus
-
-    var body: some View {
-        Text(status.title)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(status == .attention ? Color.white : Theme.gardenPrimary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(badgeFill, in: Capsule())
-    }
-
-    private var badgeFill: Color {
-        status == .attention ? Theme.gardenPrimary : Theme.gardenHealthyFill
-    }
-}
-
 struct PrimaryCapsuleButton: View {
     var title: String
     var symbolName: String?

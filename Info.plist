@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>DOCTOR_API_URL</key>
-	<string>http://10.9.20.3:8000</string>
+	<string>http://10.123.55.248:8000</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -11,6 +11,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sprouts needs local network access to send plant photos to the diagnosis server on your Mac.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp.</string>

@@ -53,16 +53,11 @@ struct GardenView: View {
         }
     }
 
-    @ViewBuilder
     private func row(for plant: Plant) -> some View {
-        if filter == .all {
-            NavigationLink(value: GardenRoute.plant(plant.id)) {
-                PlantRowCard(plant: plant, style: .gardenAll)
-            }
-            .buttonStyle(.plain)
-        } else {
-            PlantRowCard(plant: plant, style: .gardenPlain)
+        NavigationLink(value: GardenRoute.plant(plant.id)) {
+            PlantRowCard(plant: plant, style: .gardenAll)
         }
+        .buttonStyle(.plain)
     }
 
     private func chipTitle(_ item: GardenFilter) -> String {

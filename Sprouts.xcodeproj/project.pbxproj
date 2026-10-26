@@ -271,7 +271,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_DOCTOR_API_URL = "http://10.9.82.92:8000";
+				INFOPLIST_KEY_DOCTOR_API_URL = "http://10.123.55.248:8000";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Sprouts uses the camera to photograph a plant for diagnosis.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Sprouts needs local network access to send plant photos to the diagnosis server on your Mac.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Sprouts uses the microphone when you add a voice note about a plant.";
@@ -310,7 +310,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_DOCTOR_API_URL = "http://10.9.82.92:8000";
+				INFOPLIST_KEY_DOCTOR_API_URL = "http://10.123.55.248:8000";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Sprouts uses the camera to photograph a plant for diagnosis.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Sprouts needs local network access to send plant photos to the diagnosis server on your Mac.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Sprouts uses the microphone when you add a voice note about a plant.";

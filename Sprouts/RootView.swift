@@ -14,62 +14,14 @@ struct RootView: View {
     @State private var homePath: [GardenRoute] = []
     @State private var gardenPath: [GardenRoute] = []
     @State private var showAdd = false
-    @State private var homePath: [GardenRoute] = []
-    @State private var gardenPath: [GardenRoute] = []
 
     var body: some View {
-<<<<<<< Updated upstream
-        tabView
-            .tint(Theme.gardenPrimary)
-            .background {
-                TabBarBottomOffset(amount: 8)
-            }
-            .background(Theme.gardenCanvas.ignoresSafeArea())
-            .onChange(of: tab) { _, _ in
-                Haptics.tap()
-            }
-            .sheet(isPresented: $showAdd) {
-                addSheet
-            }
-    }
-
-    private var tabView: some View {
-        TabView(selection: $tab) {
-            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
-                homeContent
-            }
-            Tab("Garden", systemImage: "leaf.fill", value: AppTab.garden) {
-                gardenContent
-            }
-            Tab("Doctor", systemImage: "stethoscope", value: AppTab.doctor) {
-                doctorContent
-            }
-            Tab("Fertiliser", systemImage: "drop.fill", value: AppTab.fertiliser) {
-                fertiliserContent
-            }
-        }
-    }
-
-    private var homeContent: some View {
-        HomeStackView(path: $homePath, displayName: auth.displayName, onAdd: addPlant)
-            .toolbarVisibility(barVisibility(homePath.isEmpty), for: .tabBar)
-    }
-
-    private var gardenContent: some View {
-        GardenStackView(path: $gardenPath)
-            .toolbarVisibility(barVisibility(gardenPath.isEmpty), for: .tabBar)
-    }
-
-    private var doctorContent: some View {
-        DoctorFlowView(model: doctor) {
-            tab = .home
-=======
         VStack(spacing: 0) {
             tabContent
             if showsTabBar {
                 GardenTabBar(
                     selected: tab,
-                    showsAdd: tab == .home,
+                    showsAdd: false,
                     onSelect: select,
                     onAdd: addPlant
                 )
@@ -83,14 +35,9 @@ struct RootView: View {
         .ignoresSafeArea(edges: .bottom)
         .sheet(isPresented: $showAdd) {
             addSheet
->>>>>>> Stashed changes
         }
-        .toolbarVisibility(barVisibility(doctor.path.isEmpty), for: .tabBar)
     }
 
-<<<<<<< Updated upstream
-    private var fertiliserContent: some View {
-=======
     private var showsTabBar: Bool {
         switch tab {
         case .home:
@@ -120,33 +67,20 @@ struct RootView: View {
                 tab = .home
             }
         case .fertiliser:
-            emptyTab(
-                title: "No fertiliser plan",
-                message: "A plan shows up here after a plant needs one."
-            )
+            SproutScrollScreen {
+                SproutStateMessage(
+                    title: "No fertiliser plan",
+                    message: "A plan shows up here after a plant needs one.",
+                    retryTitle: nil,
+                    onRetry: nil
+                )
+            }
         }
     }
 
-    private func emptyTab(title: String, message: String) -> some View {
->>>>>>> Stashed changes
-        SproutScrollScreen {
-            SproutStateMessage(
-                title: "No fertiliser plan",
-                message: "A plan shows up here after a plant needs one.",
-                retryTitle: nil,
-                onRetry: nil
-            )
-        }
-    }
-
-<<<<<<< Updated upstream
-    private func barVisibility(_ isRoot: Bool) -> Visibility {
-        isRoot ? .automatic : .hidden
-=======
     private func select(_ value: AppTab) {
         Haptics.tap()
         tab = value
->>>>>>> Stashed changes
     }
 
     private func addPlant() {
