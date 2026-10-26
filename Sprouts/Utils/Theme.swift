@@ -74,6 +74,7 @@ struct SproutScrollScreen<Content: View>: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .enablesInteractivePop()
     }
 }
 

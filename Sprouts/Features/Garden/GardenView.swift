@@ -58,6 +58,7 @@ struct GardenView: View {
             PlantRowCard(plant: plant, style: .gardenAll)
         }
         .buttonStyle(.plain)
+        .gardenZoomSource(GardenRoute.plant(plant.id))
     }
 
     private func chipTitle(_ item: GardenFilter) -> String {
@@ -71,12 +72,17 @@ struct GardenView: View {
 
 struct GardenStackView: View {
     @Binding var path: [GardenRoute]
+    @Namespace private var zoom
 
     var body: some View {
         NavigationStack(path: $path) {
             GardenView()
+                .environment(\.gardenZoomNamespace, zoom)
+                .enablesInteractivePop()
                 .navigationDestination(for: GardenRoute.self) { route in
                     GardenRouteView(route: route)
+                        .environment(\.gardenZoomNamespace, zoom)
+                        .gardenZoomDestination(route)
                 }
         }
     }

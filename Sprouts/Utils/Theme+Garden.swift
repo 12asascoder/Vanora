@@ -58,6 +58,7 @@ struct GardenScreen<Content: View>: View {
             .background(Theme.gardenCanvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .toolbarBackground(.hidden, for: .navigationBar)
+            .enablesInteractivePop()
     }
 }
 

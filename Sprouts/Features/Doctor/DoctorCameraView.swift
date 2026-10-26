@@ -36,6 +36,8 @@ struct DoctorCameraView: View {
             .padding(Theme.pad)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .toolbarVisibility(.hidden, for: .tabBar)
+        .enablesInteractivePop()
         .task {
             await prepare()
         }

@@ -86,5 +86,6 @@ struct SproutPinnedChrome<Header: View, Content: View, Footer: View>: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .enablesInteractivePop()
     }
 }

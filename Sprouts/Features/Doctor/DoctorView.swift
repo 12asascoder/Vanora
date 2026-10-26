@@ -205,9 +205,12 @@ struct DoctorFlowView: View {
                 destination(route)
                     .toolbar(.hidden, for: .navigationBar)
                     .toolbarBackground(.hidden, for: .navigationBar)
+                    .toolbarVisibility(.hidden, for: .tabBar)
+                    .enablesInteractivePop()
             }
         }
         .toolbarBackground(.hidden, for: .navigationBar)
+        .enablesInteractivePop()
         .task {
             await model.loadRecent()
         }

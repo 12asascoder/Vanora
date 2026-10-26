@@ -6,13 +6,47 @@ struct HomeStackView: View {
     @Binding var path: [GardenRoute]
     var displayName: String
     var onAdd: () -> Void = {}
+    var onOpenCare: ((Plant) -> Void)?
+    @Namespace private var zoom
+
+    init(
+        path: Binding<[GardenRoute]>,
+        displayName: String,
+        onAdd: @escaping () -> Void = {},
+        onOpenCare: ((Plant) -> Void)? = nil
+    ) {
+        _path = path
+        self.displayName = displayName
+        self.onAdd = onAdd
+        self.onOpenCare = onOpenCare
+    }
+
+    init(
+        path: Binding<[GardenRoute]>,
+        displayName: String,
+        onAdd: @escaping (Plant) -> Void,
+        onOpenCare: ((Plant) -> Void)? = nil
+    ) {
+        _path = path
+        self.displayName = displayName
+        self.onAdd = {}
+        self.onOpenCare = onOpenCare ?? onAdd
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
-            HomeView(displayName: resolvedName, onAdd: onAdd)
-                .navigationDestination(for: GardenRoute.self) { route in
-                    GardenRouteView(route: route)
-                }
+            HomeView(
+                displayName: resolvedName,
+                onAdd: onAdd,
+                onOpenCare: onOpenCare
+            )
+            .environment(\.gardenZoomNamespace, zoom)
+            .enablesInteractivePop()
+            .navigationDestination(for: GardenRoute.self) { route in
+                GardenRouteView(route: route)
+                    .environment(\.gardenZoomNamespace, zoom)
+                    .gardenZoomDestination(route)
+            }
         }
     }
 
@@ -27,6 +61,7 @@ struct GardenRouteView: View {
     var body: some View {
         routeBody
             .toolbarVisibility(.hidden, for: .tabBar)
+            .enablesInteractivePop()
     }
 
     @ViewBuilder

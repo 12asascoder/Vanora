@@ -57,6 +57,7 @@ struct ProfileMenuList: View {
                 ProfileMenuRow(item: item)
             }
             .buttonStyle(.plain)
+            .gardenZoomSource(route)
         } else {
             ProfileMenuRow(item: item)
         }

@@ -41,6 +41,7 @@ struct HomeHeaderView: View {
                 ProfileAvatarGlyph()
             }
             .buttonStyle(.plain)
+            .gardenZoomSource(GardenRoute.profile)
         }
     }
 

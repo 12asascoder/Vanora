@@ -16,71 +16,46 @@ struct RootView: View {
     @State private var showAdd = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            tabContent
-            if showsTabBar {
-                GardenTabBar(
-                    selected: tab,
-                    showsAdd: false,
-                    onSelect: select,
+        TabView(selection: $tab) {
+            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
+                HomeStackView(
+                    path: $homePath,
+                    displayName: auth.displayName,
                     onAdd: addPlant
                 )
-                .padding(.horizontal, Theme.pad)
-                .padding(.top, 6)
-                .padding(.bottom, 15)
+            }
+            Tab("Garden", systemImage: "leaf.fill", value: AppTab.garden) {
+                GardenStackView(path: $gardenPath)
+            }
+            Tab("Doctor", systemImage: "stethoscope", value: AppTab.doctor) {
+                DoctorFlowView(model: doctor) {
+                    tab = .home
+                }
+            }
+            Tab("Fertiliser", systemImage: "drop.fill", value: AppTab.fertiliser) {
+                fertiliser
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .tint(Theme.gardenPrimary)
+        .tabBarMinimizeBehavior(.onScrollDown)
         .background(Theme.gardenCanvas.ignoresSafeArea())
-        .ignoresSafeArea(edges: .bottom)
+        .onChange(of: tab) { _, _ in
+            Haptics.tap()
+        }
         .sheet(isPresented: $showAdd) {
             addSheet
         }
     }
 
-    private var showsTabBar: Bool {
-        switch tab {
-        case .home:
-            return homePath.isEmpty
-        case .garden:
-            return gardenPath.isEmpty
-        case .doctor:
-            return doctor.path.isEmpty
-        case .fertiliser:
-            return true
-        }
-    }
-
-    @ViewBuilder
-    private var tabContent: some View {
-        switch tab {
-        case .home:
-            HomeStackView(
-                path: $homePath,
-                displayName: auth.displayName,
-                onAdd: addPlant
+    private var fertiliser: some View {
+        SproutScrollScreen {
+            SproutStateMessage(
+                title: "No fertiliser plan",
+                message: "A plan shows up here after a plant needs one.",
+                retryTitle: nil,
+                onRetry: nil
             )
-        case .garden:
-            GardenStackView(path: $gardenPath)
-        case .doctor:
-            DoctorFlowView(model: doctor) {
-                tab = .home
-            }
-        case .fertiliser:
-            SproutScrollScreen {
-                SproutStateMessage(
-                    title: "No fertiliser plan",
-                    message: "A plan shows up here after a plant needs one.",
-                    retryTitle: nil,
-                    onRetry: nil
-                )
-            }
         }
-    }
-
-    private func select(_ value: AppTab) {
-        Haptics.tap()
-        tab = value
     }
 
     private func addPlant() {
