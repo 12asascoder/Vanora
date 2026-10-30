@@ -38,7 +38,7 @@ enum LocalRecoveryBuilder {
             tasks = fallbackTasks(days: days)
         }
         return RecoveryTrack(
-            plantName: incoming.plantName.isEmpty ? "Plant" : incoming.plantName,
+            plantName: GardenPlantMatcher.displayName(from: incoming.plantName),
             day: 1,
             totalDays: days,
             doneCount: 0,
@@ -68,7 +68,7 @@ enum LocalRecoveryBuilder {
             )
         }
         return RecoveryTrack(
-            plantName: plant.isEmpty ? "Plant" : plant,
+            plantName: GardenPlantMatcher.displayName(from: plant),
             day: 1,
             totalDays: days,
             doneCount: 0,

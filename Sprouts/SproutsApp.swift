@@ -1,14 +1,30 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct SproutsApp: App {
-    @State private var auth = AuthSessionModel()
-    @State private var doctor = DoctorModel()
+    @State private var store: AppStore
+    private let container: ModelContainer?
+
+    init() {
+        let monitor = NetworkMonitor.shared
+        monitor.start()
+        _store = State(initialValue: AppStore(networkMonitor: monitor))
+        container = try? Persistence.container()
+    }
 
     var body: some Scene {
         WindowGroup {
-            RootView(auth: auth, doctor: doctor)
-                .preferredColorScheme(.light)
+            if let container {
+                RootView(store: store)
+                    .modelContainer(container)
+            } else {
+                ErrorStateView(
+                    message: "Vanora could not open local storage on this device.",
+                    retry: {}
+                )
+                .sproutScreen()
+            }
         }
     }
 }

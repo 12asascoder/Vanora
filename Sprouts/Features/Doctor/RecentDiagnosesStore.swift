@@ -33,7 +33,7 @@ enum RecentDiagnosesStore {
     static func summary(from diagnosis: Diagnosis) -> DiagnosisSummary {
         DiagnosisSummary(
             id: UUID(),
-            plantName: diagnosis.plantName.isEmpty ? "Plant" : diagnosis.plantName,
+            plantName: GardenPlantMatcher.displayName(from: diagnosis.plantName),
             issue: diagnosis.diseaseName.isEmpty ? "Needs attention" : diagnosis.diseaseName,
             status: "Needs attention",
             when: "Just now",
@@ -60,7 +60,7 @@ enum RecentDiagnosesStore {
             updated.insert(
                 DiagnosisSummary(
                     id: UUID(),
-                    plantName: track.plantName.isEmpty ? "Plant" : track.plantName,
+                    plantName: GardenPlantMatcher.displayName(from: track.plantName),
                     issue: track.issue.isEmpty ? "Recovery" : track.issue,
                     status: track.statusLabel,
                     when: "Just now",

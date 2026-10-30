@@ -12,22 +12,30 @@ enum RecoveryCopy {
             }
         }
         return [
-            RecoverySubstep(id: UUID(), title: "Start with \(task.title.lowercased())"),
+            RecoverySubstep(id: UUID(), title: "Start with the oldest infected tissue"),
             RecoverySubstep(id: UUID(), title: "Work carefully around healthy tissue"),
             RecoverySubstep(id: UUID(), title: "Clear debris away from the plant")
         ]
     }
 
-    static func overlayTitle(day: Int, unfinished: Bool) -> String {
-        if unfinished {
-            return "Pick up where you left off"
-        }
-        return "Start with step 1"
+    static func dayCompleteTitle(day: Int) -> String {
+        "Day \(day) complete"
     }
 
-    static func overlayDetail(plant: String, count: Int) -> String {
-        let name = plant.isEmpty ? "plant" : plant
-        return "\(count) steps for your \(name) today. Finish them at your own pace."
+    static func dayCompleteDetail(plant: String, day: Int, total: Int) -> String {
+        let name = plant.isEmpty ? "Your plant" : plant
+        let unit = day == 1 ? "day" : "days"
+        return "\(name) is \(day) \(unit) into a \(total)-day recovery."
+    }
+
+    static func startCareTitle(done: Int, complete: Bool) -> String {
+        if complete {
+            return "Continue"
+        }
+        if done > 0 {
+            return "Continue today's care"
+        }
+        return "Start today's care"
     }
 
     static func resultTitle(plant: String, condition: RecoveryCondition) -> String {

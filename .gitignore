@@ -1,5 +1,8 @@
 backend/data
+backend/.env
+backend/.venv/
 __pycache__/
 .DS_Store
 *.pyc
+*.xcuserstate
 Sprouts.xcodeproj/project.xcworkspace/xcuserdata/

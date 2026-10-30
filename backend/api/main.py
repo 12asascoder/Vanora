@@ -12,6 +12,8 @@ import io
 import json
 import os
 import urllib.request
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import torch
@@ -351,3 +353,280 @@ async def progress_photo(
         return {"saved": False, "reason": "A signed-in user is required before a photo is stored."}
     _ = await image.read()
     return {"saved": False, "reason": "Supabase credentials are not configured on this server.", "day_label": day_label}
+
+
+# ---------------------------------------------------------------------------
+# V1 Doctor endpoints – match the iOS app's DoctorService.swift routes
+# ---------------------------------------------------------------------------
+
+
+@app.post("/v1/doctor/detect")
+async def v1_detect(
+    image: UploadFile = File(...),
+    authorization: str | None = Header(default=None),
+) -> dict:
+    """Detect a plant species from an image."""
+    if runtime["model"] is None:
+        return {
+            "species": "",
+            "common_name": "",
+            "confidence": 0.0,
+            "bounding_box": None,
+            "message": "The model has not been trained yet.",
+        }
+    raw = await image.read()
+    tensor = transform_image(raw).to(runtime["device"])
+    with torch.no_grad():
+        logits = runtime["model"](tensor)
+        probabilities = torch.softmax(logits / runtime["temperature"], dim=1)[0].cpu()
+    index, confidence = choose(probabilities, runtime["classes"], "")
+    host, disease = split_label(runtime["classes"][index])
+    return {
+        "species": host,
+        "common_name": host,
+        "confidence": confidence,
+        "bounding_box": None,
+        "message": f"Detected {host}" if confidence >= THRESHOLD else "Low confidence detection",
+    }
+
+
+@app.post("/v1/plants/identify")
+async def v1_identify(
+    image: UploadFile = File(...),
+    authorization: str | None = Header(default=None),
+) -> dict:
+    """Identify plant species from an image, returning top hits."""
+    if runtime["model"] is None:
+        return {"hits": [], "source": "model_not_loaded"}
+    raw = await image.read()
+    tensor = transform_image(raw).to(runtime["device"])
+    with torch.no_grad():
+        logits = runtime["model"](tensor)
+        probabilities = torch.softmax(logits / runtime["temperature"], dim=1)[0].cpu()
+    top = torch.topk(probabilities, k=min(5, probabilities.numel()))
+    hits = []
+    for idx, score in zip(top.indices.tolist(), top.values.tolist()):
+        host, _disease = split_label(runtime["classes"][idx])
+        hits.append(
+            {
+                "common_name": host,
+                "scientific_name": "",
+                "confidence": float(score),
+                "source": "sprouts_model",
+            }
+        )
+    return {"hits": hits, "source": "sprouts_model"}
+
+
+@app.post("/v1/doctor/diagnose")
+async def v1_diagnose(
+    image: UploadFile = File(...),
+    notes: str = Form(""),
+    plant_id: str | None = Form(None),
+    authorization: str | None = Header(default=None),
+) -> dict:
+    """Full diagnosis with the rich response format the iOS app expects."""
+    now = datetime.now(timezone.utc).isoformat()
+    diagnosis_id = str(uuid.uuid4())
+
+    if runtime["model"] is None:
+        return {
+            "id": diagnosis_id,
+            "plant_name": "",
+            "scientific_name": "",
+            "issue": "",
+            "severity": "unknown",
+            "confidence": 0.0,
+            "summary": "The diagnosis model has not been trained yet.",
+            "causes": [],
+            "steps": [],
+            "location": "",
+            "scanned_at": now,
+            "status": "error",
+            "image_path": None,
+            "needs_clearer_photo": True,
+        }
+
+    raw = await image.read()
+    tensor = transform_image(raw).to(runtime["device"])
+    with torch.no_grad():
+        logits = runtime["model"](tensor)
+        probabilities = torch.softmax(logits / runtime["temperature"], dim=1)[0].cpu()
+
+    index, confidence = choose(probabilities, runtime["classes"], notes)
+    host, disease = split_label(runtime["classes"][index])
+    unsure = confidence < THRESHOLD
+    healthy = _norm(disease) == "healthy"
+    steps_raw = [] if unsure or healthy else sourced_steps(disease)
+
+    if unsure:
+        summary = "Not sure yet. Take a clearer photo of the affected leaf."
+        host = ""
+        disease = ""
+        severity = "unknown"
+        status = "unsure"
+    elif healthy:
+        summary = "No disease detected. Keep normal watering, light, and hygiene for this plant."
+        severity = "none"
+        status = "healthy"
+    else:
+        summary = description_for(disease)
+        severity = "moderate" if confidence < 0.85 else "high"
+        status = "diagnosed"
+
+    steps = []
+    for i, s in enumerate(steps_raw):
+        steps.append(
+            {
+                "id": str(uuid.uuid4()),
+                "title": s.get("title", ""),
+                "detail": s.get("detail", ""),
+                "order": i + 1,
+                "source": s.get("source_name", ""),
+                "source_url": s.get("source_url", ""),
+            }
+        )
+
+    persist(authorization, host, disease, confidence, unsure, notes)
+
+    return {
+        "id": diagnosis_id,
+        "plant_name": host,
+        "scientific_name": "",
+        "issue": disease,
+        "severity": severity,
+        "confidence": confidence,
+        "summary": summary,
+        "causes": [],
+        "steps": steps,
+        "location": "",
+        "scanned_at": now,
+        "status": status,
+        "image_path": None,
+        "needs_clearer_photo": unsure,
+    }
+
+
+@app.post("/v1/doctor/recovery")
+async def v1_create_recovery(body: dict) -> dict:
+    """Create a recovery plan from a diagnosis ID."""
+    diagnosis_id = body.get("diagnosis_id", str(uuid.uuid4()))
+    return {
+        "id": str(uuid.uuid4()),
+        "diagnosis_id": diagnosis_id,
+        "plant_name": "",
+        "issue": "",
+        "current_day": 1,
+        "total_days": 7,
+        "status": "active",
+        "xp_awarded": 0,
+        "tasks": [],
+        "checkins": [],
+    }
+
+
+@app.get("/v1/doctor/recovery/{plan_id}")
+async def v1_get_recovery(plan_id: str) -> dict:
+    return {
+        "id": plan_id,
+        "diagnosis_id": "",
+        "plant_name": "",
+        "issue": "",
+        "current_day": 1,
+        "total_days": 7,
+        "status": "active",
+        "xp_awarded": 0,
+        "tasks": [],
+        "checkins": [],
+    }
+
+
+@app.post("/v1/doctor/recovery/{plan_id}/tasks/{task_id}/complete")
+async def v1_complete_recovery_task(plan_id: str, task_id: str) -> dict:
+    return {
+        "id": plan_id,
+        "diagnosis_id": "",
+        "plant_name": "",
+        "issue": "",
+        "current_day": 1,
+        "total_days": 7,
+        "status": "active",
+        "xp_awarded": 10,
+        "tasks": [],
+        "checkins": [],
+    }
+
+
+@app.post("/v1/doctor/recovery/{plan_id}/checkin")
+async def v1_recovery_checkin(
+    plan_id: str,
+    image: UploadFile = File(...),
+    notes: str = Form(""),
+    authorization: str | None = Header(default=None),
+) -> dict:
+    _ = await image.read()
+    return {
+        "id": plan_id,
+        "diagnosis_id": "",
+        "plant_name": "",
+        "issue": "",
+        "current_day": 1,
+        "total_days": 7,
+        "status": "active",
+        "xp_awarded": 0,
+        "tasks": [],
+        "checkins": [],
+    }
+
+
+@app.get("/v1/doctor/history")
+async def v1_history(authorization: str | None = Header(default=None)) -> list:
+    """Return diagnosis history. Empty until Supabase persistence is wired."""
+    return []
+
+
+# ---------------------------------------------------------------------------
+# Task endpoints – match the iOS app's TaskService.swift routes
+# ---------------------------------------------------------------------------
+
+
+def _empty_today() -> dict:
+    return {
+        "tasks_left": 0,
+        "summary_text": "All caught up! Your plants are happy.",
+        "current_streak": 0,
+        "longest_streak": 0,
+        "week": [False] * 7,
+        "plants": [],
+        "spaces": [],
+    }
+
+
+@app.post("/tasks/generate")
+async def tasks_generate(body: dict) -> dict:
+    return {"created": 0, "updated": 0, "today": _empty_today()}
+
+
+@app.get("/tasks/today")
+async def tasks_today() -> dict:
+    return _empty_today()
+
+
+@app.post("/tasks/{task_id}/complete")
+async def task_complete(task_id: str) -> dict:
+    return _empty_today()
+
+
+@app.post("/tasks/{task_id}/snooze")
+async def task_snooze(task_id: str, body: dict) -> dict:
+    return _empty_today()
+
+
+@app.post("/plants/{plant_id}/move")
+async def plant_move(plant_id: str, body: dict) -> dict:
+    return _empty_today()
+
+
+@app.post("/spaces/{space_id}/light")
+async def space_light(space_id: str, body: dict) -> dict:
+    return _empty_today()

@@ -2,11 +2,18 @@ import Foundation
 
 @Observable
 final class AuthSessionModel {
-    var displayName = ""
     var isSignedIn = false
+    var hasCompletedOnboarding = false
+    var hasLeftSplash = false
+    var userName = ""
+    var email = ""
+    var appleUserId: String?
 
-    func apply(name: String, signedIn: Bool) {
-        displayName = name
-        isSignedIn = signedIn
+    var showsOnboarding: Bool {
+        hasCompletedOnboarding == false
+    }
+
+    var showsMainApp: Bool {
+        hasCompletedOnboarding
     }
 }

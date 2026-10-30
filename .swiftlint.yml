@@ -60,7 +60,8 @@ type_body_length:
   error: 350
 
 excluded:
-  - SproutsIos/Assets.xcassets
+  - Sprouts/Assets.xcassets
+  - Sprouts/Features/Fertilizer/Sprouts
 
 disabled_rules:
   - todo

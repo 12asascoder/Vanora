@@ -1,77 +1,54 @@
+import SwiftData
 import SwiftUI
 
-enum AppTab: Hashable {
-    case home
-    case garden
-    case doctor
-    case fertiliser
-}
-
 struct RootView: View {
-    @Bindable var auth: AuthSessionModel
-    @Bindable var doctor: DoctorModel
-    @State private var tab = AppTab.home
-    @State private var homePath: [GardenRoute] = []
-    @State private var gardenPath: [GardenRoute] = []
-    @State private var showAdd = false
+    @Bindable var store: AppStore
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var router = AppRouter()
+    @State private var showsSplash = true
 
     var body: some View {
-        TabView(selection: $tab) {
-            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
-                HomeStackView(
-                    path: $homePath,
-                    displayName: auth.displayName,
-                    onAdd: addPlant
-                )
-            }
-            Tab("Garden", systemImage: "leaf.fill", value: AppTab.garden) {
-                GardenStackView(path: $gardenPath)
-            }
-            Tab("Doctor", systemImage: "stethoscope", value: AppTab.doctor) {
-                DoctorFlowView(model: doctor) {
-                    tab = .home
+        ZStack {
+            Group {
+                if store.session.showsMainApp {
+                    MainTabView(store: store, router: router)
+                } else {
+                    OnboardingFlowView(store: store)
                 }
             }
-            Tab("Fertiliser", systemImage: "drop.fill", value: AppTab.fertiliser) {
-                fertiliser
+            .environment(store)
+            .environment(router)
+            if showsSplash {
+                LaunchSplashView()
+                    .transition(.opacity)
+                    .zIndex(1)
             }
         }
-        .tint(Theme.gardenPrimary)
-        .tabBarMinimizeBehavior(.onScrollDown)
-        .background(Theme.gardenCanvas.ignoresSafeArea())
-        .onChange(of: tab) { _, _ in
-            Haptics.tap()
+        .onAppear {
+            store.attach(context: modelContext)
+            SproutTheme.fontScale = CGFloat(store.fontScale)
+            Task { await store.bootstrapNetwork() }
         }
-        .sheet(isPresented: $showAdd) {
-            addSheet
+        .onChange(of: store.fontScale) { _, value in
+            SproutTheme.fontScale = CGFloat(value)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await store.bootstrapNetwork() }
+            }
+        }
+        .animation(.spring(duration: 0.45), value: store.session.hasCompletedOnboarding)
+        .task {
+            try? await Task.sleep(for: .milliseconds(900))
+            withAnimation(.easeOut(duration: 0.32)) {
+                showsSplash = false
+            }
         }
     }
+}
 
-    private var fertiliser: some View {
-        SproutScrollScreen {
-            SproutStateMessage(
-                title: "No fertiliser plan",
-                message: "A plan shows up here after a plant needs one.",
-                retryTitle: nil,
-                onRetry: nil
-            )
-        }
-    }
-
-    private func addPlant() {
-        Haptics.tap()
-        showAdd = true
-    }
-
-    private var addSheet: some View {
-        SproutScrollScreen {
-            SproutStateMessage(
-                title: "Add a plant",
-                message: "Nothing is saved yet. Plants appear after your garden is connected.",
-                retryTitle: "Close",
-                onRetry: { showAdd = false }
-            )
-        }
-        .presentationDetents([.medium])
-    }
+#Preview {
+    RootView(store: .preview)
+        .modelContainer(for: StoredProfile.self, inMemory: true)
 }

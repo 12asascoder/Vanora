@@ -1,0 +1,129 @@
+import SwiftUI
+
+struct DoctorStack: View {
+    @Bindable var store: AppStore
+    @Bindable var router: AppRouter
+    @State private var model = DoctorViewModel()
+
+    var body: some View {
+        NavigationStack(path: $router.doctorPath) {
+            DoctorHomeView(store: store, router: router, model: model)
+                .navigationDestination(for: DoctorRoute.self) { route in
+                    destination(route)
+                        .toolbar(.hidden, for: .navigationBar)
+                        .toolbarBackground(.hidden, for: .navigationBar)
+                        .enablesInteractivePop()
+                }
+        }
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .enablesInteractivePop()
+        .task {
+            await model.loadRecent(store: store)
+        }
+        .onChange(of: store.plants) { _, plants in
+            model.gardenPlants = plants
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ route: DoctorRoute) -> some View {
+        switch route {
+        case .camera:
+            cameraScreen
+        case .detected:
+            detectedScreen
+        case .analysing:
+            analysingScreen
+        case .diagnosis:
+            diagnosisScreen
+        case .planStarted:
+            planStartedScreen
+        case .recovery:
+            recoveryScreen
+        }
+    }
+
+    private var cameraScreen: some View {
+        DoctorCameraView(
+            detector: store.detector,
+            setup: CameraSetup(hint: model.liveHint, showsPlaceholder: false, errorMessage: nil),
+            onClose: { model.closeCamera(router: router) },
+            onPhoto: { model.usePhoto($0, store: store, router: router) }
+        )
+    }
+
+    private var detectedScreen: some View {
+        PlantDetectedView(
+            draft: model.currentDraft,
+            actions: PlantDetectedActions(
+                onChange: { model.updateDraft($0) },
+                onAnalyse: { Task { await model.analyse(store: store, router: router) } },
+                onBack: { model.returnToDoctorHub(router: router) },
+                onVoiceNote: recordVoiceNote,
+                onAddToGarden: { model.addDetectedToGarden(store: store) },
+                onSkipGardenAdd: { model.skipGardenAdd() },
+                onGardenPromptShown: { model.markGardenPromptHandled() }
+            ),
+            isRecording: store.speech.isRecording,
+            voiceHint: store.speech.errorMessage
+        )
+    }
+
+    private var analysingScreen: some View {
+        AnalysingView(
+            plantName: model.detectedName,
+            status: ScreenStatus(
+                isLoading: model.phase == .analysing,
+                errorMessage: model.phase == .failed ? model.failureMessage : nil
+            ),
+            onCancel: { model.cancelAnalysis(router: router) },
+            onRetry: { Task { await model.analyse(store: store, router: router) } }
+        )
+    }
+
+    private var diagnosisScreen: some View {
+        DiagnosisView(
+            diagnosis: model.diagnosis,
+            status: ScreenStatus(
+                isLoading: false,
+                errorMessage: model.phase == .failed ? model.failureMessage : nil
+            ),
+            onStartPlan: { Task { await model.startPlan(store: store, router: router) } },
+            onScanAnother: { model.scanAnother(router: router) },
+            onBack: { model.goBack(router: router) }
+        )
+    }
+
+    private var planStartedScreen: some View {
+        PlanStartedView(
+            plantName: model.track?.plantName ?? "",
+            dayCount: model.track?.totalDays ?? 0,
+            taskCount: model.track?.totalTasks ?? 0,
+            onOpenTrack: { model.openTrack(router: router) },
+            onBack: { model.goBack(router: router) }
+        )
+    }
+
+    private var recoveryScreen: some View {
+        RecoveryTrackView(
+            track: model.track,
+            status: ScreenStatus(
+                errorMessage: model.failureMessage.isEmpty ? nil : model.failureMessage
+            ),
+            onMarkStep: { model.markStepDone($0, store: store) },
+            onFinishDay: { model.finishCurrentDay(store: store) },
+            onCondition: { model.updateCondition($0, note: $1, store: store) },
+            onReDiagnose: { model.scanAnother(router: router) },
+            onRetry: { Task { await model.startPlan(store: store, router: router) } },
+            onBack: { model.returnToDoctorHub(router: router) }
+        )
+    }
+
+    private func recordVoiceNote() {
+        Task {
+            await store.speech.toggle { text in
+                model.notes = model.notes.isEmpty ? text : model.notes + " " + text
+            }
+        }
+    }
+}

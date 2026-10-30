@@ -2,8 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>API_BASE_URL</key>
+	<string>http://10.9.150.213:8000</string>
 	<key>DOCTOR_API_URL</key>
-	<string>http://10.123.55.248:8000</string>
+	<string>http://10.9.150.213:8000</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -15,5 +17,18 @@
 	<array>
 		<string>_http._tcp.</string>
 	</array>
+	<key>SUPABASE_ANON_KEY</key>
+	<string>YOUR_ANON_KEY</string>
+	<key>SUPABASE_URL</key>
+	<string>https://YOUR_PROJECT.supabase.co</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

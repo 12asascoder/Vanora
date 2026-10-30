@@ -1,7 +1,6 @@
 import Foundation
 
 enum DiseaseCopy {
-    /// At most two short bullets for the diagnosis card.
     static func points(for diseaseName: String, explanation: String = "") -> [String] {
         let key = normalized(diseaseName)
         if let known = shortPoints[key] {

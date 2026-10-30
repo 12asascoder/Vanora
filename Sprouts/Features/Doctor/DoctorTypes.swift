@@ -1,14 +1,5 @@
 import Foundation
 
-enum DoctorRoute: Hashable {
-    case camera
-    case detected
-    case analysing
-    case diagnosis
-    case planStarted
-    case recovery
-}
-
 enum DoctorPhase: Equatable {
     case idle
     case capturing
@@ -47,12 +38,7 @@ struct Diagnosis: Hashable, Codable {
     var isUnsure: Bool
     var scannedDetail: String = ""
     var issueNote: String = ""
-}
-
-struct GardenPlant: Identifiable, Hashable {
-    var id: UUID
-    var name: String
-    var room: String
+    var remoteID: String = ""
 }
 
 enum RecoveryLevel: String, Codable, CaseIterable {
@@ -60,9 +46,9 @@ enum RecoveryLevel: String, Codable, CaseIterable {
 
     var title: String {
         switch self {
-        case .slow: return "Slow Recovery"
-        case .moderate: return "Moderate Recovery"
-        case .strong: return "Strong Recovery"
+        case .slow: return "Slow recovery"
+        case .moderate: return "Moderate recovery"
+        case .strong: return "Strong recovery"
         }
     }
 
@@ -154,6 +140,18 @@ struct RecoveryTrack: Hashable, Codable {
     var firstIncompleteToday: RecoveryTask? {
         todaysTasks.first { $0.isDone == false }
     }
+
+    var isFinalDay: Bool {
+        day >= totalDays
+    }
+
+    var nextDayNumber: Int {
+        min(day + 1, totalDays)
+    }
+
+    var nextDayTaskCount: Int {
+        tasks.filter { $0.day == nextDayNumber }.count
+    }
 }
 
 struct ConditionOutcome {
@@ -162,50 +160,10 @@ struct ConditionOutcome {
     var gainedPoints: Int
 }
 
-enum ProgressUpdateResult: Equatable {
-    case logged
-    case alreadyLoggedToday
-    case complete
-}
-
-struct HomeTask: Identifiable, Hashable {
-    var id: UUID
-    var title: String
-    var detail: String
-}
-
-struct HomePlant: Identifiable, Hashable {
-    var id: UUID
-    var name: String
-    var detail: String
-    var action: String
-    var alert: String = ""
-}
-
-struct HomeContent {
-    var name: String
-    var place: String
-    var temperature: String
-    var condition: String
-    var humidity: String = ""
-    var streakDays: Int
-    var tasksLeft: Int
-    var tasks: [HomeTask]
-    var plants: [HomePlant]
-    var careNote: String = ""
-
-    static let empty = HomeContent(
-        name: "",
-        place: "",
-        temperature: "",
-        condition: "",
-        humidity: "",
-        streakDays: 0,
-        tasksLeft: 0,
-        tasks: [],
-        plants: [],
-        careNote: ""
-    )
+enum GardenLinkState: Equatable {
+    case linked(GardenPlant)
+    case suggestAdd(String)
+    case skipped
 }
 
 struct DetectedDraft {
@@ -217,4 +175,182 @@ struct DetectedDraft {
     var notes: String
     var isLoading: Bool
     var errorMessage: String?
+    var gardenLink: GardenLinkState = .skipped
+}
+
+struct PlantDetectedActions {
+    var onChange: (DetectedDraft) -> Void
+    var onAnalyse: () -> Void
+    var onBack: () -> Void
+    var onVoiceNote: (() -> Void)?
+    var onAddToGarden: () -> Void
+    var onSkipGardenAdd: () -> Void
+    var onGardenPromptShown: () -> Void = {}
+}
+
+enum GardenPlantMatcher {
+    static func match(name: String, in plants: [GardenPlant]) -> GardenPlant? {
+        let names = [PlantIdentityAliases.canonicalName(from: name), name]
+            .compactMap { $0 }
+            .filter { isUseful(normalized($0)) }
+        for raw in names {
+            let needle = normalized(raw)
+            if let hit = plants.first(where: { fields(of: $0).contains(where: { overlaps($0, needle) }) }) {
+                return hit
+            }
+        }
+        return nil
+    }
+
+    static func catalogMatch(name: String, in catalog: [CatalogPlant]) -> CatalogPlant? {
+        let aliased = PlantIdentityAliases.canonicalName(from: name) ?? name
+        let needle = normalized(aliased)
+        guard isUseful(needle) else {
+            return nil
+        }
+        return catalog.first { plant in
+            let fields = [plant.name, plant.scientificName] + plant.tags
+            return fields.contains { candidate in
+                let hay = normalized(candidate)
+                guard hay.isEmpty == false else {
+                    return false
+                }
+                return hay == needle || hay.contains(needle) || needle.contains(hay)
+            }
+        }
+    }
+
+    static func isGenericName(_ raw: String) -> Bool {
+        isUseful(normalized(raw)) == false
+    }
+
+    static func displayName(from raw: String) -> String {
+        let cleaned = raw
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if isGenericName(cleaned) {
+            return "this plant"
+        }
+        return cleaned.localizedCapitalized
+    }
+
+    static func gardenName(from raw: String) -> String {
+        let display = displayName(from: raw)
+        return display == "this plant" ? "New buddy" : display
+    }
+
+    static func visibleGardenName(common: String, scientific: String) -> String {
+        if isGenericName(common) == false {
+            return displayName(from: common)
+        }
+        if isGenericName(scientific) == false {
+            return displayName(from: scientific)
+        }
+        return "New buddy"
+    }
+
+    private static func fields(of plant: GardenPlant) -> [String] {
+        [plant.name, plant.scientificName] + plant.tags
+    }
+
+    private static func overlaps(_ candidate: String, _ needle: String) -> Bool {
+        let hay = normalized(candidate)
+        guard hay.isEmpty == false, needle.isEmpty == false else {
+            return false
+        }
+        if hay == needle || hay.contains(needle) || needle.contains(hay) {
+            return true
+        }
+        let stop: Set<String> = ["plant", "the", "a", "of", "and"]
+        let left = Set(needle.split(separator: " ").map(String.init)).subtracting(stop)
+        let right = Set(hay.split(separator: " ").map(String.init)).subtracting(stop)
+        return left.isEmpty == false && left.isDisjoint(with: right) == false
+    }
+
+    private static func isUseful(_ needle: String) -> Bool {
+        let banned: Set<String> = [
+            "", "plant", "plants", "unknown", "not plant", "not_plant",
+            "houseplant", "this plant", "new plant", "new buddy"
+        ]
+        return banned.contains(needle) == false
+    }
+
+    private static func normalized(_ text: String) -> String {
+        text.lowercased()
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+            .replacingOccurrences(of: "/", with: " ")
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+    }
+}
+
+extension DiagnoseResponse {
+    func asDiagnosis() -> Diagnosis {
+        Diagnosis(
+            plantName: plantName,
+            confidence: confidence,
+            diseaseName: issue,
+            explanation: summary,
+            steps: steps.map { step in
+                CareStep(
+                    id: UUID(uuidString: step.id) ?? UUID(),
+                    order: step.order,
+                    title: step.title,
+                    detail: step.detail,
+                    sourceName: step.source ?? "",
+                    sourceURL: step.sourceUrl ?? ""
+                )
+            },
+            isUnsure: needsClearerPhoto,
+            remoteID: id
+        )
+    }
+}
+
+extension HistoryItem {
+    func asSummary() -> DiagnosisSummary {
+        DiagnosisSummary(
+            id: UUID(uuidString: id) ?? UUID(),
+            plantName: plantName,
+            issue: issue,
+            status: status,
+            when: scannedAt.formatted(date: .abbreviated, time: .omitted)
+        )
+    }
+}
+
+extension RecoveryPlan {
+    func asTrack() -> RecoveryTrack {
+        RecoveryTrack(
+            plantName: plantName,
+            day: max(currentDay, 1),
+            totalDays: max(totalDays, 1),
+            doneCount: tasks.filter(\.isComplete).count,
+            totalTasks: tasks.count,
+            tasks: tasks.map { task in
+                RecoveryTask(
+                    id: UUID(uuidString: task.id) ?? UUID(),
+                    title: task.title,
+                    detail: task.detail,
+                    isDone: task.isComplete,
+                    sourceName: "",
+                    day: max(task.dayIndex, 1),
+                    when: task.isDueToday ? "Today" : "Day \(task.dayIndex)"
+                )
+            },
+            photos: checkins.map { checkin in
+                ProgressPhoto(
+                    id: UUID(uuidString: checkin.id) ?? UUID(),
+                    dayLabel: "Day \(checkin.dayIndex)",
+                    imageData: nil
+                )
+            },
+            issue: issue,
+            experiencePoints: max(xpAwarded, 20)
+        )
+    }
 }
