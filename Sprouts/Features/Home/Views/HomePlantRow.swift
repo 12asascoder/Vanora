@@ -9,27 +9,27 @@ struct HomePlantRow: View {
 
     var body: some View {
         Button(action: onOpen) {
-            HStack(spacing: SproutTheme.Space.compact) {
-                plantMark
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(plant.displayTitle)
-                        .font(SproutTheme.Typeface.heading())
-                        .foregroundStyle(SproutTheme.textPrimary)
-                    Text(card?.spaceName ?? plant.room)
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
-                    if let alert = alertLine {
-                        Label(alert.text, systemImage: alert.symbol)
-                            .font(SproutTheme.Typeface.caption())
-                            .foregroundStyle(SproutTheme.danger)
+            GardenPanel(cornerRadius: 16) {
+                HStack(spacing: SproutTheme.Space.compact) {
+                    plantMark
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(plant.displayTitle)
+                            .font(GardenType.serifHeading(16))
+                            .foregroundColor(Palette.ink)
+                        Text(card?.spaceName ?? plant.room)
+                            .font(GardenType.roundedCaption(12))
+                            .foregroundColor(Palette.ink.opacity(0.65))
+                        if let alert = alertLine {
+                            Text(alert.text)
+                                .font(GardenType.roundedCaption(12))
+                                .foregroundColor(Palette.terracotta)
+                        }
                     }
+                    Spacer()
+                    actionButton
                 }
-                Spacer()
-                actionButton
+                .padding(SproutTheme.Space.compact)
             }
-            .padding(SproutTheme.Space.compact)
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.row, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -37,15 +37,15 @@ struct HomePlantRow: View {
     private var alertLine: HomeAlertCopy? {
         guard let task = card?.topTask else { return nil }
         if task.type == "water" {
-            return HomeAlertCopy(symbol: "drop.fill", text: "Needs water today")
+            return HomeAlertCopy(text: "Needs water today")
         }
         if task.type == "move" {
-            return HomeAlertCopy(symbol: "sun.max.fill", text: task.reasonText ?? "Low light alert")
+            return HomeAlertCopy(text: task.reasonText ?? "Low light alert")
         }
         if task.type == "fertilise" {
-            return HomeAlertCopy(symbol: "leaf.fill", text: "Feed due today")
+            return HomeAlertCopy(text: "Feed due today")
         }
-        return HomeAlertCopy(symbol: "arrow.triangle.2.circlepath", text: "Give it a quarter turn")
+        return HomeAlertCopy(text: "Give it a quarter turn")
     }
 
     @ViewBuilder
@@ -57,13 +57,26 @@ struct HomePlantRow: View {
                 .frame(width: 48, height: 48)
                 .clipShape(Circle())
         } else {
-            SproutLeafBadge(symbol: plant.leafSymbol)
+            ZStack {
+                Circle()
+                    .fill(Palette.sage.opacity(0.35))
+                    .frame(width: 48, height: 48)
+                PlantIllustrationView(
+                    kind: PlantKind.inferred(from: plant.displayTitle),
+                    status: .healthy,
+                    height: 36,
+                    growth: 1,
+                    base: .pot,
+                    phase: 0.3
+                )
+                .accessibilityHidden(true)
+            }
         }
     }
 
     @ViewBuilder
     private var actionButton: some View {
-        if let title = card?.buttonTitle, let symbol = card?.buttonSymbol, card?.topTask != nil {
+        if let title = card?.buttonTitle, card?.topTask != nil {
             Button(action: onAction) {
                 if isActing {
                     ProgressView()
@@ -71,14 +84,14 @@ struct HomePlantRow: View {
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                 } else {
-                    Label(title, systemImage: symbol)
-                        .font(SproutTheme.Typeface.captionBold())
-                        .foregroundStyle(.white)
+                    Text(title)
+                        .font(GardenType.roundedCaption(12))
+                        .foregroundColor(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                 }
             }
-            .background(SproutTheme.primary)
+            .background(Palette.terracotta)
             .clipShape(Capsule())
             .buttonStyle(.plain)
             .transition(.scale.combined(with: .opacity))
@@ -87,7 +100,6 @@ struct HomePlantRow: View {
 }
 
 private struct HomeAlertCopy {
-    var symbol: String
     var text: String
 }
 
@@ -100,5 +112,5 @@ private struct HomeAlertCopy {
         onAction: {}
     )
     .padding()
-    .background(SproutTheme.background)
+    .background(Palette.skyTop)
 }

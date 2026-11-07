@@ -9,14 +9,14 @@ struct NameView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: SproutTheme.Space.medium) {
-                    OnboardingMascot(size: 120)
+                    OnboardingMascot(size: 112)
                         .padding(.top, 36)
                     Text("How do we call you?")
-                        .font(SproutTheme.Typeface.title())
-                        .foregroundStyle(SproutTheme.textPrimary)
+                        .font(GardenType.serifTitle(28))
+                        .foregroundColor(Palette.ink)
                     Text("We will personalize your daily plant care routines and reminders.")
-                        .font(SproutTheme.Typeface.body())
-                        .foregroundStyle(SproutTheme.textSecondary)
+                        .font(GardenType.roundedBody(15))
+                        .foregroundColor(Palette.ink.opacity(0.7))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                     nameCard
@@ -25,7 +25,7 @@ struct NameView: View {
                 .padding(.horizontal, SproutTheme.Space.screen)
             }
             .scrollDismissesKeyboard(.interactively)
-            SproutPrimaryButton(
+            GardenTerracottaButton(
                 title: "Continue",
                 enabled: model.canContinueName,
                 action: continueOnboarding
@@ -37,31 +37,31 @@ struct NameView: View {
     }
 
     private var nameCard: some View {
-        VStack(spacing: SproutTheme.Space.medium) {
-            Text("YOUR NAME")
-                .font(SproutTheme.Typeface.captionBold())
-                .foregroundStyle(SproutTheme.textTertiary)
-                .tracking(1.4)
-            TextField("Enter your name", text: $model.name)
-                .font(SproutTheme.Typeface.body())
-                .foregroundStyle(SproutTheme.textPrimary)
-                .textInputAutocapitalization(.words)
-                .submitLabel(.continue)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .background(SproutTheme.card)
-                .clipShape(Capsule())
-                .overlay {
-                    Capsule()
-                        .stroke(SproutTheme.primary, lineWidth: 1.5)
-                }
-                .focused($focused)
-                .onSubmit(continueOnboarding)
+        GardenPanel(cornerRadius: 16) {
+            VStack(spacing: SproutTheme.Space.medium) {
+                Text("YOUR NAME")
+                    .font(GardenType.roundedCaption(11))
+                    .foregroundColor(Palette.ink.opacity(0.5))
+                    .tracking(1.4)
+                TextField("Enter your name", text: $model.name)
+                    .font(GardenType.roundedBody(15))
+                    .foregroundColor(Palette.ink)
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.continue)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .background(Palette.cream.darker(0.04))
+                    .clipShape(Capsule())
+                    .overlay {
+                        Capsule()
+                            .stroke(Palette.terracotta, lineWidth: 1.5)
+                    }
+                    .focused($focused)
+                    .onSubmit(continueOnboarding)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 22)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 22)
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
     private func continueOnboarding() {
@@ -75,5 +75,4 @@ struct NameView: View {
 
 #Preview {
     NameView(store: .preview, model: OnboardingViewModel())
-        .sproutScreen()
 }

@@ -11,7 +11,7 @@ struct ProceedChoiceView: View {
             choiceCard(.setPlants)
             choiceCard(.onboardPlants)
             Spacer()
-            SproutPrimaryButton(title: "Continue") {
+            GardenTerracottaButton(title: "Continue") {
                 if model.proceedMode == .setPlants {
                     model.step = .space
                 } else {
@@ -29,50 +29,53 @@ struct ProceedChoiceView: View {
             Haptics.selection()
             model.proceedMode = mode
         }, label: {
-            HStack(spacing: SproutTheme.Space.compact) {
-                Image.sproutPlant(mode.imageName)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(mode.title)
-                        .font(SproutTheme.Typeface.heading())
-                        .foregroundStyle(SproutTheme.textPrimary)
-                    Text(mode.subtitle)
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
+            GardenPanel(cornerRadius: 16) {
+                HStack(spacing: SproutTheme.Space.compact) {
+                    proceedThumb(mode)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(mode.title)
+                            .font(GardenType.serifHeading(16))
+                            .foregroundColor(Palette.ink)
+                        Text(mode.subtitle)
+                            .font(GardenType.roundedCaption(12))
+                            .foregroundColor(Palette.ink.opacity(0.65))
+                    }
+                    Spacer(minLength: 0)
+                    GardenSelectionMark(selected: selected)
                 }
-                Spacer(minLength: 0)
-                selectionMark(selected: selected)
+                .padding(14)
             }
-            .padding(14)
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous)
-                    .stroke(selected ? SproutTheme.stroke : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(selected ? Palette.terracotta : Color.clear, lineWidth: 2)
             }
         })
         .buttonStyle(.plain)
         .padding(.horizontal, SproutTheme.Space.screen)
+        .accessibilityLabel("\(mode.title). \(mode.subtitle)")
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func selectionMark(selected: Bool) -> some View {
-        ZStack {
-            Circle()
-                .stroke(selected ? SproutTheme.primary : SproutTheme.strokeMuted, lineWidth: 2)
-                .frame(width: 26, height: 26)
-            if selected {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 26))
-                    .foregroundStyle(SproutTheme.primary)
-            }
+    private func proceedThumb(_ mode: ProceedMode) -> some View {
+        let kind: PlantKind = mode == .setPlants ? .fern : .moneyPlant
+        return ZStack {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Palette.peach.opacity(0.35))
+                .frame(width: 64, height: 64)
+            PlantIllustrationView(
+                kind: kind,
+                status: .healthy,
+                height: 52,
+                growth: 1,
+                base: .pot,
+                phase: mode == .setPlants ? 0.2 : 0.8
+            )
+            .accessibilityHidden(true)
         }
+        .accessibilityHidden(true)
     }
 }
 
 #Preview {
     ProceedChoiceView(model: OnboardingViewModel())
-        .sproutScreen()
 }

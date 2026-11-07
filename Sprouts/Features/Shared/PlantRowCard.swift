@@ -72,30 +72,40 @@ struct GardenListRow: View {
                 gardenThumb(plant)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plant.displayTitle)
-                        .font(SproutTheme.Typeface.heading())
-                        .foregroundStyle(SproutTheme.textPrimary)
+                        .font(GardenType.serifHeading(15))
+                        .foregroundColor(Palette.ink)
                     Text(plant.room)
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
+                        .font(GardenType.roundedCaption(12))
+                        .foregroundColor(Palette.ink.opacity(0.65))
                 }
                 Spacer()
                 if showsStatus {
                     Text(plant.statusLabel)
-                        .font(SproutTheme.Typeface.chip())
-                        .foregroundStyle(plant.status == .healthy ? SproutTheme.primary : Color.white)
+                        .font(GardenType.roundedCaption(11))
+                        .foregroundColor(plant.status == .healthy ? Palette.ink : Color.white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(plant.status == .healthy ? SproutTheme.healthySoft : SproutTheme.primary)
-                        .clipShape(Capsule())
+                        .background(
+                            Capsule().fill(
+                                plant.status == .healthy
+                                    ? Palette.sage.opacity(0.45)
+                                    : Palette.terracotta
+                            )
+                        )
                 }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(SproutTheme.textTertiary)
+                ChevronGlyph()
+                    .stroke(
+                        Palette.ink.opacity(0.35),
+                        style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)
+                    )
+                    .frame(width: 8, height: 12)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, SproutTheme.Space.medium)
             .padding(.vertical, SproutTheme.Space.compact)
-            .background(SproutTheme.card)
+            .background(Palette.cream.opacity(0.96))
             .clipShape(Capsule())
+            .overlay(Capsule().stroke(Palette.woodLight.opacity(0.55), lineWidth: 0.7))
         })
         .buttonStyle(.plain)
     }
@@ -120,11 +130,33 @@ struct SproutLeafBadge: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(SproutTheme.leafBadge)
+                .fill(Palette.sage.opacity(0.35))
                 .frame(width: 48, height: 48)
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(SproutTheme.primary)
+            LeafBadgeGlyph()
+                .fill(Palette.terracotta)
+                .frame(width: 18, height: 20)
         }
+        .accessibilityHidden(true)
+        .accessibilityLabel(symbol)
+    }
+}
+
+private struct ChevronGlyph: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        return path
+    }
+}
+
+private struct LeafBadgeGlyph: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
     }
 }

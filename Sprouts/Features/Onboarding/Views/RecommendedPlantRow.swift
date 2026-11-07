@@ -12,43 +12,60 @@ struct RecommendedPlantRow: View {
             Haptics.selection()
             onToggle()
         }, label: {
-            HStack(alignment: .center, spacing: SproutTheme.Space.compact) {
-                plantThumb
-                details
-                Spacer(minLength: 4)
-                trailingStatus
+            GardenPanel(cornerRadius: 16) {
+                HStack(alignment: .center, spacing: SproutTheme.Space.compact) {
+                    plantThumb
+                    details
+                    Spacer(minLength: 4)
+                    trailingStatus
+                }
+                .padding(12)
             }
-            .padding(12)
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous)
-                    .stroke(selected ? SproutTheme.stroke : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(selected ? Palette.terracotta : Color.clear, lineWidth: 2)
             }
         })
         .buttonStyle(.plain)
+        .accessibilityLabel("\(plant.name), \(plant.scientificName)")
+        .accessibilityHint(plant.summary)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     private var plantThumb: some View {
         ZStack(alignment: .topLeading) {
-            Image.sproutPlant(plant.imageName)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            ZStack {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Palette.peach.opacity(0.35))
+                    .frame(width: 64, height: 64)
+                PlantIllustrationView(
+                    kind: PlantKind.inferred(from: plant.name),
+                    status: .healthy,
+                    height: 52,
+                    growth: 1,
+                    base: .pot,
+                    phase: 0.4
+                )
+                .accessibilityHidden(true)
+            }
             Button(action: {
                 Haptics.tap()
                 onBookmark()
             }, label: {
-                Image(systemName: wishlisted ? "bookmark.fill" : "bookmark")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(SproutTheme.primary)
+                BookmarkMark(filled: wishlisted)
+                    .stroke(Palette.terracotta, lineWidth: 1.4)
+                    .background(
+                        BookmarkMark(filled: wishlisted)
+                            .fill(wishlisted ? Palette.terracotta.opacity(0.25) : Color.clear)
+                    )
+                    .frame(width: 10, height: 12)
                     .padding(5)
-                    .background(Color.white.opacity(0.92))
+                    .background(Palette.cream.opacity(0.95))
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             })
             .buttonStyle(.borderless)
             .padding(4)
+            .accessibilityLabel(wishlisted ? "Remove from wishlist" : "Add to wishlist")
         }
     }
 
@@ -56,71 +73,49 @@ struct RecommendedPlantRow: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(plant.name)
-                    .font(SproutTheme.Typeface.heading())
-                    .foregroundStyle(SproutTheme.textPrimary)
+                    .font(GardenType.serifHeading(15))
+                    .foregroundColor(Palette.ink)
                     .lineLimit(1)
                 Text(plant.scientificName)
-                    .font(SproutTheme.Typeface.micro())
-                    .foregroundStyle(SproutTheme.textTertiary)
+                    .font(GardenType.roundedCaption(10))
+                    .foregroundColor(Palette.ink.opacity(0.45))
                     .lineLimit(1)
             }
             Text(plant.summary)
-                .font(SproutTheme.Typeface.caption())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(GardenType.roundedCaption(12))
+                .foregroundColor(Palette.ink.opacity(0.65))
                 .lineLimit(2)
             HStack(spacing: 6) {
                 ForEach(plant.tags, id: \.self) { tag in
                     Text(tag)
-                        .font(SproutTheme.Typeface.chip())
-                        .foregroundStyle(SproutTheme.textSecondary)
+                        .font(GardenType.roundedCaption(10))
+                        .foregroundColor(Palette.ink.opacity(0.65))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(SproutTheme.tagFill)
+                        .background(Palette.sage.opacity(0.25))
                         .clipShape(Capsule())
                 }
             }
         }
     }
 
-    @ViewBuilder
     private var trailingStatus: some View {
-        if selected {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 28))
-                .foregroundStyle(SproutTheme.primary)
-        } else {
-            VStack(spacing: 4) {
-                ZStack {
-                    Circle()
-                        .stroke(SproutTheme.ringTrack, lineWidth: 4)
-                    Circle()
-                        .trim(from: 0, to: CGFloat(plant.suitability) / 100)
-                        .stroke(
-                            SproutTheme.primary,
-                            style: StrokeStyle(lineWidth: 4, lineCap: .round)
-                        )
-                        .rotationEffect(.degrees(-90))
-                    Text("\(plant.suitability)%")
-                        .font(SproutTheme.Typeface.micro())
-                        .foregroundStyle(SproutTheme.primary)
-                }
-                .frame(width: 44, height: 44)
-                Text("Suitable")
-                    .font(SproutTheme.Typeface.micro())
-                    .foregroundStyle(SproutTheme.primary)
-            }
-        }
+        GardenSelectionMark(selected: selected)
     }
+
 }
 
-#Preview {
-    RecommendedPlantRow(
-        plant: MockPlantData.catalog()[0],
-        selected: true,
-        wishlisted: false,
-        onToggle: {},
-        onBookmark: {}
-    )
-    .padding()
-    .sproutScreen()
+private struct BookmarkMark: Shape {
+    var filled: Bool
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY - rect.height * 0.28))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
 }

@@ -62,6 +62,8 @@ type_body_length:
 excluded:
   - Sprouts/Assets.xcassets
   - Sprouts/Features/Fertilizer/Sprouts
+  # Reference garden scene uses short Canvas variable names by design.
+  - Sprouts/GardenScene
 
 disabled_rules:
   - todo

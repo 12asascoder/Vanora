@@ -17,7 +17,7 @@ struct PurposeView: View {
                 }
                 .padding(.horizontal, SproutTheme.Space.screen)
             }
-            SproutPrimaryButton(
+            GardenTerracottaButton(
                 title: "Find My Plants",
                 enabled: model.canFindPlants
             ) {
@@ -39,50 +39,55 @@ struct PurposeView: View {
             model.togglePurpose(purpose)
             store.selectedPurposes = model.purposes
         }, label: {
-            HStack(spacing: SproutTheme.Space.compact) {
-                Image.sproutPlant(purpose.imageName)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(purpose.title)
-                        .font(SproutTheme.Typeface.heading())
-                        .foregroundStyle(SproutTheme.textPrimary)
-                    Text(purpose.subtitle)
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
-                        .lineLimit(2)
+            GardenPanel(cornerRadius: 16) {
+                HStack(spacing: SproutTheme.Space.compact) {
+                    purposeThumb(purpose)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(purpose.title)
+                            .font(GardenType.serifHeading(16))
+                            .foregroundColor(Palette.ink)
+                        Text(purpose.subtitle)
+                            .font(GardenType.roundedCaption(12))
+                            .foregroundColor(Palette.ink.opacity(0.65))
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    GardenSelectionMark(selected: selected)
                 }
-                Spacer(minLength: 0)
-                selectionMark(selected: selected)
+                .padding(12)
             }
-            .padding(12)
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous)
-                    .stroke(selected ? SproutTheme.stroke : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(selected ? Palette.terracotta : Color.clear, lineWidth: 2)
             }
         })
         .buttonStyle(.plain)
+        .accessibilityLabel(purpose.title)
+        .accessibilityHint(purpose.subtitle)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func selectionMark(selected: Bool) -> some View {
-        ZStack {
-            Circle()
-                .stroke(selected ? SproutTheme.primary : SproutTheme.strokeMuted, lineWidth: 2)
-                .frame(width: 26, height: 26)
-            if selected {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 26))
-                    .foregroundStyle(SproutTheme.primary)
-            }
+    private func purposeThumb(_ purpose: PlantPurpose) -> some View {
+        let kinds: [PlantKind] = [.aloeVera, .peaceLily, .fern, .tomato, .snakePlant, .tulsi, .moneyPlant]
+        let index = abs(purpose.title.hashValue) % kinds.count
+        return ZStack {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Palette.peach.opacity(0.35))
+                .frame(width: 64, height: 64)
+            PlantIllustrationView(
+                kind: kinds[index],
+                status: .healthy,
+                height: 52,
+                growth: 1,
+                base: .pot,
+                phase: Double(index) * 0.3
+            )
+            .accessibilityHidden(true)
         }
+        .accessibilityHidden(true)
     }
 }
 
 #Preview {
     PurposeView(store: .preview, model: OnboardingViewModel())
-        .sproutScreen()
 }

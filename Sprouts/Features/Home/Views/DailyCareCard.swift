@@ -8,40 +8,40 @@ struct DailyCareCard: View {
     var retry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.small) {
-            Text("Today in your garden")
-                .font(SproutTheme.Typeface.chip())
-                .foregroundStyle(SproutTheme.primary.opacity(0.7))
-            if isLoading {
-                HStack(spacing: SproutTheme.Space.small) {
-                    ProgressView()
-                        .tint(SproutTheme.primary)
-                    Text("Checking on your plants…")
-                        .font(SproutTheme.Typeface.body())
-                        .foregroundStyle(SproutTheme.textSecondary)
-                }
-            } else if let errorText {
-                Text(errorText)
-                    .font(SproutTheme.Typeface.body())
-                    .foregroundStyle(SproutTheme.danger)
-                Button("Try again", action: retry)
-                    .font(SproutTheme.Typeface.captionBold())
-                    .foregroundStyle(SproutTheme.primary)
-            } else {
-                Text(titleText)
-                    .font(SproutTheme.Typeface.titleSmall())
-                    .foregroundStyle(SproutTheme.textPrimary)
-                if summary != titleText {
-                    Text(summary)
-                        .font(SproutTheme.Typeface.body())
-                        .foregroundStyle(SproutTheme.textSecondary)
+        GardenPanel(cornerRadius: 16) {
+            VStack(alignment: .leading, spacing: SproutTheme.Space.small) {
+                Text("Today in your garden")
+                    .font(GardenType.roundedCaption(11))
+                    .foregroundColor(Palette.terracotta.opacity(0.85))
+                if isLoading {
+                    HStack(spacing: SproutTheme.Space.small) {
+                        ProgressView()
+                            .tint(Palette.terracotta)
+                        Text("Checking on your plants…")
+                            .font(GardenType.roundedBody(15))
+                            .foregroundColor(Palette.ink.opacity(0.65))
+                    }
+                } else if let errorText {
+                    Text(errorText)
+                        .font(GardenType.roundedBody(15))
+                        .foregroundColor(Palette.terracotta)
+                    Button("Try again", action: retry)
+                        .font(GardenType.roundedBold(13))
+                        .foregroundColor(Palette.terracotta)
+                } else {
+                    Text(titleText)
+                        .font(GardenType.serifHeading(18))
+                        .foregroundColor(Palette.ink)
+                    if summary != titleText {
+                        Text(summary)
+                            .font(GardenType.roundedBody(15))
+                            .foregroundColor(Palette.ink.opacity(0.65))
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(SproutTheme.Space.medium)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(SproutTheme.Space.medium)
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
     }
 
     private var titleText: String {
@@ -69,5 +69,5 @@ struct DailyCareCard: View {
         )
     }
     .padding()
-    .background(SproutTheme.background)
+    .background(Palette.skyTop)
 }

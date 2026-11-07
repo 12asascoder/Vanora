@@ -68,7 +68,7 @@ struct HelpFeedbackView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
             SproutScreenHeader(title: "Help & feedback") { dismiss() }
-            Text("Tell us how Vanora could care better.")
+            Text("Tell us how \(SproutConstants.appName) could care better.")
                 .font(SproutTheme.Typeface.body())
                 .foregroundStyle(SproutTheme.textSecondary)
                 .padding(.horizontal, SproutTheme.Space.screen)

@@ -153,7 +153,7 @@ UNSURE_STEP = CareStep(
         "damaged area so the model can read spots, colour, and texture."
     ),
     order=1,
-    source="Vanora Plant Doctor",
+    source="Plant Habor Plant Doctor",
 )
 
 RECOVERY_TASKS = [
@@ -275,7 +275,7 @@ def schedule_recovery_tasks(steps: list[dict], total_days: int) -> list[dict]:
                     "Check new growth, keep airflow, and note whether symptoms "
                     "are slowing. Recovery is measured across days, not one fix."
                 ),
-                "source_name": fallback.get("source_name", "Vanora recovery protocol"),
+                "source_name": fallback.get("source_name", "Plant Habor recovery protocol"),
                 "source_url": fallback.get("source_url") or None,
                 "day": day,
             }
@@ -339,7 +339,7 @@ def lookup_disease(label: str) -> dict:
                     "foliage until a matching extension guide is confirmed."
                 ),
                 order=1,
-                source="Vanora Plant Doctor",
+                source="Plant Habor Plant Doctor",
             )
         ]
     return {

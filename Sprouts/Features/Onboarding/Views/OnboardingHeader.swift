@@ -7,12 +7,12 @@ struct OnboardingHeader: View {
     var body: some View {
         ZStack {
             Text(title)
-                .font(SproutTheme.Typeface.title())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(GardenType.serifTitle(24))
+                .foregroundColor(Palette.ink)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 52)
             HStack {
-                SproutBackButton(action: onBack)
+                GardenBackChip(action: onBack)
                 Spacer()
             }
         }
@@ -25,15 +25,7 @@ struct OnboardingMascot: View {
     var size: CGFloat = 128
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(Color.white)
-            Image("PlantLogo")
-                .resizable()
-                .scaledToFit()
-                .padding(size * 0.16)
-        }
-        .frame(width: size, height: size)
+        GardenMascotSprout(size: size)
     }
 }
 
@@ -42,5 +34,4 @@ struct OnboardingMascot: View {
         OnboardingHeader(title: "Where will you grow plants?", onBack: {})
         OnboardingMascot()
     }
-    .sproutScreen()
 }

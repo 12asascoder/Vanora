@@ -6,12 +6,12 @@ struct FeaturesCarouselView: View {
     var body: some View {
         VStack(spacing: 0) {
             Text("Features")
-                .font(SproutTheme.Typeface.title())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(GardenType.serifTitle(28))
+                .foregroundColor(Palette.ink)
                 .padding(.top, 28)
             TabView(selection: $model.featurePage) {
                 ForEach(Array(model.features.enumerated()), id: \.offset) { index, slide in
-                    FeaturePageView(slide: slide)
+                    FeaturePageView(slide: slide, page: index)
                         .tag(index)
                 }
             }
@@ -20,24 +20,26 @@ struct FeaturesCarouselView: View {
                 .padding(.bottom, SproutTheme.Space.medium)
             bottomBar
         }
-        .animation(.easeInOut(duration: 0.2), value: model.featurePage)
+        .animation(.easeInOut(duration: 0.25), value: model.featurePage)
     }
 
     private var pageDots: some View {
         HStack(spacing: 8) {
             ForEach(0..<model.features.count, id: \.self) { index in
                 Capsule()
-                    .fill(index == model.featurePage ? SproutTheme.primary : SproutTheme.primarySoft)
+                    .fill(index == model.featurePage ? Palette.terracotta : Palette.woodLight.opacity(0.55))
                     .frame(width: index == model.featurePage ? 22 : 8, height: 8)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: model.featurePage)
+        .animation(.easeInOut(duration: 0.25), value: model.featurePage)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Page \(model.featurePage + 1) of \(model.features.count)")
     }
 
     @ViewBuilder
     private var bottomBar: some View {
         if model.featurePage == model.features.count - 1 {
-            SproutPrimaryButton(title: "Get Started") {
+            GardenTerracottaButton(title: "Get Started") {
                 model.step = .location
             }
             .padding(.horizontal, SproutTheme.Space.screen)
@@ -53,17 +55,18 @@ struct FeaturesCarouselView: View {
 
 struct FeaturePageView: View {
     var slide: OnboardingViewModel.FeatureSlide
+    var page: Int
 
     var body: some View {
         VStack(spacing: SproutTheme.Space.large) {
             Spacer()
             featureCard
             Text(slide.title)
-                .font(SproutTheme.Typeface.title())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(GardenType.serifTitle(26))
+                .foregroundColor(Palette.ink)
             Text(slide.body)
-                .font(SproutTheme.Typeface.body())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(GardenType.roundedBody(15))
+                .foregroundColor(Palette.ink.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
             Spacer()
@@ -71,68 +74,106 @@ struct FeaturePageView: View {
     }
 
     private var featureCard: some View {
-        VStack(spacing: SproutTheme.Space.medium) {
-            iconBadge
-            previewRow
+        GardenPanel(cornerRadius: 20) {
+            VStack(spacing: SproutTheme.Space.medium) {
+                FeatureGardenBadge(page: page)
+                previewRow
+            }
+            .padding(22)
         }
-        .padding(22)
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 36, style: .continuous))
-        .shadow(color: Color.black.opacity(0.06), radius: 18, y: 8)
         .padding(.horizontal, 36)
     }
 
-    private var iconBadge: some View {
+    private var previewRow: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Palette.terracotta)
+                .frame(width: 42, height: 42)
+                .overlay {
+                    MiniLeafMark()
+                        .fill(Color.white.opacity(0.92))
+                        .frame(width: 18, height: 22)
+                }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(slide.previewTitle)
+                    .font(GardenType.roundedCaption(12))
+                    .foregroundColor(Palette.ink)
+                    .lineLimit(1)
+                Text(slide.previewSubtitle)
+                    .font(GardenType.roundedCaption(11))
+                    .foregroundColor(Palette.ink.opacity(0.55))
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(Palette.cream.darker(0.03))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(Palette.woodLight.opacity(0.7), lineWidth: 0.8)
+        }
+    }
+}
+
+private struct FeatureGardenBadge: View {
+    var page: Int
+
+    var body: some View {
+        let kind: PlantKind = {
+            switch page {
+            case 0: return .moneyPlant
+            case 1: return .peaceLily
+            default: return .tomato
+            }
+        }()
+        let status: PlantStatus = page == 1 ? .affected : .healthy
         ZStack {
             RoundedRectangle(cornerRadius: 32, style: .continuous)
                 .fill(
                     RadialGradient(
-                        colors: [Color.white.opacity(0.7), SproutTheme.featureIconFill],
+                        colors: [Palette.cream, Palette.peach.opacity(0.55)],
                         center: .center,
                         startRadius: 8,
                         endRadius: 90
                     )
                 )
                 .frame(width: 156, height: 156)
-            Image(systemName: slide.symbol)
-                .font(.system(size: 56, weight: .semibold))
-                .foregroundStyle(SproutTheme.primary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 32, style: .continuous)
+                        .stroke(Palette.woodLight.opacity(0.7), lineWidth: 0.8)
+                )
+            PlantIllustrationView(
+                kind: kind,
+                status: status,
+                height: 96,
+                growth: 1,
+                base: .pot,
+                phase: Double(page) * 0.4
+            )
+            .accessibilityHidden(true)
         }
+        .accessibilityHidden(true)
     }
+}
 
-    private var previewRow: some View {
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(SproutTheme.primary)
-                .frame(width: 42, height: 42)
-                .overlay {
-                    Image(systemName: slide.previewSymbol)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.white)
-                }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(slide.previewTitle)
-                    .font(SproutTheme.Typeface.captionBold())
-                    .foregroundStyle(SproutTheme.textPrimary)
-                    .lineLimit(1)
-                Text(slide.previewSubtitle)
-                    .font(SproutTheme.Typeface.micro())
-                    .foregroundStyle(SproutTheme.textSecondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(10)
-        .background(SproutTheme.cardCream.opacity(0.65))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(SproutTheme.strokeMuted, lineWidth: 1)
-        }
+private struct MiniLeafMark: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.addQuadCurve(
+            to: CGPoint(x: rect.midX, y: rect.minY),
+            control: CGPoint(x: rect.minX, y: rect.midY)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: rect.midX, y: rect.maxY),
+            control: CGPoint(x: rect.maxX, y: rect.midY)
+        )
+        return path
     }
 }
 
 #Preview {
     FeaturesCarouselView(model: OnboardingViewModel())
-        .sproutScreen()
 }

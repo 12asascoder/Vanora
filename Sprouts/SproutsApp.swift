@@ -20,7 +20,7 @@ struct SproutsApp: App {
                     .modelContainer(container)
             } else {
                 ErrorStateView(
-                    message: "Vanora could not open local storage on this device.",
+                    message: "\(SproutConstants.appName) could not open local storage on this device.",
                     retry: {}
                 )
                 .sproutScreen()

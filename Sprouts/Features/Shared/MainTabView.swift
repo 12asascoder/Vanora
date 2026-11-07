@@ -3,6 +3,7 @@ import SwiftUI
 struct MainTabView: View {
     @Bindable var store: AppStore
     @Bindable var router: AppRouter
+    @StateObject private var gardenStore = GardenStore()
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -19,14 +20,16 @@ struct MainTabView: View {
                 FertilizerStack(store: store, router: router)
             }
         }
-        .tint(SproutTheme.primary)
+        .tint(Palette.terracotta)
         .tabBarMinimizeBehavior(.onScrollDown)
-        .background(SproutTheme.background.ignoresSafeArea())
+        .environmentObject(gardenStore)
+        .background(Palette.skyTop.ignoresSafeArea())
         .onChange(of: router.selectedTab) { _, _ in
             Haptics.tap()
         }
         .fullScreenCover(isPresented: $router.isShowingAddPlant) {
             AddPlantFlowView(store: store, isPresented: $router.isShowingAddPlant)
+                .environmentObject(gardenStore)
         }
     }
 }

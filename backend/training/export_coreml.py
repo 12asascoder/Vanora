@@ -1,9 +1,10 @@
-"""Export the trained disease network to Core ML for on-device camera hints.
+"""Export trained PyTorch checkpoints to Core ML for on-device camera hints.
 
-The zip ships tiny placeholder PlantDetector.mlmodel and
-PlantDiseaseClassifier.mlmodel files. This script overwrites those names with
-the calibrated PlantVillage weights so both on-device passes use the same
-trained network.
+- species.pt  -> PlantDetector.mlmodel          (PlantNet-300K species ID)
+- disease.pt  -> PlantDiseaseClassifier.mlmodel (PlantVillage disease ID)
+
+If species.pt is missing, PlantDetector is filled from disease.pt so the app
+still has a working pair (previous behaviour).
 """
 
 from __future__ import annotations
@@ -19,14 +20,11 @@ from torchvision import models
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
-WEIGHTS = ROOT / "data" / "models" / "disease.pt"
+MODELS = ROOT / "data" / "models"
 IOS_MODELS = REPO / "Sprouts" / "Resources" / "Models"
-OUTPUTS = [
-    ROOT / "data" / "models" / "PlantDetector.mlmodel",
-    ROOT / "data" / "models" / "PlantDiseaseClassifier.mlmodel",
-    IOS_MODELS / "PlantDetector.mlmodel",
-    IOS_MODELS / "PlantDiseaseClassifier.mlmodel",
-]
+
+SPECIES_WEIGHTS = MODELS / "species.pt"
+DISEASE_WEIGHTS = MODELS / "disease.pt"
 
 
 class CalibratedModel(nn.Module):
@@ -44,11 +42,11 @@ class CalibratedModel(nn.Module):
         return self.backbone(normalized) / self.temperature
 
 
-def load_network() -> tuple[nn.Module, list[str]]:
-    saved = torch.load(WEIGHTS, map_location="cpu")
+def load_network(weights: Path, temperature_name: str) -> tuple[nn.Module, list[str]]:
+    saved = torch.load(weights, map_location="cpu")
     classes = saved["classes"]
     temperature = 1.0
-    temp_path = WEIGHTS.parent / "disease_temperature.json"
+    temp_path = weights.parent / temperature_name
     if temp_path.exists():
         temperature = float(json.loads(temp_path.read_text())["temperature"])
     backbone = models.mobilenet_v3_small(weights=None)
@@ -79,20 +77,44 @@ def write_model(mlmodel, dest: Path) -> None:
     print(f"wrote {dest}")
 
 
+def export_one(weights: Path, temperature_name: str, destinations: list[Path], label: str) -> None:
+    network, classes = load_network(weights, temperature_name)
+    print(f"exporting {label}: {len(classes)} classes from {weights.name}")
+    mlmodel = convert(network, classes)
+    for dest in destinations:
+        write_model(mlmodel, dest)
+
+
 def main() -> None:
-    if not WEIGHTS.exists():
-        print("disease.pt is missing, so nothing was exported.", file=sys.stderr)
-        sys.exit(1)
     try:
         import coremltools as ct  # noqa: F401
     except ImportError:
         print("coremltools is not installed, so the Core ML package was not exported.", file=sys.stderr)
         sys.exit(1)
 
-    network, classes = load_network()
-    mlmodel = convert(network, classes)
-    for dest in OUTPUTS:
-        write_model(mlmodel, dest)
+    if not DISEASE_WEIGHTS.exists() and not SPECIES_WEIGHTS.exists():
+        print("Neither disease.pt nor species.pt found; nothing to export.", file=sys.stderr)
+        sys.exit(1)
+
+    detector_dests = [
+        MODELS / "PlantDetector.mlmodel",
+        IOS_MODELS / "PlantDetector.mlmodel",
+    ]
+    disease_dests = [
+        MODELS / "PlantDiseaseClassifier.mlmodel",
+        IOS_MODELS / "PlantDiseaseClassifier.mlmodel",
+    ]
+
+    if SPECIES_WEIGHTS.exists():
+        export_one(SPECIES_WEIGHTS, "species_temperature.json", detector_dests, "PlantDetector")
+    elif DISEASE_WEIGHTS.exists():
+        print("species.pt missing; PlantDetector will reuse disease.pt (legacy fallback).")
+        export_one(DISEASE_WEIGHTS, "disease_temperature.json", detector_dests, "PlantDetector")
+
+    if DISEASE_WEIGHTS.exists():
+        export_one(DISEASE_WEIGHTS, "disease_temperature.json", disease_dests, "PlantDiseaseClassifier")
+    else:
+        print("disease.pt missing; PlantDiseaseClassifier was not updated.", file=sys.stderr)
 
     leftover = REPO / "Sprouts" / "PlantDetector.mlpackage"
     if leftover.exists():

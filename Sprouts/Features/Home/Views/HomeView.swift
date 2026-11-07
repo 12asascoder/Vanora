@@ -4,6 +4,7 @@ struct HomeView: View {
     @Bindable var store: AppStore
     @Bindable var router: AppRouter
     var zoom: Namespace.ID
+    @EnvironmentObject private var gardenStore: GardenStore
     @Environment(\.scenePhase) private var scenePhase
     @State private var model: HomeViewModel
 
@@ -15,27 +16,36 @@ struct HomeView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-                header
-                CareStreakCard(streak: model.streak, week: model.week)
-                DailyCareCard(
-                    tasksLeft: model.tasksLeft,
-                    summary: model.summaryText,
-                    isLoading: model.state == .loading,
-                    errorText: errorText,
-                    retry: { Task { await model.refresh(userInitiated: true) } }
-                )
-                Text("My Plants")
-                    .font(SproutTheme.Typeface.titleSmall())
-                    .foregroundStyle(SproutTheme.textTertiary)
-                    .padding(.top, SproutTheme.Space.tiny)
-                plantList
+        ZStack {
+            GardenStageBackground(
+                store: gardenStore,
+                moment: .overview,
+                allowsInteraction: false,
+                washOpacity: 0.48
+            )
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
+                    header
+                    CareStreakCard(streak: model.streak, week: model.week)
+                    DailyCareCard(
+                        tasksLeft: model.tasksLeft,
+                        summary: model.summaryText,
+                        isLoading: model.state == .loading,
+                        errorText: errorText,
+                        retry: { Task { await model.refresh(userInitiated: true) } }
+                    )
+                    Text("My Plants")
+                        .font(GardenType.serifHeading(18))
+                        .foregroundColor(Palette.ink.opacity(0.7))
+                        .padding(.top, SproutTheme.Space.tiny)
+                    plantList
+                }
+                .padding(.horizontal, SproutTheme.Space.screen)
+                .padding(.bottom, SproutTheme.Space.bottomBar)
             }
-            .padding(.horizontal, SproutTheme.Space.screen)
-            .padding(.bottom, SproutTheme.Space.bottomBar)
         }
-        .sproutScreen()
+        .gardenScreen()
         .sproutHideNavBar()
         .task { await model.refresh() }
         .onChange(of: store.networkMonitor.isOnline) { wasOnline, isOnline in
@@ -94,19 +104,19 @@ struct HomeView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(greetingPhrase)
-                    .font(SproutTheme.Typeface.display())
-                    .foregroundStyle(SproutTheme.textPrimary)
+                    .font(GardenType.serifTitle(30))
+                    .foregroundColor(Palette.ink)
                 Text(store.greetingName)
-                    .font(SproutTheme.Typeface.display())
-                    .foregroundStyle(SproutTheme.textPrimary)
+                    .font(GardenType.serifTitle(30))
+                    .foregroundColor(Palette.ink)
                 weatherSubtitle
             }
             Spacer()
             HStack(spacing: SproutTheme.Space.small) {
-                SproutCircleIconButton(systemName: "plus", accessibilityName: "Add plant") {
+                GardenCircleButton(kind: .plus, accessibilityName: "Add plant") {
                     router.isShowingAddPlant = true
                 }
-                SproutCircleIconButton(systemName: "person.fill", accessibilityName: "Profile") {
+                GardenCircleButton(kind: .person, accessibilityName: "Profile") {
                     router.homePath.append(HomeRoute.profile)
                 }
             }
@@ -125,15 +135,15 @@ struct HomeView: View {
                 Task { await store.locationService.retryWeather() }
             } label: {
                 Text(store.locationService.weatherLine)
-                    .font(SproutTheme.Typeface.caption())
-                    .foregroundStyle(SproutTheme.textSecondary)
+                    .font(GardenType.roundedCaption(12))
+                    .foregroundColor(Palette.ink.opacity(0.65))
             }
             .buttonStyle(.plain)
             .padding(.top, 2)
         } else {
             Text(store.locationService.weatherLine)
-                .font(SproutTheme.Typeface.caption())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(GardenType.roundedCaption(12))
+                .foregroundColor(Palette.ink.opacity(0.65))
                 .padding(.top, 2)
         }
     }
@@ -141,14 +151,24 @@ struct HomeView: View {
     @ViewBuilder
     private var plantList: some View {
         if store.plants.isEmpty {
-            EmptyStateView(
-                title: "Your garden is empty",
-                message: "Tap + to onboard a plant you already love.",
-                systemImage: "leaf",
-                actionTitle: "Add a plant",
-                action: { router.isShowingAddPlant = true }
-            )
-            .frame(height: 240)
+            GardenPanel(cornerRadius: 16) {
+                VStack(spacing: 12) {
+                    Text("Your garden is empty")
+                        .font(GardenType.serifHeading(17))
+                        .foregroundColor(Palette.ink)
+                    Text("Tap + to onboard a plant you already love.")
+                        .font(GardenType.roundedCaption(12))
+                        .foregroundColor(Palette.ink.opacity(0.65))
+                        .multilineTextAlignment(.center)
+                    GardenTerracottaButton(title: "Add a plant") {
+                        router.isShowingAddPlant = true
+                    }
+                    .padding(.horizontal, 24)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity)
+            }
+            .frame(minHeight: 220)
         } else {
             VStack(spacing: SproutTheme.Space.compact) {
                 ForEach(store.plants) { plant in

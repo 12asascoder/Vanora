@@ -14,25 +14,34 @@ struct RecommendedPlantsView: View {
                 model.step = .purpose
             }
             Text("Plants for your space")
-                .font(SproutTheme.Typeface.titleSmall())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(GardenType.serifHeading(18))
+                .foregroundColor(Palette.ink)
                 .padding(.horizontal, SproutTheme.Space.screen)
                 .padding(.top, 4)
             Text("Recommended for you")
-                .font(SproutTheme.Typeface.caption())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(GardenType.roundedCaption(12))
+                .foregroundColor(Palette.ink.opacity(0.65))
                 .padding(.horizontal, SproutTheme.Space.screen)
             ScrollView {
                 VStack(spacing: SproutTheme.Space.compact) {
                     if plants.isEmpty {
-                        EmptyStateView(
-                            title: "No matches yet",
-                            message: "Try another purpose or growing space.",
-                            systemImage: "leaf",
-                            actionTitle: "Customize Preferences",
-                            action: { model.step = .purpose }
-                        )
-                        .frame(height: 280)
+                        GardenPanel(cornerRadius: 16) {
+                            VStack(spacing: 12) {
+                                Text("No matches yet")
+                                    .font(GardenType.serifHeading(17))
+                                    .foregroundColor(Palette.ink)
+                                Text("Try another purpose or growing space.")
+                                    .font(GardenType.roundedCaption(12))
+                                    .foregroundColor(Palette.ink.opacity(0.65))
+                                GardenTerracottaButton(title: "Customize Preferences") {
+                                    model.step = .purpose
+                                }
+                            }
+                            .padding(20)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .frame(minHeight: 220)
+                        .padding(.horizontal, SproutTheme.Space.screen)
                     } else {
                         ForEach(plants) { plant in
                             RecommendedPlantRow(
@@ -43,12 +52,12 @@ struct RecommendedPlantsView: View {
                                 onBookmark: { model.toggleWishlist(plant.id) }
                             )
                         }
+                        .padding(.horizontal, SproutTheme.Space.screen)
                     }
                 }
-                .padding(.horizontal, SproutTheme.Space.screen)
                 .padding(.top, 4)
             }
-            SproutPrimaryButton(title: "See my Garden", action: finish)
+            GardenTerracottaButton(title: "See my Garden", action: finish)
                 .padding(.horizontal, SproutTheme.Space.screen)
                 .padding(.bottom, 28)
         }
@@ -62,5 +71,4 @@ struct RecommendedPlantsView: View {
 
 #Preview {
     RecommendedPlantsView(store: .preview, model: OnboardingViewModel())
-        .sproutScreen()
 }

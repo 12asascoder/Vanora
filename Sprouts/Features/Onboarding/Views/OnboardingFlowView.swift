@@ -3,15 +3,51 @@ import SwiftUI
 struct OnboardingFlowView: View {
     @Bindable var store: AppStore
     @State private var model = OnboardingViewModel()
+    @StateObject private var gardenStore = GardenStore()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var moment: GardenCameraMoment {
+        GardenCameraMoment.moment(for: model.step, featurePage: model.featurePage)
+    }
 
     var body: some View {
         NavigationStack {
-            stepView
-                .sproutScreen()
-                .sproutHideNavBar()
-                .sproutInteractivePop()
-                .animation(.spring(duration: 0.35), value: model.step)
+            ZStack {
+                GardenStageBackground(
+                    store: gardenStore,
+                    moment: moment,
+                    allowsInteraction: false,
+                    washOpacity: model.step == .location ? 0.22 : 0.38
+                )
+
+                stepView
+                    .transition(panelTransition)
+            }
+            .sproutHideNavBar()
+            .sproutInteractivePop()
+            .animation(
+                reduceMotion
+                    ? .easeInOut(duration: 0.25)
+                    : .spring(response: 0.45, dampingFraction: 0.7),
+                value: model.step
+            )
+            .animation(
+                reduceMotion
+                    ? .easeInOut(duration: 0.25)
+                    : .spring(response: 0.4, dampingFraction: 0.7),
+                value: model.featurePage
+            )
         }
+    }
+
+    private var panelTransition: AnyTransition {
+        if reduceMotion {
+            return .opacity
+        }
+        return .asymmetric(
+            insertion: .scale(scale: 0.8).combined(with: .opacity),
+            removal: .opacity
+        )
     }
 
     @ViewBuilder

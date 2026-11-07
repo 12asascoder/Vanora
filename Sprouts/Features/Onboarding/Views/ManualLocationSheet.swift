@@ -15,22 +15,27 @@ struct ManualLocationSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
                 TextField("City, neighbourhood, or pin code", text: $query)
-                    .font(SproutTheme.Typeface.body())
+                    .font(GardenType.roundedBody(15))
+                    .foregroundColor(Palette.ink)
                     .padding(14)
-                    .background(SproutTheme.card)
+                    .background(Palette.cream)
                     .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.search, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: SproutTheme.Radius.search, style: .continuous)
+                            .stroke(Palette.woodLight.opacity(0.7), lineWidth: 0.8)
+                    )
                     .onChange(of: query) { _, value in
                         search.update(value)
                     }
                 if let errorMessage {
                     Text(errorMessage)
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.danger)
+                        .font(GardenType.roundedCaption(12))
+                        .foregroundColor(Palette.terracotta)
                 }
                 if search.results.isEmpty && query.trimmingCharacters(in: .whitespaces).isEmpty == false {
                     Text("No matching places yet. Try a city name.")
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
+                        .font(GardenType.roundedCaption(12))
+                        .foregroundColor(Palette.ink.opacity(0.65))
                 }
                 List(search.results, id: \.self) { item in
                     Button {
@@ -38,35 +43,42 @@ struct ManualLocationSheet: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.title)
-                                .font(SproutTheme.Typeface.heading())
-                                .foregroundStyle(SproutTheme.textPrimary)
+                                .font(GardenType.serifHeading(15))
+                                .foregroundColor(Palette.ink)
                             if item.subtitle.isEmpty == false {
                                 Text(item.subtitle)
-                                    .font(SproutTheme.Typeface.caption())
-                                    .foregroundStyle(SproutTheme.textSecondary)
+                                    .font(GardenType.roundedCaption(12))
+                                    .foregroundColor(Palette.ink.opacity(0.65))
                             }
                         }
                     }
                     .disabled(isResolving)
+                    .listRowBackground(Palette.cream.opacity(0.55))
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
             }
             .padding(.horizontal, SproutTheme.Space.screen)
             .padding(.top, SproutTheme.Space.medium)
-            .sproutScreen()
+            .gardenScreen()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", action: onClose)
+                        .foregroundColor(Palette.terracotta)
                 }
             }
             .overlay {
                 if isResolving {
                     ProgressView("Saving this place")
+                        .tint(Palette.terracotta)
                         .padding()
-                        .background(SproutTheme.card, in: RoundedRectangle(cornerRadius: 16))
+                        .background(Palette.cream, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Palette.woodLight.opacity(0.7), lineWidth: 0.8)
+                        )
                 }
             }
         }
@@ -141,4 +153,8 @@ private func countryCodeHint(from subtitle: String) -> String {
         return "IN"
     }
     return ""
+}
+
+#Preview {
+    ManualLocationSheet(onPick: { _ in }, onClose: {})
 }

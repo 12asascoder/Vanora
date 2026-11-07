@@ -11,17 +11,22 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            OnboardingMascot(size: 148)
-            Text("Vanora")
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundStyle(SproutTheme.textPrimary)
-                .padding(.top, SproutTheme.Space.compact)
-            Text("Welcome back to your indoor jungle\n& pocket garden companion")
-                .font(SproutTheme.Typeface.body())
-                .foregroundStyle(SproutTheme.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 48)
-                .padding(.top, 8)
+            GardenPanel(cornerRadius: 20) {
+                VStack(spacing: 12) {
+                    OnboardingMascot(size: 132)
+                    Text(SproutConstants.appName)
+                        .font(GardenType.serifTitle(34))
+                        .foregroundColor(Palette.ink)
+                    Text("Welcome back to your indoor jungle\n& pocket garden companion")
+                        .font(GardenType.roundedBody(15))
+                        .foregroundColor(Palette.ink.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 22)
+            }
+            .padding(.horizontal, 28)
             Spacer()
             bottomActions
         }
@@ -29,16 +34,14 @@ struct WelcomeView: View {
 
     private var bottomActions: some View {
         VStack(spacing: SproutTheme.Space.medium) {
-            SproutPrimaryButton(title: "Continue with Apple") {
+            GardenTerracottaButton(title: "Continue with Apple") {
                 coordinator.signIn { outcome in
                     apply(outcome)
                 }
             }
-            Button("Skip for now") {
+            GardenTextLink(title: "Skip for now") {
                 model.step = .name
             }
-            .font(SproutTheme.Typeface.bodyBold())
-            .foregroundStyle(SproutTheme.primary)
             legalText
                 .padding(.bottom, 24)
         }
@@ -47,7 +50,7 @@ struct WelcomeView: View {
 
     private var legalText: some View {
         VStack(spacing: 2) {
-            Text("By continuing, you agree to Vanora’s")
+            Text("By continuing, you agree to \(SproutConstants.appName)’s")
             HStack(spacing: 4) {
                 Button("Terms of Service") {
                     openURL(SproutConstants.termsURL)
@@ -60,8 +63,8 @@ struct WelcomeView: View {
                 .underline()
             }
         }
-        .font(SproutTheme.Typeface.caption())
-        .foregroundStyle(SproutTheme.textTertiary)
+        .font(GardenType.roundedCaption(11))
+        .foregroundColor(Palette.ink.opacity(0.55))
         .buttonStyle(.plain)
         .multilineTextAlignment(.center)
     }
@@ -153,5 +156,4 @@ enum AppleSignIn {
 
 #Preview {
     WelcomeView(store: .preview, model: OnboardingViewModel())
-        .sproutScreen()
 }

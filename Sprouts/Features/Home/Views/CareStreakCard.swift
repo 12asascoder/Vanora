@@ -12,31 +12,33 @@ struct CareStreakCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-            HStack(spacing: SproutTheme.Space.compact) {
-                ZStack {
-                    Circle()
-                        .fill(SproutTheme.leafBadge)
-                        .frame(width: 36, height: 36)
-                    Image(systemName: "leaf.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(SproutTheme.primary)
+        GardenPanel(cornerRadius: 16) {
+            VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
+                HStack(spacing: SproutTheme.Space.compact) {
+                    ZStack {
+                        Circle()
+                            .fill(Palette.sage.opacity(0.35))
+                            .frame(width: 36, height: 36)
+                        MiniLeafGlyph()
+                            .fill(Palette.terracotta)
+                            .frame(width: 14, height: 16)
+                    }
+                    .accessibilityHidden(true)
+                    Text("\(max(streak, 0)) Day Care Streak!")
+                        .font(GardenType.serifHeading(16))
+                        .foregroundColor(Palette.ink)
+                    Spacer()
+                    Text("Active")
+                        .font(GardenType.roundedCaption(11))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(Palette.terracotta))
                 }
-                Text("\(max(streak, 0)) Day Care Streak!")
-                    .font(SproutTheme.Typeface.heading())
-                    .foregroundStyle(SproutTheme.textPrimary)
-                Spacer()
-                Text("Active")
-                    .font(SproutTheme.Typeface.chip())
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(SproutTheme.primary)
-                    .clipShape(Capsule())
+                weekRow
             }
-            weekRow
+            .padding(SproutTheme.Space.medium)
         }
-        .sproutCard()
     }
 
     private var weekRow: some View {
@@ -44,8 +46,8 @@ struct CareStreakCard: View {
             HStack {
                 ForEach(0..<labels.count, id: \.self) { index in
                     Text(labels[index])
-                        .font(SproutTheme.Typeface.micro())
-                        .foregroundStyle(SproutTheme.textTertiary)
+                        .font(GardenType.roundedCaption(10))
+                        .foregroundColor(Palette.ink.opacity(0.45))
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -53,7 +55,7 @@ struct CareStreakCard: View {
                 GeometryReader { proxy in
                     let inset = proxy.size.width / 14
                     Rectangle()
-                        .fill(SproutTheme.leafBadge)
+                        .fill(Palette.sage.opacity(0.45))
                         .frame(height: 3)
                         .padding(.horizontal, inset)
                         .frame(maxHeight: .infinity, alignment: .center)
@@ -75,29 +77,49 @@ struct CareStreakCard: View {
         return ZStack {
             if isToday {
                 Circle()
-                    .stroke(SproutTheme.primary, lineWidth: 2)
+                    .stroke(Palette.terracotta, lineWidth: 2)
                     .frame(width: 30, height: 30)
             }
             Circle()
-                .fill(isFilled ? SproutTheme.primary : SproutTheme.card)
+                .fill(isFilled ? Palette.terracotta : Palette.cream)
                 .frame(width: 24, height: 24)
                 .overlay {
                     Circle()
-                        .stroke(SproutTheme.primary.opacity(isFilled ? 0 : 0.45), lineWidth: 1.5)
+                        .stroke(Palette.terracotta.opacity(isFilled ? 0 : 0.45), lineWidth: 1.5)
                 }
                 .overlay {
                     if isFilled {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(.white)
+                        CheckGlyph()
+                            .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                            .frame(width: 10, height: 8)
                     }
                 }
         }
     }
 }
 
+private struct MiniLeafGlyph: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+private struct CheckGlyph: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.midX - rect.width * 0.05, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        return path
+    }
+}
+
 #Preview {
     CareStreakCard(streak: 4, week: [true, true, true, true, false, false, false])
         .padding()
-        .background(SproutTheme.background)
+        .background(Palette.skyTop)
 }

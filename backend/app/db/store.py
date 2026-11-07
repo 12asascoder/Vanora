@@ -17,7 +17,7 @@ FALLBACK_STEP = {
         "Check new growth, keep airflow, and note whether symptoms are slowing. "
         "Recovery is measured across days, not one fix."
     ),
-    "source_name": "Vanora recovery protocol",
+    "source_name": "Plant Habor recovery protocol",
     "source_url": "",
 }
 

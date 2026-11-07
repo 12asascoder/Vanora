@@ -1,6 +1,8 @@
 import Foundation
 
 enum SproutConstants {
+    static let appName = "Plant Pot"
+    static let appTagline = "Your little world of growing possibilities"
     static let defaultRecoveryDays = 14
     static let requestTimeoutSeconds: TimeInterval = SproutConfig.requestTimeoutSeconds
     static let identifyTimeoutSeconds: TimeInterval = 4
