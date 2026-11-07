@@ -4,7 +4,7 @@ struct CareStreakCard: View {
     var streak: Int
     var week: [Bool]
 
-    private let labels = ["M", "T", "W", "Th", "F", "S", "S"]
+    private let labels = ["M", "T", "W", "T", "F", "S", "S"]
 
     private var todayIndex: Int {
         let weekday = Calendar.current.component(.weekday, from: Date())
@@ -12,62 +12,49 @@ struct CareStreakCard: View {
     }
 
     var body: some View {
-        GardenPanel(cornerRadius: 16) {
-            VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-                HStack(spacing: SproutTheme.Space.compact) {
-                    ZStack {
-                        Circle()
-                            .fill(Palette.sage.opacity(0.35))
-                            .frame(width: 36, height: 36)
-                        MiniLeafGlyph()
-                            .fill(Palette.terracotta)
-                            .frame(width: 14, height: 16)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text("\(max(streak, 0))-day care streak")
+                            .font(PlantPotChrome.heading(17))
+                            .foregroundColor(PlantPotChrome.ink)
+                        StreakFlameGlyph()
+                            .fill(PlantPotChrome.needsCare)
+                            .frame(width: 12, height: 14)
+                            .accessibilityHidden(true)
                     }
-                    .accessibilityHidden(true)
-                    Text("\(max(streak, 0)) Day Care Streak!")
-                        .font(GardenType.serifHeading(16))
-                        .foregroundColor(Palette.ink)
-                    Spacer()
-                    Text("Active")
-                        .font(GardenType.roundedCaption(11))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(Palette.terracotta))
+                    Text("Finish today's tasks to keep it growing.")
+                        .font(PlantPotChrome.body(13))
+                        .foregroundColor(PlantPotChrome.muted)
                 }
-                weekRow
+                Spacer(minLength: 0)
             }
-            .padding(SproutTheme.Space.medium)
+            weekRow
         }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(PlantPotChrome.card.opacity(0.94))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+        )
     }
 
     private var weekRow: some View {
-        VStack(spacing: SproutTheme.Space.small) {
-            HStack {
-                ForEach(0..<labels.count, id: \.self) { index in
+        HStack {
+            ForEach(0..<labels.count, id: \.self) { index in
+                VStack(spacing: 6) {
                     Text(labels[index])
-                        .font(GardenType.roundedCaption(10))
-                        .foregroundColor(Palette.ink.opacity(0.45))
-                        .frame(maxWidth: .infinity)
+                        .font(PlantPotChrome.caption(10))
+                        .foregroundColor(PlantPotChrome.muted)
+                    dayDot(index)
                 }
+                .frame(maxWidth: .infinity)
             }
-            ZStack {
-                GeometryReader { proxy in
-                    let inset = proxy.size.width / 14
-                    Rectangle()
-                        .fill(Palette.sage.opacity(0.45))
-                        .frame(height: 3)
-                        .padding(.horizontal, inset)
-                        .frame(maxHeight: .infinity, alignment: .center)
-                }
-                HStack {
-                    ForEach(0..<labels.count, id: \.self) { index in
-                        dayDot(index)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-            }
-            .frame(height: 32)
         }
     }
 
@@ -77,15 +64,15 @@ struct CareStreakCard: View {
         return ZStack {
             if isToday {
                 Circle()
-                    .stroke(Palette.terracotta, lineWidth: 2)
-                    .frame(width: 30, height: 30)
+                    .stroke(PlantPotChrome.forest.opacity(0.35), lineWidth: 1.5)
+                    .frame(width: 28, height: 28)
             }
             Circle()
-                .fill(isFilled ? Palette.terracotta : Palette.cream)
-                .frame(width: 24, height: 24)
+                .fill(isFilled ? PlantPotChrome.forest : Color.clear)
+                .frame(width: 22, height: 22)
                 .overlay {
                     Circle()
-                        .stroke(Palette.terracotta.opacity(isFilled ? 0 : 0.45), lineWidth: 1.5)
+                        .stroke(PlantPotChrome.forest.opacity(isFilled ? 0 : 0.35), lineWidth: 1.5)
                 }
                 .overlay {
                     if isFilled {
@@ -98,12 +85,18 @@ struct CareStreakCard: View {
     }
 }
 
-private struct MiniLeafGlyph: Shape {
+private struct StreakFlameGlyph: Shape {
     nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY))
+        path.addQuadCurve(
+            to: CGPoint(x: rect.midX, y: rect.minY),
+            control: CGPoint(x: rect.minX - rect.width * 0.1, y: rect.midY)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: rect.midX, y: rect.maxY),
+            control: CGPoint(x: rect.maxX + rect.width * 0.1, y: rect.midY)
+        )
         return path
     }
 }
@@ -121,5 +114,5 @@ private struct CheckGlyph: Shape {
 #Preview {
     CareStreakCard(streak: 4, week: [true, true, true, true, false, false, false])
         .padding()
-        .background(Palette.skyTop)
+        .background(PlantPotChrome.cream)
 }

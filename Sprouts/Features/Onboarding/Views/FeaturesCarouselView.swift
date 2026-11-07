@@ -5,172 +5,94 @@ struct FeaturesCarouselView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Features")
-                .font(GardenType.serifTitle(28))
-                .foregroundColor(Palette.ink)
-                .padding(.top, 28)
-            TabView(selection: $model.featurePage) {
-                ForEach(Array(model.features.enumerated()), id: \.offset) { index, slide in
-                    FeaturePageView(slide: slide, page: index)
-                        .tag(index)
+            OnboardingTopBar(
+                step: .features,
+                featurePage: model.featurePage,
+                featureCount: model.features.count,
+                showsBack: true,
+                trailingTitle: model.featurePage < model.features.count - 1 ? "Skip" : nil,
+                onBack: {
+                    if model.featurePage > 0 {
+                        model.featurePage -= 1
+                    } else {
+                        model.step = .name
+                    }
+                },
+                onTrailing: {
+                    model.featurePage = model.features.count - 1
                 }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            pageDots
-                .padding(.bottom, SproutTheme.Space.medium)
-            bottomBar
-        }
-        .animation(.easeInOut(duration: 0.25), value: model.featurePage)
-    }
-
-    private var pageDots: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<model.features.count, id: \.self) { index in
-                Capsule()
-                    .fill(index == model.featurePage ? Palette.terracotta : Palette.woodLight.opacity(0.55))
-                    .frame(width: index == model.featurePage ? 22 : 8, height: 8)
-            }
-        }
-        .animation(.easeInOut(duration: 0.25), value: model.featurePage)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Page \(model.featurePage + 1) of \(model.features.count)")
-    }
-
-    @ViewBuilder
-    private var bottomBar: some View {
-        if model.featurePage == model.features.count - 1 {
-            GardenTerracottaButton(title: "Get Started") {
-                model.step = .location
-            }
-            .padding(.horizontal, SproutTheme.Space.screen)
-            .padding(.bottom, 36)
-            .transition(.opacity)
-        } else {
-            Color.clear
-                .frame(height: 72)
-                .padding(.bottom, 36)
-        }
-    }
-}
-
-struct FeaturePageView: View {
-    var slide: OnboardingViewModel.FeatureSlide
-    var page: Int
-
-    var body: some View {
-        VStack(spacing: SproutTheme.Space.large) {
-            Spacer()
-            featureCard
-            Text(slide.title)
-                .font(GardenType.serifTitle(26))
-                .foregroundColor(Palette.ink)
-            Text(slide.body)
-                .font(GardenType.roundedBody(15))
-                .foregroundColor(Palette.ink.opacity(0.7))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
-            Spacer()
-        }
-    }
-
-    private var featureCard: some View {
-        GardenPanel(cornerRadius: 20) {
-            VStack(spacing: SproutTheme.Space.medium) {
-                FeatureGardenBadge(page: page)
-                previewRow
-            }
-            .padding(22)
-        }
-        .padding(.horizontal, 36)
-    }
-
-    private var previewRow: some View {
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Palette.terracotta)
-                .frame(width: 42, height: 42)
-                .overlay {
-                    MiniLeafMark()
-                        .fill(Color.white.opacity(0.92))
-                        .frame(width: 18, height: 22)
-                }
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(slide.previewTitle)
-                    .font(GardenType.roundedCaption(12))
-                    .foregroundColor(Palette.ink)
-                    .lineLimit(1)
-                Text(slide.previewSubtitle)
-                    .font(GardenType.roundedCaption(11))
-                    .foregroundColor(Palette.ink.opacity(0.55))
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(10)
-        .background(Palette.cream.darker(0.03))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Palette.woodLight.opacity(0.7), lineWidth: 0.8)
-        }
-    }
-}
-
-private struct FeatureGardenBadge: View {
-    var page: Int
-
-    var body: some View {
-        let kind: PlantKind = {
-            switch page {
-            case 0: return .moneyPlant
-            case 1: return .peaceLily
-            default: return .tomato
-            }
-        }()
-        let status: PlantStatus = page == 1 ? .affected : .healthy
-        ZStack {
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .fill(
-                    RadialGradient(
-                        colors: [Palette.cream, Palette.peach.opacity(0.55)],
-                        center: .center,
-                        startRadius: 8,
-                        endRadius: 90
-                    )
-                )
-                .frame(width: 156, height: 156)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 32, style: .continuous)
-                        .stroke(Palette.woodLight.opacity(0.7), lineWidth: 0.8)
-                )
-            PlantIllustrationView(
-                kind: kind,
-                status: status,
-                height: 96,
-                growth: 1,
-                base: .pot,
-                phase: Double(page) * 0.4
             )
-            .accessibilityHidden(true)
+
+            Spacer(minLength: 0)
+
+            // Callouts float over the garden like the mockups.
+            if let callout = model.features[safe: model.featurePage]?.callout {
+                OnboardingCallout(text: callout)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 8)
+            }
+
+            bottomPanel
         }
-        .accessibilityHidden(true)
+    }
+
+    private var bottomPanel: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let slide = model.features[safe: model.featurePage] {
+                Text(slide.eyebrow)
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(PlantPotChrome.muted)
+                    .tracking(1.1)
+                Text(slide.title)
+                    .font(PlantPotChrome.title(28))
+                    .foregroundColor(PlantPotChrome.ink)
+                if slide.body.isEmpty == false {
+                    Text(slide.body)
+                        .font(PlantPotChrome.body(15))
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+            }
+
+            HStack(spacing: 10) {
+                if model.featurePage < model.features.count - 1 {
+                    PlantPotSecondaryButton(title: "Skip") {
+                        model.step = .location
+                    }
+                    PlantPotPrimaryButton(title: "Next") {
+                        withAnimation(.easeInOut(duration: 0.22)) {
+                            model.featurePage += 1
+                        }
+                    }
+                } else {
+                    PlantPotPrimaryButton(title: "Get started") {
+                        model.step = .location
+                    }
+                }
+            }
+            .padding(.top, 4)
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            LinearGradient(
+                colors: [
+                    PlantPotChrome.cream.opacity(0.05),
+                    PlantPotChrome.cream.opacity(0.92),
+                    PlantPotChrome.cream
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+        )
     }
 }
 
-private struct MiniLeafMark: Shape {
-    nonisolated func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.midX, y: rect.minY),
-            control: CGPoint(x: rect.minX, y: rect.midY)
-        )
-        path.addQuadCurve(
-            to: CGPoint(x: rect.midX, y: rect.maxY),
-            control: CGPoint(x: rect.maxX, y: rect.midY)
-        )
-        return path
+private extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
     }
 }
 

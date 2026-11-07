@@ -94,7 +94,13 @@ struct GardenBackdropView: View {
 
 struct SunlightView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
     @State private var glow = false
+
+    private var motionAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
 
     var body: some View {
         ZStack {
@@ -124,8 +130,8 @@ struct SunlightView: View {
             }
         }
         .allowsHitTesting(false)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 6).repeatForever(autoreverses: true), value: glow)
-        .onAppear { if !reduceMotion { glow = true } }
+        .animation(motionAllowed ? .easeInOut(duration: 6).repeatForever(autoreverses: true) : nil, value: glow)
+        .onAppear { if motionAllowed { glow = true } }
     }
 }
 
@@ -133,6 +139,12 @@ struct SunlightView: View {
 
 struct CloudsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
+
+    private var motionAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
 
     private let clouds: [(y: CGFloat, w: CGFloat, speed: Double, offset: Double, alpha: Double)] = [
         (6, 22, 0.9, 0.00, 0.95), (15, 16, 0.6, 0.45, 0.8), (3, 13, 0.4, 0.78, 0.7)
@@ -141,13 +153,13 @@ struct CloudsView: View {
     var body: some View {
         GeometryReader { geo in
             let u = geo.size.width / GardenLayout.sceneWidth
-            if reduceMotion {
-                cloudStack(u: u, time: 0)
-            } else {
-                // 10 fps is plenty for clouds that cross the sky in ~2 minutes
-                TimelineView(.animation(minimumInterval: 1.0 / 10.0)) { tl in
+            if motionAllowed {
+                // Keep ambient clocks gentle so tab UI stays smooth.
+                TimelineView(.animation(minimumInterval: 1.0 / 8.0)) { tl in
                     cloudStack(u: u, time: tl.date.timeIntervalSinceReferenceDate)
                 }
+            } else {
+                cloudStack(u: u, time: 0)
             }
         }
         .allowsHitTesting(false)
@@ -174,18 +186,24 @@ struct CloudsView: View {
 
 struct PondView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
     static let center = CGPoint(x: 23, y: 135)
+
+    private var motionAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
 
     var body: some View {
         ZStack {
             SceneCanvas { c in PondView.drawBank(&c) }
-            if reduceMotion {
-                SceneCanvas { c in PondView.drawWater(&c, time: 1) }
-            } else {
-                TimelineView(.animation(minimumInterval: 1.0 / 15.0)) { tl in
+            if motionAllowed {
+                TimelineView(.animation(minimumInterval: 1.0 / 8.0)) { tl in
                     let time = tl.date.timeIntervalSinceReferenceDate
                     SceneCanvas { c in PondView.drawWater(&c, time: time) }
                 }
+            } else {
+                SceneCanvas { c in PondView.drawWater(&c, time: 1) }
             }
             SceneCanvas { c in PondView.drawReeds(&c) }
         }

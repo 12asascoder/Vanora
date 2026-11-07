@@ -16,7 +16,7 @@ struct GardenCircleButton: View {
             action()
         }, label: {
             Circle()
-                .fill(Palette.terracotta)
+                .fill(PlantPotChrome.forest)
                 .frame(width: 40, height: 40)
                 .overlay {
                     Group {

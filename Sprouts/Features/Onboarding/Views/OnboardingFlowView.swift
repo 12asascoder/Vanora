@@ -6,48 +6,70 @@ struct OnboardingFlowView: View {
     @StateObject private var gardenStore = GardenStore()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var backgroundWash: Double {
+        switch model.step {
+        case .welcome, .features: 0.08
+        case .name: 0.14
+        case .location: 0.12
+        case .proceed: 0.35
+        default: 0.28
+        }
+    }
+
+    /// Static framing only (no animated camera pans) — inspired by the mockup journey.
     private var moment: GardenCameraMoment {
-        GardenCameraMoment.moment(for: model.step, featurePage: model.featurePage)
+        switch model.step {
+        case .welcome: return .overview
+        case .name: return .cottage
+        case .features:
+            switch model.featurePage {
+            case 0: return .beds
+            case 1: return .recovery
+            default: return .overview
+            }
+        case .location: return .pond
+        case .proceed: return .cottage
+        default: return .overview
+        }
     }
 
     var body: some View {
         NavigationStack {
             ZStack {
+                // Full-bleed still garden — no ambient motion, no pot/leaf sway anywhere in onboarding.
                 GardenStageBackground(
                     store: gardenStore,
                     moment: moment,
                     allowsInteraction: false,
-                    washOpacity: model.step == .location ? 0.22 : 0.38
+                    isAnimated: false,
+                    washOpacity: backgroundWash
                 )
+                .ignoresSafeArea()
+                .animation(nil, value: model.step)
+                .animation(nil, value: model.featurePage)
 
                 stepView
+                    .id(model.step)
                     .transition(panelTransition)
+                    .animation(
+                        reduceMotion ? .easeOut(duration: 0.2) : .easeInOut(duration: 0.28),
+                        value: model.step
+                    )
+                    .animation(
+                        reduceMotion ? .easeOut(duration: 0.18) : .easeInOut(duration: 0.22),
+                        value: model.featurePage
+                    )
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.gardenAnimates, false)
+            .environment(\.gardenAmbientPaused, true)
             .sproutHideNavBar()
             .sproutInteractivePop()
-            .animation(
-                reduceMotion
-                    ? .easeInOut(duration: 0.25)
-                    : .spring(response: 0.45, dampingFraction: 0.7),
-                value: model.step
-            )
-            .animation(
-                reduceMotion
-                    ? .easeInOut(duration: 0.25)
-                    : .spring(response: 0.4, dampingFraction: 0.7),
-                value: model.featurePage
-            )
         }
     }
 
     private var panelTransition: AnyTransition {
-        if reduceMotion {
-            return .opacity
-        }
-        return .asymmetric(
-            insertion: .scale(scale: 0.8).combined(with: .opacity),
-            removal: .opacity
-        )
+        .opacity
     }
 
     @ViewBuilder

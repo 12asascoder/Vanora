@@ -10,42 +10,66 @@ struct WelcomeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            OnboardingTopBar(
+                step: .welcome,
+                featurePage: 0,
+                featureCount: model.features.count,
+                showsBack: false
+            )
+
             Spacer()
-            GardenPanel(cornerRadius: 20) {
-                VStack(spacing: 12) {
-                    OnboardingMascot(size: 132)
-                    Text(SproutConstants.appName)
-                        .font(GardenType.serifTitle(34))
-                        .foregroundColor(Palette.ink)
-                    Text("Welcome back to your indoor jungle\n& pocket garden companion")
-                        .font(GardenType.roundedBody(15))
-                        .foregroundColor(Palette.ink.opacity(0.7))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 20)
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 22)
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("WELCOME TO \(SproutConstants.appName.uppercased())")
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(PlantPotChrome.muted)
+                    .tracking(1.1)
+                Text(SproutConstants.appTagline)
+                    .font(PlantPotChrome.title(28))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text("Save your garden across devices, or skip and keep everything on this iPhone.")
+                    .font(PlantPotChrome.body(15))
+                    .foregroundColor(PlantPotChrome.muted)
             }
-            .padding(.horizontal, 28)
-            Spacer()
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(
+                    colors: [
+                        PlantPotChrome.cream.opacity(0.05),
+                        PlantPotChrome.cream.opacity(0.92),
+                        PlantPotChrome.cream
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+
             bottomActions
         }
     }
 
     private var bottomActions: some View {
-        VStack(spacing: SproutTheme.Space.medium) {
-            GardenTerracottaButton(title: "Continue with Apple") {
+        VStack(spacing: 12) {
+            PlantPotPrimaryButton(title: "Continue with Apple") {
                 coordinator.signIn { outcome in
                     apply(outcome)
                 }
             }
-            GardenTextLink(title: "Skip for now") {
+            Button("Skip for now") {
+                Haptics.tap()
                 model.step = .name
             }
+            .font(PlantPotChrome.heading(15))
+            .foregroundColor(PlantPotChrome.ink)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+
             legalText
-                .padding(.bottom, 24)
+                .padding(.bottom, 20)
         }
-        .padding(.horizontal, SproutTheme.Space.screen)
+        .padding(.horizontal, 20)
+        .background(PlantPotChrome.cream)
     }
 
     private var legalText: some View {
@@ -63,8 +87,8 @@ struct WelcomeView: View {
                 .underline()
             }
         }
-        .font(GardenType.roundedCaption(11))
-        .foregroundColor(Palette.ink.opacity(0.55))
+        .font(PlantPotChrome.caption(11))
+        .foregroundColor(PlantPotChrome.muted)
         .buttonStyle(.plain)
         .multilineTextAlignment(.center)
     }

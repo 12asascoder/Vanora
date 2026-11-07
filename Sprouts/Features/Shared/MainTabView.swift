@@ -4,6 +4,18 @@ struct MainTabView: View {
     @Bindable var store: AppStore
     @Bindable var router: AppRouter
     @StateObject private var gardenStore = GardenStore()
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// Ambient garden clocks only run on Garden / Doctor when that tab is visible.
+    private var ambientPaused: Bool {
+        if scenePhase != .active { return true }
+        switch router.selectedTab {
+        case .garden, .doctor:
+            return false
+        case .home, .fertilizer:
+            return true
+        }
+    }
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -20,16 +32,23 @@ struct MainTabView: View {
                 FertilizerStack(store: store, router: router)
             }
         }
-        .tint(Palette.terracotta)
+        .tint(PlantPotChrome.forest)
         .tabBarMinimizeBehavior(.onScrollDown)
         .environmentObject(gardenStore)
-        .background(Palette.skyTop.ignoresSafeArea())
+        .environment(\.gardenAmbientPaused, ambientPaused)
+        .background(PlantPotChrome.cream.ignoresSafeArea())
         .onChange(of: router.selectedTab) { _, _ in
             Haptics.tap()
         }
         .fullScreenCover(isPresented: $router.isShowingAddPlant) {
             AddPlantFlowView(store: store, isPresented: $router.isShowingAddPlant)
                 .environmentObject(gardenStore)
+        }
+        .transaction { transaction in
+            // Keep tab switches snappy — don't inherit heavy springs from ancestors.
+            if transaction.animation != nil {
+                transaction.animation = .easeInOut(duration: 0.22)
+            }
         }
     }
 }

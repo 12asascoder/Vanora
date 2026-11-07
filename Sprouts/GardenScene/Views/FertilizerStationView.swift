@@ -222,16 +222,22 @@ struct FertilizerStationView: View {
 
 struct StationLifeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
+
+    private var motionAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
 
     var body: some View {
-        if reduceMotion {
-            SceneCanvas { c in StationLifeView.draw(&c, time: 2) }.allowsHitTesting(false)
-        } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { tl in
+        if motionAllowed {
+            TimelineView(.animation(minimumInterval: 1.0 / 8.0)) { tl in
                 let time = tl.date.timeIntervalSinceReferenceDate
                 SceneCanvas { c in StationLifeView.draw(&c, time: time) }
             }
             .allowsHitTesting(false)
+        } else {
+            SceneCanvas { c in StationLifeView.draw(&c, time: 2) }.allowsHitTesting(false)
         }
     }
 

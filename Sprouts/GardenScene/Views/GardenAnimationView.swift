@@ -11,6 +11,12 @@ struct GardenAnimationView: View {
     var contentMode: ContentMode = .fill
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
+
+    private var motionAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -37,7 +43,8 @@ struct GardenAnimationView: View {
 
                 scene(unit: unit)
                     .frame(width: sceneW, height: sceneH)
-                    .scaleEffect(reduceMotion ? 1 : moment.scale, anchor: moment.anchor)
+                    // Framing always applies; only the transition is gated by ambient motion.
+                    .scaleEffect(moment.scale, anchor: moment.anchor)
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
                     .overlay(alignment: .bottom) {
@@ -47,9 +54,9 @@ struct GardenAnimationView: View {
                         }
                     }
                     .animation(
-                        reduceMotion
-                            ? .easeInOut(duration: 0.25)
-                            : .spring(response: 0.45, dampingFraction: 0.7),
+                        motionAllowed
+                            ? .easeInOut(duration: 0.35)
+                            : nil,
                         value: moment
                     )
             }

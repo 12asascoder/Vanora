@@ -80,16 +80,16 @@ struct GardenListRow: View {
                 }
                 Spacer()
                 if showsStatus {
-                    Text(plant.statusLabel)
-                        .font(GardenType.roundedCaption(11))
-                        .foregroundColor(plant.status == .healthy ? Palette.ink : Color.white)
+                    Text(plant.status == .healthy ? "Thriving" : "Needs care")
+                        .font(PlantPotChrome.caption(11))
+                        .foregroundColor(plant.status == .healthy ? PlantPotChrome.forest : PlantPotChrome.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(
                             Capsule().fill(
                                 plant.status == .healthy
-                                    ? Palette.sage.opacity(0.45)
-                                    : Palette.terracotta
+                                    ? PlantPotChrome.sage.opacity(0.45)
+                                    : PlantPotChrome.needsCare.opacity(0.35)
                             )
                         )
                 }

@@ -2,10 +2,34 @@ import SwiftUI
 
 enum GardenFilter: String, CaseIterable, Identifiable {
     case all
-    case healthy
-    case attention
+    case thriving
+    case needsCare
+    case recovering
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: "All"
+        case .thriving: "Thriving"
+        case .needsCare: "Needs care"
+        case .recovering: "Recovering"
+        }
+    }
+
+    var dotColor: Color? {
+        switch self {
+        case .all: nil
+        case .thriving: PlantPotChrome.thriving
+        case .needsCare: PlantPotChrome.needsCare
+        case .recovering: PlantPotChrome.recovering
+        }
+    }
+}
+
+private enum GardenPane: String, CaseIterable {
+    case garden
+    case list
 }
 
 struct GardenView: View {
@@ -14,30 +38,64 @@ struct GardenView: View {
     var zoom: Namespace.ID
     @EnvironmentObject private var gardenStore: GardenStore
     @State private var filter: GardenFilter = .all
+    @State private var pane: GardenPane = .garden
+
+    private var thrivingCount: Int { store.healthyCount }
+    private var needsCareCount: Int { store.attentionCount }
+    /// App plant model has healthy/attention today; recovering is reserved for recovery plans.
+    private var recoveringCount: Int { 0 }
 
     private var visible: [GardenPlant] {
         switch filter {
         case .all: store.plants
-        case .healthy: store.plants.filter { $0.status == .healthy }
-        case .attention: store.plants.filter { $0.status == .attention }
+        case .thriving: store.plants.filter { $0.status == .healthy }
+        case .needsCare: store.plants.filter { $0.status == .attention }
+        case .recovering: []
         }
+    }
+
+    private var subtitle: String {
+        if store.plants.isEmpty {
+            return "READY TO PLANT"
+        }
+        let care = needsCareCount
+        if care == 0 {
+            return "\(store.plants.count) PLANTS"
+        }
+        return "\(store.plants.count) PLANTS · \(care) NEED CARE TODAY"
     }
 
     var body: some View {
         ZStack(alignment: .top) {
+            // Keep the scene mounted; freeze clocks on List so pane toggles stay smooth.
             GardenAnimationView(
                 store: gardenStore,
                 moment: .beds,
-                showsLegend: true,
-                allowsInteraction: true,
+                showsLegend: pane == .garden && store.plants.isEmpty == false,
+                allowsInteraction: pane == .garden,
                 contentMode: .fill
             )
+            .environment(\.gardenAnimates, pane == .garden)
+            .opacity(pane == .garden ? 1 : 0)
+            .allowsHitTesting(pane == .garden)
+            .accessibilityHidden(pane != .garden)
+
+            if pane == .list {
+                PlantPotChrome.cream.ignoresSafeArea()
+            }
 
             VStack(spacing: 0) {
                 header
-                chips
+                paneToggle
+                if store.plants.isEmpty == false {
+                    statusChips
+                }
                 Spacer(minLength: 0)
-                listPanel
+                if pane == .list {
+                    listBody
+                } else if store.plants.isEmpty {
+                    emptyCard
+                }
             }
         }
         .gardenScreen()
@@ -45,145 +103,206 @@ struct GardenView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text("My Garden")
-                .font(GardenType.serifTitle(28))
-                .foregroundColor(Palette.ink)
-            Spacer()
-            Button {
-                Haptics.tap()
-                router.gardenPath.append(GardenRoute.profile)
-            } label: {
-                Circle()
-                    .fill(Palette.cream)
-                    .frame(width: 40, height: 40)
-                    .overlay(Circle().stroke(Palette.woodLight.opacity(0.7), lineWidth: 0.8))
-                    .overlay(
-                        PersonMarkShape()
-                            .stroke(Palette.terracotta, style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
-                            .frame(width: 16, height: 16)
-                    )
-                    .shadow(color: Palette.soilDark.opacity(0.18), radius: 4, y: 2)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(subtitle)
+                        .font(PlantPotChrome.caption(11))
+                        .foregroundColor(PlantPotChrome.muted)
+                        .tracking(0.8)
+                    Text("\(gardenOwnerName)'s garden")
+                        .font(PlantPotChrome.title(28))
+                        .foregroundColor(PlantPotChrome.ink)
+                }
+                Spacer()
+                HStack(spacing: 10) {
+                    circleButton(plus: true) {
+                        router.isShowingAddPlant = true
+                    }
+                    .accessibilityLabel("Add plant")
+                    circleButton(plus: false) {
+                        router.gardenPath.append(GardenRoute.profile)
+                    }
+                    .accessibilityLabel("Profile")
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Profile")
         }
         .padding(.horizontal, SproutTheme.Space.screen)
         .padding(.top, SproutTheme.Space.medium)
     }
 
-    private var chips: some View {
-        HStack(spacing: SproutTheme.Space.small) {
-            gardenChip(
-                title: "All (\(store.plants.count))",
-                selected: filter == .all
-            ) { filter = .all }
-            gardenChip(
-                title: "Healthy (\(store.healthyCount))",
-                selected: filter == .healthy
-            ) { filter = .healthy }
-            gardenChip(
-                title: "Attention (\(store.attentionCount))",
-                selected: filter == .attention
-            ) { filter = .attention }
-        }
-        .padding(.horizontal, SproutTheme.Space.screen)
-        .padding(.top, 8)
+    private var gardenOwnerName: String {
+        let name = store.greetingName
+        return name == "there" ? "My" : name
     }
 
-    private func gardenChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+    private var paneToggle: some View {
+        HStack(spacing: 0) {
+            paneTab("Garden", selected: pane == .garden) { pane = .garden }
+            paneTab("List", selected: pane == .list) { pane = .list }
+        }
+        .padding(4)
+        .background(Capsule().fill(PlantPotChrome.card.opacity(0.92)))
+        .overlay(Capsule().stroke(PlantPotChrome.forest.opacity(0.12), lineWidth: 1))
+        .padding(.horizontal, SproutTheme.Space.screen)
+        .padding(.top, 12)
+    }
+
+    private func paneTab(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: {
             Haptics.selection()
-            action()
+            withAnimation(.easeInOut(duration: 0.22)) {
+                action()
+            }
         }, label: {
             Text(title)
-                .font(GardenType.roundedCaption(12))
-                .foregroundColor(selected ? .white : Palette.ink)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(selected ? Palette.terracotta : Palette.cream.opacity(0.92)))
-                .overlay(Capsule().stroke(Palette.woodLight.opacity(0.6), lineWidth: 0.7))
+                .font(PlantPotChrome.caption(13))
+                .foregroundColor(selected ? .white : PlantPotChrome.ink)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Capsule().fill(selected ? PlantPotChrome.forest : Color.clear))
         })
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
-    private var listPanel: some View {
-        GardenPanel(cornerRadius: 20) {
-            Group {
-                if store.plants.isEmpty {
-                    emptyBlock(
-                        title: "No plants yet",
-                        message: "Set plants during onboarding or tap + on Home.",
-                        actionTitle: "Add a plant",
-                        action: { router.isShowingAddPlant = true }
-                    )
-                } else if visible.isEmpty {
-                    emptyBlock(
-                        title: emptyTitle,
-                        message: "Try another filter to see the rest of your garden.",
-                        actionTitle: nil,
-                        action: nil
-                    )
-                } else {
-                    ScrollView {
-                        VStack(spacing: SproutTheme.Space.compact) {
-                            ForEach(visible) { plant in
-                                GardenListRow(plant: plant, showsStatus: filter == .all) {
-                                    router.gardenPath.append(GardenRoute.plantDetail(plant.id))
-                                }
-                                .matchedTransitionSource(id: plant.id, in: zoom)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 12)
-                    }
-                    .frame(maxHeight: 280)
+    private var statusChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                filterChip(.all, count: store.plants.count)
+                filterChip(.thriving, count: thrivingCount)
+                filterChip(.needsCare, count: needsCareCount)
+                filterChip(.recovering, count: recoveringCount)
+            }
+            .padding(.horizontal, SproutTheme.Space.screen)
+        }
+        .padding(.top, 12)
+    }
+
+    private func filterChip(_ item: GardenFilter, count: Int) -> some View {
+        let selected = filter == item
+        return Button {
+            Haptics.selection()
+            withAnimation(.easeInOut(duration: 0.2)) {
+                filter = item
+            }
+        } label: {
+            HStack(spacing: 6) {
+                if let color = item.dotColor {
+                    Circle().fill(color).frame(width: 7, height: 7)
+                }
+                Text("\(item.title) \(count)")
+                    .font(PlantPotChrome.caption(12))
+            }
+            .foregroundColor(selected ? .white : PlantPotChrome.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(selected ? PlantPotChrome.forest : PlantPotChrome.card.opacity(0.92)))
+            .overlay(Capsule().stroke(PlantPotChrome.forest.opacity(selected ? 0 : 0.12), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var emptyCard: some View {
+        VStack(spacing: 14) {
+            Text("Your beds are ready. Add your first plant and it will grow right here in your garden.")
+                .font(PlantPotChrome.body(15))
+                .foregroundColor(PlantPotChrome.ink)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                PlantPotSecondaryButton(title: "Suggest plants") {
+                    router.isShowingAddPlant = true
+                }
+                PlantPotPrimaryButton(title: "Add my plant") {
+                    router.isShowingAddPlant = true
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 12)
+        .padding(20)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(PlantPotChrome.card.opacity(0.96))
+                .shadow(color: Color.black.opacity(0.08), radius: 12, y: 4)
+        )
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+        .transition(.scale(scale: 0.8).combined(with: .opacity))
     }
 
-    private func emptyBlock(
-        title: String,
-        message: String,
-        actionTitle: String?,
-        action: (() -> Void)?
-    ) -> some View {
-        VStack(spacing: 10) {
-            Text(title)
-                .font(GardenType.serifHeading(17))
-                .foregroundColor(Palette.ink)
-            Text(message)
-                .font(GardenType.roundedCaption(12))
-                .foregroundColor(Palette.ink.opacity(0.65))
-                .multilineTextAlignment(.center)
-            if let actionTitle, let action {
-                GardenTerracottaButton(title: actionTitle, action: action)
-                    .padding(.horizontal, 24)
+    private var listBody: some View {
+        Group {
+            if store.plants.isEmpty {
+                emptyCard
+            } else if visible.isEmpty {
+                Text("Nothing in this filter yet.")
+                    .font(PlantPotChrome.body(15))
+                    .foregroundColor(PlantPotChrome.muted)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    VStack(spacing: 10) {
+                        ForEach(visible) { plant in
+                            GardenListRow(plant: plant, showsStatus: true) {
+                                router.gardenPath.append(GardenRoute.plantDetail(plant.id))
+                            }
+                            .matchedTransitionSource(id: plant.id, in: zoom)
+                        }
+                    }
+                    .padding(.horizontal, SproutTheme.Space.screen)
+                    .padding(.top, 12)
+                    .padding(.bottom, SproutTheme.Space.bottomBar)
+                }
             }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity)
     }
 
-    private var emptyTitle: String {
-        filter == .healthy ? "No healthy plants yet" : "Nothing needs attention"
+    private func circleButton(plus: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: {
+            Haptics.tap()
+            action()
+        }, label: {
+            Circle()
+                .fill(PlantPotChrome.forest)
+                .frame(width: 40, height: 40)
+                .overlay {
+                    if plus {
+                        PlusGlyph()
+                            .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                            .frame(width: 14, height: 14)
+                    } else {
+                        PersonGlyph()
+                            .stroke(Color.white, style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                            .frame(width: 14, height: 14)
+                    }
+                }
+        })
+        .buttonStyle(.plain)
     }
 }
 
-private struct PersonMarkShape: Shape {
+private struct PlusGlyph: Shape {
     nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
-        let head = CGRect(
-            x: rect.midX - rect.width * 0.22,
-            y: rect.minY,
-            width: rect.width * 0.44,
-            height: rect.height * 0.44
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+private struct PersonGlyph: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addEllipse(
+            in: CGRect(
+                x: rect.midX - rect.width * 0.22,
+                y: rect.minY,
+                width: rect.width * 0.44,
+                height: rect.height * 0.44
+            )
         )
-        path.addEllipse(in: head)
         path.move(to: CGPoint(x: rect.minX + rect.width * 0.12, y: rect.maxY))
         path.addQuadCurve(
             to: CGPoint(x: rect.maxX - rect.width * 0.12, y: rect.maxY),

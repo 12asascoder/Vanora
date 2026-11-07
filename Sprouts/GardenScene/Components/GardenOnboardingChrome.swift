@@ -160,6 +160,7 @@ struct GardenSelectionMark: View {
 }
 
 /// Tiny code-drawn sprout used instead of asset logos / SF Symbols on onboarding.
+/// Always static — no leaf sway / growth loops on the welcome pot.
 struct GardenMascotSprout: View {
     var size: CGFloat = 120
 
@@ -177,6 +178,8 @@ struct GardenMascotSprout: View {
                 base: .pot,
                 phase: 0.2
             )
+            .environment(\.gardenAnimates, false)
+            .environment(\.gardenAmbientPaused, true)
             .frame(width: size * 0.7, height: size * 0.7, alignment: .bottom)
             .accessibilityHidden(true)
         }
@@ -212,6 +215,8 @@ struct GardenLeafBadge: View {
                 base: .soil,
                 phase: 0.4
             )
+            .environment(\.gardenAnimates, false)
+            .environment(\.gardenAmbientPaused, true)
             .frame(width: size * 0.55, height: size * 0.55, alignment: .bottom)
             .accessibilityHidden(true)
         }

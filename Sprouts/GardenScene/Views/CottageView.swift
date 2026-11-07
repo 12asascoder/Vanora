@@ -233,15 +233,21 @@ struct CottageView: View {
 /// Three soft puffs rise and fade in a loop. Only a tiny canvas redraws, at a low frame rate.
 struct ChimneySmokeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
+
+    private var motionAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
 
     var body: some View {
-        if reduceMotion {
-            SceneCanvas { c in ChimneySmokeView.draw(&c, time: 1.3) }
-        } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { tl in
+        if motionAllowed {
+            TimelineView(.animation(minimumInterval: 1.0 / 8.0)) { tl in
                 let time = tl.date.timeIntervalSinceReferenceDate
                 SceneCanvas { c in ChimneySmokeView.draw(&c, time: time) }
             }
+        } else {
+            SceneCanvas { c in ChimneySmokeView.draw(&c, time: 1.3) }
         }
     }
 

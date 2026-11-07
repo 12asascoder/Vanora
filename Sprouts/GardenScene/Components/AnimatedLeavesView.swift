@@ -255,26 +255,29 @@ struct AnimatedLeavesView: View {
     var growth: Double = 1
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var newGrowth: Double = 0
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
+
+    private var swayAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
+
+    /// New leaves stay fully present when healthy/recovering — no unfurl / retract loops.
+    private var leafExtra: Double {
+        status == .affected ? 0 : 1
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
             ForEach(specs) { spec in
-                SwayingLeaf(spec: spec, height: height, growth: growth,
-                            extra: spec.isNew ? newGrowth : 1, sway: !reduceMotion)
+                SwayingLeaf(
+                    spec: spec,
+                    height: height,
+                    growth: growth,
+                    extra: spec.isNew ? leafExtra : 1,
+                    sway: swayAllowed
+                )
             }
         }
-        .task(id: status) { await restartNewGrowth() }
-    }
-
-    /// New leaves unfurl slowly on recovering plants, stay on healthy ones and retract when affected.
-    @MainActor private func restartNewGrowth() async {
-        if status == .affected {
-            withAnimation(.easeInOut(duration: 1.2)) { newGrowth = 0 }
-            return
-        }
-        if newGrowth >= 1 { return }
-        try? await Task.sleep(nanoseconds: 700_000_000)
-        withAnimation(.easeOut(duration: status == .recovering ? 4.5 : 2.0)) { newGrowth = 1 }
     }
 }

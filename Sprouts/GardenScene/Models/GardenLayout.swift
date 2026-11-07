@@ -71,7 +71,7 @@ enum GardenLayout {
         // Nursery bed – growth demo + mixed
         p("n1", "Snake Plant",  .snakePlant, .recovering, bed: 3, a: -0.55, b: -0.45, phase: 0.8),
         p("n2", "Tomato Plant", .tomato,     .recovering, bed: 3, a: 0.5,   b: -0.5,  phase: 1.5),
-        p("n3", "Tulsi Seedling", .tulsi,    .healthy,    bed: 3, a: 0.0,   b: 0.0, scale: 1.1, phase: 0.1, loops: true),
+        p("n3", "Tulsi Seedling", .tulsi,    .healthy,    bed: 3, a: 0.0,   b: 0.0, scale: 1.1, phase: 0.1, loops: false),
         p("n4", "Fern",         .fern,       .healthy,    bed: 3, a: -0.5,  b: 0.5,   phase: 1.9),
         p("n5", "Aloe Vera",    .aloeVera,   .healthy,    bed: 3, a: 0.55,  b: 0.5,   phase: 0.35),
 

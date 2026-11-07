@@ -18,10 +18,10 @@ struct PlantIllustrationView: View {
         let specs = PlantBlueprint.leaves(for: kind, status: status, phase: phase)
 
         ZStack(alignment: .bottom) {
+            // Soft contact shadow without blur filters (blur was a major GPU cost × plant count).
             Ellipse()
-                .fill(Color(hex: 0x3B2A1A, opacity: base == .pot ? 0.18 : 0.14))
+                .fill(Color(hex: 0x3B2A1A, opacity: base == .pot ? 0.16 : 0.12))
                 .frame(width: height * (base == .pot ? 0.62 : 0.8), height: height * 0.15)
-                .blur(radius: height * 0.025)
                 .offset(y: height * 0.03)
 
             if kind == .tomato {

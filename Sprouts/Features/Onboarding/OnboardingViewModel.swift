@@ -22,15 +22,15 @@ enum ProceedMode {
 
     var title: String {
         switch self {
-        case .setPlants: "Set Plants"
-        case .onboardPlants: "Onboard Plants"
+        case .setPlants: "Plant something new"
+        case .onboardPlants: "Add plants I already have"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .setPlants: "Pick plants for your environment"
-        case .onboardPlants: "Add plants you already own"
+        case .setPlants: "Discover plants that suit your space, weather and goals."
+        case .onboardPlants: "Bring your existing plants into your garden with a photo or search."
         }
     }
 
@@ -64,42 +64,31 @@ final class OnboardingViewModel {
 
     let features: [FeatureSlide] = [
         FeatureSlide(
-            title: "Daily Care",
-            body: "Never miss watering, pruning, or fertilising your plants "
-                + "with automated routines and custom care schedules.",
-            symbol: "camera.macro",
-            previewSymbol: "drop.fill",
-            previewTitle: "Water Monstera Deliciosa",
-            previewSubtitle: "Scheduled today • 250ml"
+            eyebrow: "DAILY CARE · 1 OF 3",
+            title: "Grow with daily care.",
+            body: "",
+            callout: "Aloe vera · Watered · next on Sunday"
         ),
         FeatureSlide(
-            title: "Plant Diagnosis",
-            body: "Understand what may be wrong with your plant and get "
-                + "tailored recovery steps in seconds.",
-            symbol: "camera.viewfinder",
-            previewSymbol: "stethoscope",
-            previewTitle: "Leaf Spot & Dehydration",
-            previewSubtitle: "Instant scan recovery plan"
+            eyebrow: "CARE PLANS · 2 OF 3",
+            title: "A routine for every plant.",
+            body: "",
+            callout: "Rain tomorrow · we'll skip watering"
         ),
         FeatureSlide(
-            title: "Organic Fertilizer",
-            body: "Learn simple, sustainable recipes to create natural plant "
-                + "food at home for lush, disease-resistant plant growth.",
-            symbol: "leaf.fill",
-            previewSymbol: "testtube.2",
-            previewTitle: "Banana Peel & Eggshell Tea",
-            previewSubtitle: "Boosts organic potassium & nitro..."
+            eyebrow: "YOUR GARDEN IS WAITING",
+            title: "Ready to grow your own garden?",
+            body: "",
+            callout: nil
         )
     ]
 
     struct FeatureSlide: Identifiable, Hashable {
         var id: String { title }
+        var eyebrow: String
         var title: String
         var body: String
-        var symbol: String
-        var previewSymbol: String
-        var previewTitle: String
-        var previewSubtitle: String
+        var callout: String?
     }
 
     var trimmedName: String {

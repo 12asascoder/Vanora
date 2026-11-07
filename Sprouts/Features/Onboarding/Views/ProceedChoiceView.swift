@@ -3,22 +3,42 @@ import SwiftUI
 struct ProceedChoiceView: View {
     @Bindable var model: OnboardingViewModel
 
+    private var greetingName: String {
+        let name = model.trimmedName
+        return name.isEmpty ? "there" : name
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-            OnboardingHeader(title: "How should we proceed?") {
-                model.step = .location
+        VStack(spacing: 0) {
+            OnboardingTopBar(
+                step: .proceed,
+                featurePage: model.featurePage,
+                featureCount: model.features.count,
+                onBack: { model.step = .location }
+            )
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("How should we begin, \(greetingName)?")
+                        .font(PlantPotChrome.title(28))
+                        .foregroundColor(PlantPotChrome.ink)
+                        .padding(.top, 12)
+
+                    choiceCard(.setPlants)
+                    choiceCard(.onboardPlants)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
             }
-            choiceCard(.setPlants)
-            choiceCard(.onboardPlants)
-            Spacer()
-            GardenTerracottaButton(title: "Continue") {
+
+            PlantPotPrimaryButton(title: "Continue") {
                 if model.proceedMode == .setPlants {
                     model.step = .space
                 } else {
                     model.step = .onboardChoice
                 }
             }
-            .padding(.horizontal, SproutTheme.Space.screen)
+            .padding(.horizontal, 20)
             .padding(.bottom, 28)
         }
     }
@@ -29,29 +49,43 @@ struct ProceedChoiceView: View {
             Haptics.selection()
             model.proceedMode = mode
         }, label: {
-            GardenPanel(cornerRadius: 16) {
-                HStack(spacing: SproutTheme.Space.compact) {
-                    proceedThumb(mode)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(mode.title)
-                            .font(GardenType.serifHeading(16))
-                            .foregroundColor(Palette.ink)
-                        Text(mode.subtitle)
-                            .font(GardenType.roundedCaption(12))
-                            .foregroundColor(Palette.ink.opacity(0.65))
-                    }
-                    Spacer(minLength: 0)
-                    GardenSelectionMark(selected: selected)
+            HStack(alignment: .top, spacing: 14) {
+                proceedThumb(mode)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(mode.title)
+                        .font(PlantPotChrome.heading(17))
+                        .foregroundColor(PlantPotChrome.ink)
+                    Text(mode.subtitle)
+                        .font(PlantPotChrome.body(14))
+                        .foregroundColor(PlantPotChrome.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(14)
+                Spacer(minLength: 8)
+                ZStack {
+                    Circle()
+                        .stroke(selected ? PlantPotChrome.forest : PlantPotChrome.forest.opacity(0.25), lineWidth: 2)
+                        .frame(width: 26, height: 26)
+                    if selected {
+                        Circle()
+                            .fill(PlantPotChrome.forest)
+                            .frame(width: 16, height: 16)
+                    }
+                }
             }
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(selected ? Palette.terracotta : Color.clear, lineWidth: 2)
-            }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(PlantPotChrome.card.opacity(0.96))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(
+                        selected ? PlantPotChrome.forest.opacity(0.45) : PlantPotChrome.forest.opacity(0.08),
+                        lineWidth: selected ? 2 : 1
+                    )
+            )
         })
         .buttonStyle(.plain)
-        .padding(.horizontal, SproutTheme.Space.screen)
         .accessibilityLabel("\(mode.title). \(mode.subtitle)")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
@@ -60,16 +94,17 @@ struct ProceedChoiceView: View {
         let kind: PlantKind = mode == .setPlants ? .fern : .moneyPlant
         return ZStack {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Palette.peach.opacity(0.35))
+                .fill(PlantPotChrome.sage.opacity(0.35))
                 .frame(width: 64, height: 64)
             PlantIllustrationView(
                 kind: kind,
                 status: .healthy,
                 height: 52,
                 growth: 1,
-                base: .pot,
+                base: mode == .setPlants ? .soil : .pot,
                 phase: mode == .setPlants ? 0.2 : 0.8
             )
+            .environment(\.gardenAnimates, false)
             .accessibilityHidden(true)
         }
         .accessibilityHidden(true)

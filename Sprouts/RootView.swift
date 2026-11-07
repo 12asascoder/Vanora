@@ -10,21 +10,24 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            Group {
-                if store.session.showsMainApp {
-                    MainTabView(store: store, router: router)
-                } else {
-                    OnboardingFlowView(store: store)
-                }
-            }
-            .environment(store)
-            .environment(router)
+            // Never mount the real app under the splash — avoids two garden graphs at once.
             if showsSplash {
                 LaunchSplashView()
                     .transition(.opacity)
                     .zIndex(1)
+            } else if store.session.showsMainApp {
+                MainTabView(store: store, router: router)
+                    .environment(store)
+                    .environment(router)
+                    .transition(.opacity)
+            } else {
+                OnboardingFlowView(store: store)
+                    .environment(store)
+                    .environment(router)
+                    .transition(.opacity)
             }
         }
+        .background(Color("PlantPotCream").ignoresSafeArea())
         .onAppear {
             store.attach(context: modelContext)
             SproutTheme.fontScale = CGFloat(store.fontScale)
@@ -38,10 +41,10 @@ struct RootView: View {
                 Task { await store.bootstrapNetwork() }
             }
         }
-        .animation(.spring(duration: 0.45), value: store.session.hasCompletedOnboarding)
         .task {
-            try? await Task.sleep(for: .milliseconds(900))
-            withAnimation(.easeOut(duration: 0.32)) {
+            // Short branded beat, then hand off cleanly.
+            try? await Task.sleep(for: .milliseconds(720))
+            withAnimation(.easeOut(duration: 0.28)) {
                 showsSplash = false
             }
         }

@@ -8,39 +8,38 @@ struct DailyCareCard: View {
     var retry: () -> Void
 
     var body: some View {
-        GardenPanel(cornerRadius: 16) {
-            VStack(alignment: .leading, spacing: SproutTheme.Space.small) {
-                Text("Today in your garden")
-                    .font(GardenType.roundedCaption(11))
-                    .foregroundColor(Palette.terracotta.opacity(0.85))
-                if isLoading {
-                    HStack(spacing: SproutTheme.Space.small) {
-                        ProgressView()
-                            .tint(Palette.terracotta)
-                        Text("Checking on your plants…")
-                            .font(GardenType.roundedBody(15))
-                            .foregroundColor(Palette.ink.opacity(0.65))
-                    }
-                } else if let errorText {
-                    Text(errorText)
-                        .font(GardenType.roundedBody(15))
-                        .foregroundColor(Palette.terracotta)
-                    Button("Try again", action: retry)
-                        .font(GardenType.roundedBold(13))
-                        .foregroundColor(Palette.terracotta)
-                } else {
-                    Text(titleText)
-                        .font(GardenType.serifHeading(18))
-                        .foregroundColor(Palette.ink)
-                    if summary != titleText {
-                        Text(summary)
-                            .font(GardenType.roundedBody(15))
-                            .foregroundColor(Palette.ink.opacity(0.65))
+        Group {
+            if isLoading || errorText != nil {
+                VStack(alignment: .leading, spacing: SproutTheme.Space.small) {
+                    if isLoading {
+                        HStack(spacing: SproutTheme.Space.small) {
+                            ProgressView()
+                                .tint(PlantPotChrome.forest)
+                            Text("Checking on your plants…")
+                                .font(PlantPotChrome.body(15))
+                                .foregroundColor(PlantPotChrome.muted)
+                        }
+                    } else if let errorText {
+                        Text(errorText)
+                            .font(PlantPotChrome.body(15))
+                            .foregroundColor(PlantPotChrome.ink)
+                        Button("Try again", action: retry)
+                            .font(PlantPotChrome.heading(13))
+                            .foregroundColor(PlantPotChrome.forest)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(PlantPotChrome.card.opacity(0.94))
+                )
+            } else if summary != titleText {
+                Text(summary)
+                    .font(PlantPotChrome.body(14))
+                    .foregroundColor(PlantPotChrome.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(SproutTheme.Space.medium)
         }
     }
 
@@ -69,5 +68,5 @@ struct DailyCareCard: View {
         )
     }
     .padding()
-    .background(Palette.skyTop)
+    .background(PlantPotChrome.cream)
 }

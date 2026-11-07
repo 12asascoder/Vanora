@@ -100,7 +100,7 @@ enum LocalRecoveryBuilder {
                 title: "Scout and continue ongoing care",
                 detail: "Check new growth. Keep airflow. Note whether symptoms are slowing.",
                 isDone: false,
-                sourceName: "Sprouts recovery protocol",
+                sourceName: "\(SproutConstants.appName) recovery protocol",
                 day: day,
                 when: day == 1 ? "Today" : "Day \(day)"
             )

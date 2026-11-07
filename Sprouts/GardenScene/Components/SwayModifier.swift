@@ -9,14 +9,24 @@ struct SwayModifier: ViewModifier {
     var anchor: UnitPoint = .bottom
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gardenAnimates) private var gardenAnimates
+    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
     @State private var swung = false
+
+    private var motionAllowed: Bool {
+        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
+    }
 
     func body(content: Content) -> some View {
         content
             .rotationEffect(.degrees(swung ? degrees : -degrees), anchor: anchor)
-            .animation(reduceMotion ? nil : .easeInOut(duration: duration).repeatForever(autoreverses: true).delay(phase),
-                       value: swung)
-            .onAppear { if !reduceMotion { swung = true } }
+            .animation(
+                motionAllowed
+                    ? .easeInOut(duration: duration).repeatForever(autoreverses: true).delay(phase)
+                    : nil,
+                value: swung
+            )
+            .onAppear { if motionAllowed { swung = true } }
     }
 }
 
