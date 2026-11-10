@@ -64,9 +64,9 @@ struct OnboardingTopBar: View {
     var featurePage: Int
     var featureCount: Int
     var showsBack: Bool = true
-    var trailingTitle: String? = nil
-    var onBack: (() -> Void)? = nil
-    var onTrailing: (() -> Void)? = nil
+    var trailingTitle: String?
+    var onBack: (() -> Void)?
+    var onTrailing: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 12) {

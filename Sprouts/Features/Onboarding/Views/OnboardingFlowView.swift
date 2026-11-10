@@ -33,15 +33,19 @@ struct OnboardingFlowView: View {
         }
     }
 
+    /// Welcome keeps ambient garden motion; later onboarding steps stay still.
+    private var welcomeAnimates: Bool {
+        model.step == .welcome && reduceMotion == false
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
-                // Full-bleed still garden — no ambient motion, no pot/leaf sway anywhere in onboarding.
                 GardenStageBackground(
                     store: gardenStore,
                     moment: moment,
                     allowsInteraction: false,
-                    isAnimated: false,
+                    isAnimated: welcomeAnimates,
                     washOpacity: backgroundWash
                 )
                 .ignoresSafeArea()
@@ -61,8 +65,8 @@ struct OnboardingFlowView: View {
                     )
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .environment(\.gardenAnimates, false)
-            .environment(\.gardenAmbientPaused, true)
+            .environment(\.gardenAnimates, welcomeAnimates)
+            .environment(\.gardenAmbientPaused, welcomeAnimates == false)
             .sproutHideNavBar()
             .sproutInteractivePop()
         }
