@@ -11,7 +11,7 @@ final class DoctorViewModel {
     var photoData: Data?
     var detectedName = ""
     var detectedConfidence = 0.0
-    var gardenPlants: [GardenPlant] = []
+    var gardenPlants: [CareGardenPlant] = []
     var selectedPlantID: UUID?
     var gardenLink: GardenLinkState = .skipped
     var declinedGardenAdd = false
@@ -92,7 +92,7 @@ final class DoctorViewModel {
     @discardableResult
     private func applyDetectedName(_ raw: String, confidence: Double, isPlant: Bool) -> Bool {
         let preferred = PlantIdentityAliases.displayLabel(from: raw)
-        let name = GardenPlantMatcher.displayName(from: preferred)
+        let name = CareGardenPlantMatcher.displayName(from: preferred)
         guard isPlant, name != "this plant" else {
             return false
         }
@@ -104,7 +104,7 @@ final class DoctorViewModel {
     func updateDraft(_ draft: DetectedDraft) {
         notes = draft.notes
         if draft.selectedRoomID != selectedPlantID {
-            selectGardenPlant(draft.selectedRoomID)
+            selectCareGardenPlant(draft.selectedRoomID)
         }
     }
 

@@ -176,9 +176,9 @@ struct PlantDetectedView: View {
     }
 
     private var nameLine: String {
-        GardenPlantMatcher.displayName(from: draft.plantName) == "this plant"
+        CareGardenPlantMatcher.displayName(from: draft.plantName) == "this plant"
             ? "Not sure yet"
-            : GardenPlantMatcher.displayName(from: draft.plantName)
+            : CareGardenPlantMatcher.displayName(from: draft.plantName)
     }
 
     private var confidenceLine: String {

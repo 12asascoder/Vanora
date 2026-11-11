@@ -3,7 +3,7 @@ import Foundation
 extension DoctorViewModel {
     func resolveGardenLink(store: AppStore) {
         gardenPlants = store.plants
-        if let match = GardenPlantMatcher.match(name: detectedName, in: store.plants) {
+        if let match = CareGardenPlantMatcher.match(name: detectedName, in: store.plants) {
             selectedPlantID = match.id
             gardenLink = .linked(match)
             return
@@ -22,7 +22,7 @@ extension DoctorViewModel {
             gardenLink = .skipped
             return
         }
-        gardenLink = .suggestAdd(GardenPlantMatcher.displayName(from: detectedName))
+        gardenLink = .suggestAdd(CareGardenPlantMatcher.displayName(from: detectedName))
     }
 
     func addDetectedToGarden(store: AppStore) {
@@ -45,7 +45,7 @@ extension DoctorViewModel {
         gardenPromptHandled = true
     }
 
-    func selectGardenPlant(_ id: UUID?) {
+    func selectCareGardenPlant(_ id: UUID?) {
         selectedPlantID = id
         if let id, let plant = gardenPlants.first(where: { $0.id == id }) {
             gardenLink = .linked(plant)

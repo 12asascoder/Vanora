@@ -3,7 +3,7 @@ import SwiftUI
 struct GardenLinkCard: View {
     @Environment(\.colorScheme) private var scheme
     var link: GardenLinkState
-    var plants: [GardenPlant]
+    var plants: [CareGardenPlant]
     var onAdd: () -> Void
     var onSkip: () -> Void
     var onSelect: (UUID) -> Void
@@ -24,7 +24,7 @@ struct GardenLinkCard: View {
         }
     }
 
-    private func linkedRow(_ plant: GardenPlant) -> some View {
+    private func linkedRow(_ plant: CareGardenPlant) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "leaf.fill")
                 .foregroundStyle(Theme.chip)

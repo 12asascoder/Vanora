@@ -70,3 +70,10 @@ struct InteractivePopEnabler: UIViewControllerRepresentable {
         }
     }
 }
+
+extension View {
+    func gardenScreen() -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(PlantPotChrome.cream.ignoresSafeArea())
+    }
+}

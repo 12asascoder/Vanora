@@ -18,7 +18,7 @@ struct CatalogSeed {
     var score: Int
     var summary: String
     var purposes: [PlantPurpose]
-    var spaces: [GrowSpace]
+    var spaces: [CareGrowSpace]
     var indoorOutdoor: String
 }
 
@@ -36,14 +36,14 @@ enum MockPlantData {
         idealTemp: "18–26°C"
     )
 
-    static func catalog() -> [CatalogPlant] {
+    static func catalog() -> [CareCatalogPlant] {
         indoorSeeds().map(makeCatalog)
             + moreIndoorSeeds().map(makeCatalog)
             + outdoorSeeds().map(makeCatalog)
     }
 
-    static func starterGarden() -> [GardenPlant] {
-        gardenSeeds().map(makeGardenPlant)
+    static func starterGarden() -> [CareGardenPlant] {
+        gardenSeeds().map(makeCareGardenPlant)
     }
 
     private static func indoorSeeds() -> [CatalogSeed] {
@@ -222,12 +222,12 @@ enum MockPlantData {
         ]
     }
 
-    private static func makeGardenPlant(_ seed: GardenSeed) -> GardenPlant {
+    private static func makeCareGardenPlant(_ seed: GardenSeed) -> CareGardenPlant {
         var tags = [seed.room]
         if seed.name == "Snake Plant" {
             tags.append("Low Light")
         }
-        return GardenPlant(
+        return CareGardenPlant(
             id: UUID(),
             name: seed.name,
             scientificName: seed.scientificName,
@@ -245,8 +245,8 @@ enum MockPlantData {
         )
     }
 
-    private static func makeCatalog(_ seed: CatalogSeed) -> CatalogPlant {
-        CatalogPlant(
+    private static func makeCatalog(_ seed: CatalogSeed) -> CareCatalogPlant {
+        CareCatalogPlant(
             id: UUID(uuidString: seed.uuid) ?? UUID(),
             name: seed.name,
             scientificName: seed.scientificName,

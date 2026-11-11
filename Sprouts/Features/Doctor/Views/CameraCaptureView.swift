@@ -14,7 +14,7 @@ struct CameraCaptureView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if camera.isRunning {
-                CameraPreviewView(session: camera.session)
+                DoctorCameraPreview(session: camera.session)
                     .ignoresSafeArea()
             } else {
                 VStack(spacing: SproutTheme.Space.medium) {

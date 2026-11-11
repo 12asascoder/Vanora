@@ -25,7 +25,7 @@ struct DoctorCameraView: View {
             if usePlaceholder {
                 placeholder
             } else {
-                CameraPreviewView(session: camera.session)
+                DoctorCameraPreview(session: camera.session)
                     .ignoresSafeArea(edges: [.top, .horizontal])
             }
             VStack {

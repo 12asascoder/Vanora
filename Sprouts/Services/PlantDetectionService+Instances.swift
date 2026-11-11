@@ -30,7 +30,7 @@ extension PlantDetectionService {
         let label = cleaned(result.label)
         return DetectedPlant(
             image: image,
-            label: GardenPlantMatcher.isGenericName(label) ? "" : label,
+            label: CareGardenPlantMatcher.isGenericName(label) ? "" : label,
             scientificName: "",
             confidence: result.confidence,
             isPlant: true,
@@ -64,11 +64,11 @@ extension PlantDetectionService {
 
     private func merged(_ detection: DetectedPlant, hit: IdentifyHit) -> DetectedPlant {
         var copy = detection
-        let resolved = GardenPlantMatcher.visibleGardenName(
+        let resolved = CareGardenPlantMatcher.visibleGardenName(
             common: hit.commonName,
             scientific: hit.scientificName
         )
-        guard GardenPlantMatcher.isGenericName(resolved) == false else {
+        guard CareGardenPlantMatcher.isGenericName(resolved) == false else {
             return copy
         }
         copy.label = resolved

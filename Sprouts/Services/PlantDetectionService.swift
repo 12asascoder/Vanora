@@ -104,11 +104,11 @@ final class PlantDetectionService {
     }
 
     private func preferredPlantName(_ detected: String, fallback: String) -> String {
-        let fromModel = GardenPlantMatcher.displayName(from: detected)
+        let fromModel = CareGardenPlantMatcher.displayName(from: detected)
         if fromModel != "this plant" {
             return fromModel
         }
-        let fromDraft = GardenPlantMatcher.displayName(from: fallback)
+        let fromDraft = CareGardenPlantMatcher.displayName(from: fallback)
         return fromDraft == "this plant" ? "" : fromDraft
     }
 
@@ -154,7 +154,7 @@ final class PlantDetectionService {
         let named = ranked.filter { observation in
             let label = prettyLabel(observation.identifier)
             return label.lowercased() != "not plant"
-                && GardenPlantMatcher.isGenericName(label) == false
+                && CareGardenPlantMatcher.isGenericName(label) == false
         }
         if let best = named.first {
             return best
@@ -168,11 +168,11 @@ final class PlantDetectionService {
             ?? PlantIdentityAliases.canonicalName(from: host ?? "") {
             return species
         }
-        if let host, GardenPlantMatcher.isGenericName(host) == false {
+        if let host, CareGardenPlantMatcher.isGenericName(host) == false {
             return host
         }
         let stripped = prettyLabel(plantLabel.components(separatedBy: "___").first ?? plantLabel)
-        if GardenPlantMatcher.isGenericName(stripped) {
+        if CareGardenPlantMatcher.isGenericName(stripped) {
             return ""
         }
         return stripped

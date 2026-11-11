@@ -14,7 +14,6 @@ struct DoctorHomeView: View {
     @Bindable var store: AppStore
     @Bindable var router: AppRouter
     @Bindable var model: DoctorViewModel
-    @EnvironmentObject private var gardenStore: GardenStore
 
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var historyFilter: HistoryFilter = .all
@@ -22,13 +21,12 @@ struct DoctorHomeView: View {
 
     var body: some View {
         ZStack {
-            GardenStageBackground(
-                store: gardenStore,
-                moment: .recovery,
-                allowsInteraction: false,
-                isAnimated: true,
-                washOpacity: 0.58
-            )
+            SetupGardenHeader(focus: ScenePoint(xUnits: 72, yUnits: 92), unit: 5.2)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+            PlantPotChrome.cream.opacity(0.7)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -350,5 +348,4 @@ private struct DiagnosisHistorySheet: View {
 
 #Preview {
     DoctorHomeView(store: .preview, router: AppRouter(), model: DoctorViewModel())
-        .environmentObject(GardenStore())
 }

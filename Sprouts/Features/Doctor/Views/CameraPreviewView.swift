@@ -2,7 +2,7 @@
 import SwiftUI
 import UIKit
 
-struct CameraPreviewView: UIViewRepresentable {
+struct DoctorCameraPreview: UIViewRepresentable {
     var session: AVCaptureSession
 
     func makeUIView(context: Context) -> PreviewView {

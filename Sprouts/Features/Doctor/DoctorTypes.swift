@@ -161,7 +161,7 @@ struct ConditionOutcome {
 }
 
 enum GardenLinkState: Equatable {
-    case linked(GardenPlant)
+    case linked(CareGardenPlant)
     case suggestAdd(String)
     case skipped
 }
@@ -170,7 +170,7 @@ struct DetectedDraft {
     var photo: Data?
     var plantName: String
     var confidence: Double
-    var rooms: [GardenPlant]
+    var rooms: [CareGardenPlant]
     var selectedRoomID: UUID?
     var notes: String
     var isLoading: Bool
@@ -188,8 +188,8 @@ struct PlantDetectedActions {
     var onGardenPromptShown: () -> Void = {}
 }
 
-enum GardenPlantMatcher {
-    static func match(name: String, in plants: [GardenPlant]) -> GardenPlant? {
+enum CareGardenPlantMatcher {
+    static func match(name: String, in plants: [CareGardenPlant]) -> CareGardenPlant? {
         let names = [PlantIdentityAliases.canonicalName(from: name), name]
             .compactMap { $0 }
             .filter { isUseful(normalized($0)) }
@@ -202,7 +202,7 @@ enum GardenPlantMatcher {
         return nil
     }
 
-    static func catalogMatch(name: String, in catalog: [CatalogPlant]) -> CatalogPlant? {
+    static func catalogMatch(name: String, in catalog: [CareCatalogPlant]) -> CareCatalogPlant? {
         let aliased = PlantIdentityAliases.canonicalName(from: name) ?? name
         let needle = normalized(aliased)
         guard isUseful(needle) else {
@@ -252,7 +252,7 @@ enum GardenPlantMatcher {
         return "New buddy"
     }
 
-    private static func fields(of plant: GardenPlant) -> [String] {
+    private static func fields(of plant: CareGardenPlant) -> [String] {
         [plant.name, plant.scientificName] + plant.tags
     }
 
