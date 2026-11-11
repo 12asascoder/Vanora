@@ -79,13 +79,13 @@ struct FeatureTourView: View {
                 LinearGradient(
                     gradient: Gradient(stops: [
                         Gradient.Stop(color: GardenPalette.canvas.opacity(0), location: 0),
-                        Gradient.Stop(color: GardenPalette.canvas.opacity(0.94), location: 0.34),
-                        Gradient.Stop(color: GardenPalette.canvas, location: 0.55)
+                        Gradient.Stop(color: GardenPalette.canvas.opacity(0.92), location: 0.28),
+                        Gradient.Stop(color: GardenPalette.canvas, location: 0.48)
                     ]),
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .frame(height: 360)
+                .frame(height: 420)
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
@@ -158,32 +158,44 @@ struct FeatureTourView: View {
     private var caption: some View {
         VStack(alignment: .leading, spacing: 0) {
             progressBars
-                .padding(.bottom, 16)
+                .padding(.bottom, 14)
             Text(stop.eyebrow)
                 .gardenEyebrow()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 10)
+                .padding(.bottom, 8)
             Text(stop.title)
                 .font(GardenFont.rounded(30))
                 .foregroundStyle(GardenPalette.ink)
-                .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: 68, alignment: .topLeading)
                 .fixedSize(horizontal: false, vertical: true)
             Text(stop.detail)
                 .font(.system(size: 15))
                 .foregroundStyle(GardenPalette.inkSecondary)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
-                .padding(.top, 8)
-            recipeBadge
-                .padding(.top, 12)
-            nextButton
-                .padding(.top, 16)
+                .frame(maxWidth: .infinity, minHeight: 40, alignment: .topLeading)
+                .padding(.top, 6)
+            if isLast {
+                recipeBadge
+                    .padding(.top, 12)
+                nextButton
+                    .padding(.top, 16)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
-        .padding(.bottom, 8)
+        .padding(.top, 36)
+        .padding(.bottom, 20)
+        .background {
+            VStack(spacing: 0) {
+                LinearGradient(
+                    colors: [GardenPalette.canvas.opacity(0), GardenPalette.canvas],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 36)
+                GardenPalette.canvas
+            }
+        }
         .id(stopIndex)
-        .transition(.opacity)
-        .animation(.easeInOut(duration: 0.35), value: stopIndex)
     }
 
     private var progressBars: some View {
@@ -198,31 +210,21 @@ struct FeatureTourView: View {
         .accessibilityLabel("Feature \(stopIndex + 1) of 4")
     }
 
-    @ViewBuilder
     private var recipeBadge: some View {
-        if isLast {
-            Label("Only tested recipes. Never random mixes.", systemImage: "checkmark.shield")
-                .font(.system(size: 13))
-                .foregroundStyle(GardenPalette.careInk)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(gardenHex: 0xF7E7BF)))
-        } else {
-            Color.clear.frame(height: 34)
-        }
+        Label("Only tested recipes. Never random mixes.", systemImage: "checkmark.shield")
+            .font(.system(size: 13))
+            .foregroundStyle(GardenPalette.careInk)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(gardenHex: 0xF7E7BF)))
     }
 
-    @ViewBuilder
     private var nextButton: some View {
-        if isLast {
-            Button("Next") {
-                navigation.push(.begin)
-            }
-            .buttonStyle(SetupButtonStyle())
-        } else {
-            Color.clear.frame(height: 56)
+        Button("Next") {
+            navigation.push(.begin)
         }
+        .buttonStyle(SetupButtonStyle())
     }
 
     private func move(to index: Int) {

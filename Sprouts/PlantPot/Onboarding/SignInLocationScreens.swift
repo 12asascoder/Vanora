@@ -95,15 +95,41 @@ struct SignInView: View {
             }
             .buttonStyle(SetupButtonStyle())
         } else {
-            SignInWithAppleButton(.continue, onRequest: configure, onCompletion: complete)
-                .signInWithAppleButtonStyle(.black)
-                .frame(height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            GardenAppleSignInButton(onRequest: configure, onCompletion: complete)
             Button("Skip for now") {
                 navigation.push(.location)
             }
             .buttonStyle(SetupButtonStyle(kind: .tertiary))
         }
+    }
+}
+
+/// Forest-green Apple sign-in control that matches `SetupButtonStyle` primary buttons.
+private struct GardenAppleSignInButton: View {
+    let onRequest: (ASAuthorizationAppleIDRequest) -> Void
+    let onCompletion: (Result<ASAuthorization, Error>) -> Void
+
+    var body: some View {
+        ZStack {
+            Label("Continue with Apple", systemImage: "apple.logo")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(GardenPalette.surface)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(GardenPalette.forest)
+                )
+                .allowsHitTesting(false)
+            SignInWithAppleButton(.continue, onRequest: onRequest, onCompletion: onCompletion)
+                .opacity(0.02)
+        }
+        .frame(height: 56)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("Continue with Apple")
     }
 }
 

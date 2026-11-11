@@ -39,11 +39,10 @@ private struct DecorSpot {
 
 // MARK: - Splash
 
-/// PlantLogo splash; auto-continues into onboarding after the intro animation.
+/// PlantLogo garden splash; matches the launch image and auto-continues (no tap).
 struct SplashView: View {
     let onContinue: () -> Void
 
-    @State private var hasAppeared = false
     @State private var didContinue = false
 
     var body: some View {
@@ -61,15 +60,10 @@ struct SplashView: View {
             )
             VStack(spacing: 18) {
                 LogoMark(size: 112)
-                    .scaleEffect(hasAppeared ? 1 : 0.6)
-                    .opacity(hasAppeared ? 1 : 0)
                 Wordmark(size: 46)
-                    .offset(y: hasAppeared ? 0 : 14)
-                    .opacity(hasAppeared ? 1 : 0)
                 Text("Your little world of growing possibilities")
                     .font(.system(size: 15))
                     .foregroundStyle(GardenPalette.inkSecondary)
-                    .opacity(hasAppeared ? 1 : 0)
             }
             .padding(.bottom, 40)
         }
@@ -80,10 +74,7 @@ struct SplashView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Plant Pot. Your little world of growing possibilities")
         .task {
-            withAnimation(.spring(response: 0.9, dampingFraction: 0.7).delay(0.2)) {
-                hasAppeared = true
-            }
-            try? await Task.sleep(for: .milliseconds(2200))
+            try? await Task.sleep(for: .milliseconds(1800))
             guard !didContinue else { return }
             didContinue = true
             onContinue()
