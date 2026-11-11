@@ -1,29 +1,26 @@
 import SwiftUI
 
 /// Pre-zip floating glass tab bar, driven by Plant Pot’s `SproutsMainTab` shell.
+///
+/// Each tab is its own interactive glass surface inside a `GlassEffectContainer` so
+/// long-press / touch morph, shimmer and bounce work on the icon the way Liquid Glass
+/// expects (container-level glass alone does not receive the press).
 struct SproutTabBar: View {
     @Binding var selection: SproutsMainTab
 
-    @Namespace private var highlight
+    @Namespace private var glassMotion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let motion = Animation.spring(duration: 0.36, bounce: 0.18)
 
     var body: some View {
-        GlassEffectContainer(spacing: 0) {
+        GlassEffectContainer(spacing: 8) {
             HStack(spacing: 0) {
                 ForEach(SproutsMainTab.allCases) { tab in
                     tabButton(tab)
                 }
             }
             .padding(5)
-            .glassEffect(.regular.interactive(), in: Capsule())
-            .overlay {
-                Capsule()
-                    .strokeBorder(Color.white.opacity(0.42), lineWidth: 0.8)
-            }
-            .shadow(color: Color.black.opacity(0.14), radius: 22, y: 10)
-            .shadow(color: Color.white.opacity(0.35), radius: 1, y: -0.5)
         }
         .padding(.horizontal, SproutTheme.Space.large)
         .padding(.bottom, SproutTheme.Space.dock)
@@ -56,26 +53,18 @@ struct SproutTabBar: View {
             .foregroundStyle(isSelected ? SproutTheme.primary : SproutTheme.tabIdle)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .background {
-                if isSelected {
-                    Capsule()
-                        .fill(SproutTheme.tabSelectedFill.opacity(0.78))
-                        .matchedGeometryEffect(id: "tabHighlight", in: highlight)
-                }
-            }
+            .padding(.horizontal, 4)
         }
-        .buttonStyle(SproutTabPressStyle())
+        .buttonStyle(.plain)
+        .glassEffect(
+            isSelected
+                ? .regular.tint(SproutTheme.tabSelectedFill.opacity(0.55)).interactive()
+                : .regular.interactive(),
+            in: Capsule()
+        )
+        .glassEffectID(tab.rawValue, in: glassMotion)
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-private struct SproutTabPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.9 : 1)
-            .opacity(configuration.isPressed ? 0.72 : 1)
-            .animation(.spring(duration: 0.22, bounce: 0.32), value: configuration.isPressed)
     }
 }
 

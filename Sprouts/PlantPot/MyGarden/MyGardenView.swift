@@ -17,7 +17,8 @@ struct MyGardenActions {
 /// Add it inside your tab bar. `bottomClearance` is the space kept free above the bottom
 /// safe area for the tab bar, so cards and the legend sit just above it.
 struct MyGardenView: View {
-    @State private var model: MyGardenViewModel
+    /// Shared with `AppModel.garden` — must not be copied into `@State` or list/scene diverge.
+    @Bindable var model: MyGardenViewModel
     private let actions: MyGardenActions
     private let bottomClearance: CGFloat
 
@@ -26,7 +27,7 @@ struct MyGardenView: View {
         actions: MyGardenActions = MyGardenActions(),
         bottomClearance: CGFloat = 84
     ) {
-        _model = State(initialValue: model)
+        self.model = model
         self.actions = actions
         self.bottomClearance = bottomClearance
     }
@@ -37,7 +38,7 @@ struct MyGardenView: View {
             VStack(spacing: 0) {
                 GardenHeaderView(model: model, onAddPlant: actions.addPlant)
                 if model.viewMode == .list {
-                    GardenPlantListView(plants: model.listedPlants, bottomClearance: bottomClearance) { plant in
+                    GardenPlantListView(model: model, bottomClearance: bottomClearance) { plant in
                         select(plant)
                     }
                     .ignoresSafeArea(edges: .bottom)

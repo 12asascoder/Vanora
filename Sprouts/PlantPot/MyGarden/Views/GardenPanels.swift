@@ -4,11 +4,12 @@ import SwiftUI
 
 /// The List view: every plant with where it lives, what's next and how it's doing.
 struct GardenPlantListView: View {
-    let plants: [GardenPlant]
+    @Bindable var model: MyGardenViewModel
     let bottomClearance: CGFloat
     let onSelect: (GardenPlant) -> Void
 
     var body: some View {
+        let plants = model.listedPlants
         ScrollView {
             LazyVStack(spacing: 10) {
                 ForEach(plants) { plant in
@@ -18,6 +19,8 @@ struct GardenPlantListView: View {
                         GardenPlantRow(plant: plant)
                     }
                     .buttonStyle(GardenPressStyle())
+                    // Force row refresh when care/health changes (same id, new fields).
+                    .id(listRowIdentity(for: plant))
                 }
                 if plants.isEmpty {
                     Text("No plants match this filter.")
@@ -33,6 +36,12 @@ struct GardenPlantListView: View {
         .background(GardenPalette.canvas)
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous))
         .shadow(color: GardenPalette.shadow.opacity(0.22), radius: 15, y: -8)
+    }
+
+    private func listRowIdentity(for plant: GardenPlant) -> String {
+        let watered = plant.lastWatered.timeIntervalSince1970
+        let clinic = plant.clinicDay ?? -1
+        return "\(plant.id)-\(plant.health.rawValue)-\(watered)-\(clinic)-\(plant.spot)"
     }
 }
 

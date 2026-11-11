@@ -111,6 +111,7 @@ struct SetupGardenHeader<Extras: View>: View {
             let viewport = GardenViewport(size: proxy.size, focus: focus, referenceUnit: unit)
             ZStack(alignment: .topLeading) {
                 GardenSkyBackdrop()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
                 GardenSceneView(
                     viewport: viewport,
                     plants: plants,
@@ -120,6 +121,7 @@ struct SetupGardenHeader<Extras: View>: View {
                 }
                 .allowsHitTesting(false)
             }
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
     }
 }

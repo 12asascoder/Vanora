@@ -35,11 +35,30 @@ struct GardenViewport: Equatable {
     }
 
     /// Top-left corner of the scene, in screen points.
+    ///
+    /// Origin is clamped so the illustration always covers the viewport whenever the
+    /// drawn world is large enough — otherwise an off-centre focus (e.g. location step)
+    /// leaves a strip of empty canvas on the opposite edge.
     var worldOrigin: CGPoint {
-        CGPoint(
+        let raw = CGPoint(
             x: size.width / 2 - CGFloat(focus.xUnits) * unit,
             y: size.height / 2 - CGFloat(focus.yUnits) * unit
         )
+        return CGPoint(
+            x: clampedOrigin(raw: raw.x, view: size.width, world: worldSize.width),
+            y: clampedOrigin(raw: raw.y, view: size.height, world: worldSize.height)
+        )
+    }
+
+    /// Keeps the scene covering the view when possible; centres it when the world is smaller.
+    private func clampedOrigin(raw: CGFloat, view: CGFloat, world: CGFloat) -> CGFloat {
+        guard view > 0, world > 0 else {
+            return raw
+        }
+        if world >= view {
+            return min(0, max(view - world, raw))
+        }
+        return (view - world) / 2
     }
 
     /// A scene point inside the scene's own frame.
