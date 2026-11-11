@@ -6,9 +6,6 @@ struct FeaturesCarouselView: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingTopBar(
-                step: .features,
-                featurePage: model.featurePage,
-                featureCount: model.features.count,
                 showsBack: true,
                 trailingTitle: model.featurePage < model.features.count - 1 ? "Skip" : nil,
                 onBack: {

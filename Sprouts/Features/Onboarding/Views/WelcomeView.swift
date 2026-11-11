@@ -10,12 +10,7 @@ struct WelcomeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            OnboardingTopBar(
-                step: .welcome,
-                featurePage: 0,
-                featureCount: model.features.count,
-                showsBack: false
-            )
+            OnboardingTopBar(showsBack: false)
 
             Spacer()
 

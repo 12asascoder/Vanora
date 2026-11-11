@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>API_BASE_URL</key>
-	<string>http://10.47.59.14:8000</string>
+	<string>http://10.9.73.103:8000</string>
 	<key>DOCTOR_API_URL</key>
-	<string>http://10.47.59.14:8000</string>
+	<string>http://10.9.73.103:8000</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

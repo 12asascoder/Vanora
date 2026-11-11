@@ -8,12 +8,7 @@ struct LocationPermissionView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            OnboardingTopBar(
-                step: .location,
-                featurePage: model.featurePage,
-                featureCount: model.features.count,
-                onBack: { model.step = .features }
-            )
+            OnboardingTopBar(onBack: { model.step = .features })
 
             Spacer(minLength: 8)
 

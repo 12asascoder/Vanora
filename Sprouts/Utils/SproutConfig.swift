@@ -24,7 +24,7 @@ enum SproutConfig {
                 return url
             }
             if Self.allowsInsecure(url) {
-                SproutLog.network.warning("API_BASE_URL is http. Use https for Railway.")
+                SproutLog.network.warning("API_BASE_URL is http. Use https for Render.")
                 return url
             }
             SproutLog.network.error("API_BASE_URL must be https. Falling back to local backend.")

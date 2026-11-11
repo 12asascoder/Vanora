@@ -2,7 +2,10 @@ import SwiftUI
 
 /// UI chrome aligned to the Plant Pot mockups (cream surfaces + forest green actions).
 /// Garden scenery (Palette / GardenAnimationView) is separate and used only as background art.
-enum PlantPotChrome {
+///
+/// Marked `nonisolated` so PhotosPicker / other `@Sendable` labels can read tokens under
+/// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`.
+nonisolated enum PlantPotChrome {
     static let cream = Color(hex: 0xFDF8E1)
     static let card = Color.white
     static let forest = Color(hex: 0x2D5A27)

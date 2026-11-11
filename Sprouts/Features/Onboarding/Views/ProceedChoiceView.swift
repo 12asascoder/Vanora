@@ -10,12 +10,7 @@ struct ProceedChoiceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            OnboardingTopBar(
-                step: .proceed,
-                featurePage: model.featurePage,
-                featureCount: model.features.count,
-                onBack: { model.step = .location }
-            )
+            OnboardingTopBar(onBack: { model.step = .location })
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {

@@ -1,0 +1,35 @@
+# Render Blueprint — Sprout Plant Doctor API
+# https://render.com/docs/blueprint-spec
+#
+# disease.pt is gitignored. Set MODEL_URL (and optional MODEL_TEMPERATURE_URL)
+# in the Render dashboard to public/signed HTTPS links for those files.
+
+services:
+  - type: web
+    name: sprout-doctor
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    healthCheckPath: /health
+    dockerCommand: ./scripts/render_start.sh
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ALLOW_ANONYMOUS
+        value: "true"
+      - key: MODEL_DIR
+        value: data/models
+      - key: MODEL_URL
+        sync: false
+      - key: MODEL_TEMPERATURE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: PLANTNET_API_KEY
+        sync: false

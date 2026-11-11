@@ -18,6 +18,7 @@ cd "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA "
 - Python **3.14** (this machine uses 3.14.3) or 3.11–3.13
 - A trained disease checkpoint at `backend/data/models/disease.pt` (gitignored; already present on this Mac)
 - Optional: a [Supabase](https://supabase.com) project for signed-in users and SQL tables
+- Optional: a [Render](https://render.com) Web Service for the hosted FastAPI API (`render.yaml`)
 - Optional: a [PlantNet](https://my.plantnet.org/) API key for `POST /v1/plants/identify`
 
 ---
@@ -151,9 +152,9 @@ Find the Mac IP:
 ipconfig getifaddr en0
 ```
 
-Put that in `Info.plist` as `API_BASE_URL` and `DOCTOR_API_URL`, for example `http://10.47.59.14:8000`. Phone and Mac must be on the same Wi-Fi. Keep the backend bound to `0.0.0.0`, not `127.0.0.1`.
+Put that in `Info.plist` as `API_BASE_URL` and `DOCTOR_API_URL`, for example `http://10.9.73.103:8000`. Phone and Mac must be on the same Wi-Fi. Keep the backend bound to `0.0.0.0`, not `127.0.0.1`.
 
-Release builds require `https` unless the host is loopback or RFC1918 (`10.`, `192.168.`, `172.`). Debug LAN HTTP is allowed.
+Release builds require `https` (Render provides this) unless the host is loopback or RFC1918 (`10.`, `192.168.`, `172.`). Debug LAN HTTP is allowed.
 
 ### On-device models
 
@@ -166,7 +167,11 @@ Doctor camera detect/diagnose uses these. No network is required for that path. 
 
 ---
 
-## 3. Optional: Supabase
+## 3. Host on Render (+ Supabase for data)
+
+**Split:** [Render](https://render.com) runs FastAPI + PyTorch (`app.main`). [Supabase](https://supabase.com) holds Postgres + Auth. Supabase does **not** run this Python API.
+
+### A. Supabase (database / auth)
 
 1. Create a project.
 2. In the SQL editor run, in order:
@@ -180,7 +185,7 @@ Doctor camera detect/diagnose uses these. No network is required for that path. 
    python -m app.db.seed
    ```
 
-4. Put the URL and keys in `backend/.env`:
+4. Copy from Supabase → Settings → API:
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
@@ -188,6 +193,62 @@ Doctor camera detect/diagnose uses these. No network is required for that path. 
 5. Mirror `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `Info.plist` for the iOS client.
 
 With `ALLOW_ANONYMOUS=true`, doctor routes accept requests with no Bearer token (user id `anonymous`). Set it to `false` when you want a real sign-in.
+
+### B. Host `disease.pt` somewhere HTTPS can reach
+
+`backend/data/` is gitignored, so Render’s git build will not include weights. Upload at least:
+
+- `backend/data/models/disease.pt` (~6.1 MB)
+- optional: `disease_temperature.json`
+
+Good options: Supabase Storage (public or signed URL), S3, or any static file host. You will paste those URLs into Render as `MODEL_URL` / `MODEL_TEMPERATURE_URL`.
+
+### C. Deploy the API on Render
+
+Repo already has:
+
+- `render.yaml` (Blueprint)
+- `backend/Dockerfile`
+- `backend/scripts/render_start.sh` (downloads weights, then `uvicorn` on `$PORT`)
+
+**Dashboard path**
+
+1. [Render](https://dashboard.render.com) → **New** → **Blueprint** (or Web Service) → connect this Git repo.
+2. Root / Dockerfile context: `backend` (Blueprint sets `rootDir: backend`).
+3. Health check path: `/health`
+4. Plan: **Starter** or higher (Free often OOMs loading torch).
+5. Environment variables:
+
+| Key | Value |
+| --- | --- |
+| `APP_ENV` | `production` |
+| `ALLOW_ANONYMOUS` | `true` until Apple/Supabase auth is live |
+| `MODEL_DIR` | `data/models` |
+| `MODEL_URL` | HTTPS URL to `disease.pt` |
+| `MODEL_TEMPERATURE_URL` | optional HTTPS URL to `disease_temperature.json` |
+| `SUPABASE_URL` | from Supabase |
+| `SUPABASE_ANON_KEY` | from Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | from Supabase |
+| `SUPABASE_JWT_SECRET` | from Supabase |
+| `PLANTNET_API_KEY` | optional |
+
+6. Deploy. Confirm:
+
+```bash
+curl https://YOUR-SERVICE.onrender.com/
+curl https://YOUR-SERVICE.onrender.com/health
+```
+
+Expect `model_loaded: true`.
+
+### D. Point the iOS app at Render
+
+In `Info.plist` set both to the Render HTTPS URL (no trailing slash):
+
+- `API_BASE_URL` → `https://YOUR-SERVICE.onrender.com`
+- `DOCTOR_API_URL` → `https://YOUR-SERVICE.onrender.com`
+
+Simulator still uses `http://127.0.0.1:8000` unless you change `SproutConfig`. Physical devices need the Render `https` URL (LAN IP is only for local uvicorn).
 
 ---
 
@@ -254,7 +315,13 @@ Put `disease.pt` in `backend/data/models/` and `pip install torch torchvision` i
 Kill the process on 8000 (`lsof` + `kill`) and start `app.main` only.
 
 **Simulator talks to the API, phone does not**  
-Simulator uses `127.0.0.1`. A phone needs the Mac LAN IP in `Info.plist`, and uvicorn must listen on `0.0.0.0`.
+Simulator uses `127.0.0.1`. A phone on the same Wi‑Fi needs the Mac LAN IP in `Info.plist` and uvicorn on `0.0.0.0`. For production, set `API_BASE_URL` to the Render `https://…onrender.com` URL.
+
+**Render deploy: `disease.pt missing`**  
+Set `MODEL_URL` to an HTTPS link for `disease.pt` (file is gitignored). Optional `MODEL_TEMPERATURE_URL` for `disease_temperature.json`.
+
+**Render deploy: OOM / killed while loading torch**  
+Bump off the Free plan; Starter (or higher) is the practical minimum for this image.
 
 **`Sprouts.xcodeproj` does not exist**  
 You are inside `backend/`. `cd` one directory up (quoted path) and open the project from there.

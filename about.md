@@ -696,7 +696,7 @@ Anonymous mode: **Skip for now** still completes onboarding. Doctor API accepts 
 
 Run with `uvicorn app.main:app` on port **8000**. Docs at `/docs`.
 
-The iOS **simulator** always uses `http://127.0.0.1:8000`. A **physical iPhone** uses `API_BASE_URL` in Info.plist (LAN IP, e.g. `http://10.47.59.14:8000`).
+The iOS **simulator** always uses `http://127.0.0.1:8000`. A **physical iPhone** uses `API_BASE_URL` in Info.plist (LAN IP, e.g. `http://10.9.73.103:8000`).
 
 ### Public routes a website might mention
 

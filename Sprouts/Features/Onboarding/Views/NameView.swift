@@ -7,12 +7,7 @@ struct NameView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            OnboardingTopBar(
-                step: .name,
-                featurePage: model.featurePage,
-                featureCount: model.features.count,
-                onBack: { model.step = .welcome }
-            )
+            OnboardingTopBar(onBack: { model.step = .welcome })
 
             Spacer(minLength: 12)
 
