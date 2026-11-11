@@ -107,6 +107,7 @@ struct HomePlantRow: View {
                 Circle()
                     .stroke(PlantPotChrome.forest.opacity(0.4), lineWidth: 2)
                     .frame(width: 28, height: 28)
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(card?.buttonTitle ?? "Complete task")
@@ -119,8 +120,10 @@ struct HomePlantRow: View {
                     .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .frame(width: 11, height: 9)
             }
-            .accessibilityLabel("Completed")
+            .scaleEffect(isDone || card != nil ? 1 : 0.85)
             .opacity(isDone || card != nil ? 1 : 0.35)
+            .animation(.easeInOut(duration: 0.25), value: isDone)
+            .accessibilityLabel("Completed")
         }
     }
 }

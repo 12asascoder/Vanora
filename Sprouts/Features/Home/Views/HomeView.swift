@@ -17,7 +17,6 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            // Home: still garden + still plant thumbs (no sprout grow / leaf sway).
             GardenStageBackground(
                 store: gardenStore,
                 moment: .overview,
@@ -27,13 +26,14 @@ struct HomeView: View {
             )
 
             ScrollView {
-                VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-                    header
+                VStack(alignment: .leading, spacing: 16) {
+                    headerCard
                     CareStreakCard(streak: model.streak, week: model.week)
                     todaySection
                 }
                 .padding(.horizontal, SproutTheme.Space.screen)
                 .padding(.bottom, SproutTheme.Space.bottomBar)
+                .padding(.top, SproutTheme.Space.medium)
             }
         }
         .environment(\.gardenAnimates, false)
@@ -93,19 +93,15 @@ struct HomeView: View {
         )
     }
 
-    private var header: some View {
+    private var headerCard: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(dateLine)
-                    .font(PlantPotChrome.caption(11))
-                    .foregroundColor(PlantPotChrome.muted)
-                    .tracking(0.6)
+            VStack(alignment: .leading, spacing: 8) {
                 Text("\(greetingPhrase), \(store.greetingName)")
                     .font(PlantPotChrome.title(28))
                     .foregroundColor(PlantPotChrome.ink)
                 weatherPill
             }
-            Spacer()
+            Spacer(minLength: 12)
             HStack(spacing: 10) {
                 GardenCircleButton(kind: .plus, accessibilityName: "Add plant") {
                     router.isShowingAddPlant = true
@@ -115,13 +111,16 @@ struct HomeView: View {
                 }
             }
         }
-        .padding(.top, SproutTheme.Space.medium)
-    }
-
-    private var dateLine: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "EEEE d MMMM"
-        return formatter.string(from: Date()).uppercased()
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(PlantPotChrome.sage.opacity(0.28))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+        )
     }
 
     private var greetingPhrase: String {
@@ -141,7 +140,6 @@ struct HomeView: View {
                 weatherPillLabel
             }
         }
-        .padding(.top, 2)
     }
 
     private var weatherPillLabel: some View {
@@ -156,15 +154,9 @@ struct HomeView: View {
 
     private var todaySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Today")
-                    .font(PlantPotChrome.heading(20))
-                    .foregroundColor(PlantPotChrome.ink)
-                Spacer()
-                Text(todayCountLabel)
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.muted)
-            }
+            Text("Today")
+                .font(PlantPotChrome.heading(20))
+                .foregroundColor(PlantPotChrome.ink)
 
             DailyCareCard(
                 tasksLeft: model.tasksLeft,
@@ -174,42 +166,66 @@ struct HomeView: View {
                 retry: { Task { await model.refresh(userInitiated: true) } }
             )
 
-            if store.plants.isEmpty {
+            if store.plants.isEmpty || shouldShowCaughtUp {
                 emptyTasks
-            } else {
-                VStack(spacing: SproutTheme.Space.compact) {
+            } else if store.plants.isEmpty == false {
+                VStack(spacing: 10) {
                     ForEach(store.plants) { plant in
                         HomePlantRow(
                             plant: plant,
                             card: model.card(for: plant),
                             isActing: model.actingTaskId == model.card(for: plant)?.topTask?.id,
                             onOpen: { router.homePath.append(HomeRoute.plantDetail(plant.id)) },
-                            onAction: { model.tapAction(plant: plant) }
+                            onAction: {
+                                withAnimation(.easeInOut(duration: 0.25)) {
+                                    model.tapAction(plant: plant)
+                                }
+                            }
                         )
                         .matchedTransitionSource(id: plant.id, in: zoom)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
                 }
+                .animation(.easeInOut(duration: 0.25), value: model.tasksLeft)
             }
         }
     }
 
-    private var todayCountLabel: String {
-        let total = max(store.plants.count, model.tasksLeft)
-        if store.plants.isEmpty {
-            return "0 of 0 done"
+    private var shouldShowCaughtUp: Bool {
+        guard store.plants.isEmpty == false else { return false }
+        guard model.state != .loading, errorText == nil else { return false }
+        return model.tasksLeft == 0 && allTasksDone
+    }
+
+    private var allTasksDone: Bool {
+        store.plants.allSatisfy { plant in
+            let card = model.card(for: plant)
+            return card?.topTask == nil && card != nil
         }
-        let done = max(0, total - model.tasksLeft)
-        return "\(done) of \(total) done"
     }
 
     private var emptyTasks: some View {
-        VStack(spacing: 14) {
-            Text("No tasks yet. Add your first plant and we'll plan its watering, feeding and check-ins here.")
-                .font(PlantPotChrome.body(15))
-                .foregroundColor(PlantPotChrome.muted)
-                .multilineTextAlignment(.center)
-            PlantPotPrimaryButton(title: "Add a plant") {
-                router.isShowingAddPlant = true
+        VStack(spacing: 16) {
+            Image(systemName: "leaf.fill")
+                .font(.system(size: 36, weight: .semibold))
+                .foregroundColor(PlantPotChrome.forest)
+                .padding(18)
+                .background(Circle().fill(PlantPotChrome.sage.opacity(0.35)))
+            Text(store.plants.isEmpty ? "No tasks yet" : "You're all caught up")
+                .font(PlantPotChrome.heading(20))
+                .foregroundColor(PlantPotChrome.ink)
+            Text(
+                store.plants.isEmpty
+                    ? "Add your first plant and we'll plan its watering, feeding and check-ins here."
+                    : "No tasks left for today. Enjoy your garden."
+            )
+            .font(PlantPotChrome.body(15))
+            .foregroundColor(PlantPotChrome.muted)
+            .multilineTextAlignment(.center)
+            if store.plants.isEmpty {
+                PlantPotPrimaryButton(title: "Add a plant") {
+                    router.isShowingAddPlant = true
+                }
             }
         }
         .padding(22)
@@ -217,6 +233,10 @@ struct HomeView: View {
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(PlantPotChrome.card.opacity(0.96))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
         )
     }
 

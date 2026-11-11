@@ -6,21 +6,7 @@ struct SproutPrimaryButton: View {
     var action: () -> Void
 
     var body: some View {
-        Button(action: {
-            guard enabled else { return }
-            Haptics.tap()
-            action()
-        }, label: {
-            Text(title)
-                .font(SproutTheme.Typeface.button())
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(enabled ? SproutTheme.primary : SproutTheme.primary.opacity(0.4))
-                .clipShape(Capsule())
-        })
-        .disabled(enabled == false)
-        .buttonStyle(.plain)
+        PlantPotPrimaryButton(title: title, enabled: enabled, action: action)
     }
 }
 
@@ -29,19 +15,7 @@ struct SproutSecondaryButton: View {
     var action: () -> Void
 
     var body: some View {
-        Button(action: {
-            Haptics.tap()
-            action()
-        }, label: {
-            Text(title)
-                .font(SproutTheme.Typeface.button())
-                .foregroundStyle(SproutTheme.primary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(SproutTheme.locationRing)
-                .clipShape(Capsule())
-        })
-        .buttonStyle(.plain)
+        PlantPotSecondaryButton(title: title, action: action)
     }
 }
 
@@ -58,13 +32,13 @@ struct SproutSaveButton: View {
                 Image(systemName: "bookmark")
                     .font(.system(size: 14, weight: .semibold))
                 Text(title)
-                    .font(SproutTheme.Typeface.button())
+                    .font(PlantPotChrome.heading(16))
             }
-            .foregroundStyle(SproutTheme.primary)
+            .foregroundColor(PlantPotChrome.forest)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .background(SproutTheme.card)
-            .clipShape(Capsule())
+            .padding(.vertical, 14)
+            .background(Capsule().fill(PlantPotChrome.card))
+            .overlay(Capsule().stroke(PlantPotChrome.forest.opacity(0.25), lineWidth: 1))
         })
         .buttonStyle(.plain)
     }
@@ -82,10 +56,10 @@ struct SproutCircleIconButton: View {
         }, label: {
             Image(systemName: systemName)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
                 .frame(width: 40, height: 40)
-                .background(SproutTheme.primary)
-                .clipShape(Circle())
+                .background(Circle().fill(PlantPotChrome.forest))
+                .shadow(color: PlantPotChrome.ink.opacity(0.16), radius: 4, y: 2)
         })
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityName)
@@ -102,11 +76,11 @@ struct SproutBackButton: View {
         }, label: {
             Image(systemName: "chevron.left")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(SproutTheme.textPrimary)
-                .frame(width: SproutTheme.Size.backButton, height: SproutTheme.Size.backButton)
-                .background(SproutTheme.card)
-                .clipShape(Circle())
-                .shadow(color: Color.black.opacity(0.06), radius: 8, y: 2)
+                .foregroundColor(PlantPotChrome.ink)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(PlantPotChrome.card.opacity(0.96)))
+                .overlay(Circle().stroke(PlantPotChrome.forest.opacity(0.12), lineWidth: 1))
+                .shadow(color: PlantPotChrome.ink.opacity(0.08), radius: 6, y: 2)
         })
         .buttonStyle(.plain)
         .accessibilityLabel("Back")
@@ -118,13 +92,13 @@ struct SproutScreenHeader: View {
     var onBack: (() -> Void)?
 
     var body: some View {
-        HStack(spacing: SproutTheme.Space.compact) {
+        HStack(spacing: 12) {
             if let onBack {
                 SproutBackButton(action: onBack)
             }
             Text(title)
-                .font(SproutTheme.Typeface.title())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(PlantPotChrome.title(24))
+                .foregroundColor(PlantPotChrome.ink)
             Spacer()
         }
         .padding(.horizontal, SproutTheme.Space.screen)

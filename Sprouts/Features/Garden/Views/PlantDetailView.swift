@@ -8,7 +8,7 @@ struct PlantDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
+            VStack(alignment: .leading, spacing: 16) {
                 header
                 hero
                 stats
@@ -16,44 +16,49 @@ struct PlantDetailView: View {
                     extraTaskList
                 }
                 Text("Care at a Glance")
-                    .font(SproutTheme.Typeface.titleSmall())
-                    .foregroundStyle(SproutTheme.textPrimary)
+                    .font(PlantPotChrome.heading(18))
+                    .foregroundColor(PlantPotChrome.ink)
                 glanceGrid
                 wishlistButton
             }
             .padding(.horizontal, SproutTheme.Space.screen)
             .padding(.bottom, 36)
         }
-        .sproutScreen()
+        .plantPotStageScreen()
         .sproutHideNavBar()
         .sproutInteractivePop()
         .task { await loadExtraTasks() }
     }
 
     private var extraTaskList: some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.small) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("More care")
-                .font(SproutTheme.Typeface.titleSmall())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(PlantPotChrome.heading(18))
+                .foregroundColor(PlantPotChrome.ink)
             ForEach(extraTasks) { task in
                 HStack {
                     Text(task.reasonText ?? task.type.capitalized)
-                        .font(SproutTheme.Typeface.body())
-                        .foregroundStyle(SproutTheme.textPrimary)
+                        .font(PlantPotChrome.body(15))
+                        .foregroundColor(PlantPotChrome.ink)
                     Spacer()
                     Button("Done") {
                         Task { await completeExtra(task) }
                     }
-                    .font(SproutTheme.Typeface.captionBold())
-                    .foregroundStyle(.white)
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(SproutTheme.primary)
-                    .clipShape(Capsule())
+                    .background(Capsule().fill(PlantPotChrome.forest))
                 }
-                .padding(SproutTheme.Space.compact)
-                .background(SproutTheme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(PlantPotChrome.card.opacity(0.96))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+                )
             }
         }
     }
@@ -82,11 +87,11 @@ struct PlantDetailView: View {
             SproutBackButton { dismiss() }
             VStack(alignment: .leading, spacing: 2) {
                 Text(plant.displayTitle)
-                    .font(SproutTheme.Typeface.title())
-                    .foregroundStyle(SproutTheme.textPrimary)
+                    .font(PlantPotChrome.title(24))
+                    .foregroundColor(PlantPotChrome.ink)
                 Text("Plant since May · \(plant.scientificName)")
-                    .font(SproutTheme.Typeface.caption())
-                    .foregroundStyle(SproutTheme.textSecondary)
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
             }
             Spacer()
         }
@@ -100,48 +105,53 @@ struct PlantDetailView: View {
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
                 .frame(height: 240)
-                .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             Text(plant.room)
-                .font(SproutTheme.Typeface.chip())
-                .foregroundStyle(.white)
+                .font(PlantPotChrome.caption(11))
+                .foregroundColor(.white)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Color.black.opacity(0.45))
-                .clipShape(Capsule())
+                .background(Capsule().fill(Color.black.opacity(0.45)))
                 .padding(12)
         }
     }
 
     private var stats: some View {
-        HStack(spacing: SproutTheme.Space.compact) {
+        HStack(spacing: 10) {
             stat(symbol: "drop.fill", title: "Next Drink", value: plant.care.nextDrink)
             stat(symbol: "thermometer", title: "Ideal Temp", value: plant.care.idealTemp)
         }
     }
 
     private func stat(symbol: String, title: String, value: String) -> some View {
-        HStack(spacing: SproutTheme.Space.compact) {
+        HStack(spacing: 10) {
             Image(systemName: symbol)
-                .foregroundStyle(SproutTheme.primary)
+                .foregroundColor(PlantPotChrome.forest)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(SproutTheme.Typeface.micro())
-                    .foregroundStyle(SproutTheme.textSecondary)
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(PlantPotChrome.muted)
                 Text(value)
-                    .font(SproutTheme.Typeface.heading())
-                    .foregroundStyle(SproutTheme.textPrimary)
+                    .font(PlantPotChrome.heading(16))
+                    .foregroundColor(PlantPotChrome.ink)
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .padding(SproutTheme.Space.medium)
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(PlantPotChrome.card.opacity(0.96))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+        )
     }
 
     private var glanceGrid: some View {
         LazyVGrid(
             columns: [GridItem(.flexible()), GridItem(.flexible())],
-            spacing: SproutTheme.Space.compact
+            spacing: 10
         ) {
             CareGlanceCard(
                 symbol: "drop.fill",
@@ -178,12 +188,12 @@ struct PlantDetailView: View {
                 Image(systemName: plant.isWishlisted ? "bookmark.fill" : "bookmark")
                 Text(plant.isWishlisted ? "Saved to wishlist" : "Save to wishlist")
             }
-            .font(SproutTheme.Typeface.bodyBold())
-            .foregroundStyle(SproutTheme.primary)
+            .font(PlantPotChrome.heading(15))
+            .foregroundColor(PlantPotChrome.forest)
             .frame(maxWidth: .infinity)
-            .padding()
-            .background(SproutTheme.card)
-            .clipShape(Capsule())
+            .padding(.vertical, 14)
+            .background(Capsule().fill(PlantPotChrome.card.opacity(0.96)))
+            .overlay(Capsule().stroke(PlantPotChrome.forest.opacity(0.25), lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -199,26 +209,33 @@ struct CareGlanceCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: symbol)
-                    .foregroundStyle(SproutTheme.primary)
+                    .foregroundColor(PlantPotChrome.forest)
                 Spacer()
                 Text(title)
-                    .font(SproutTheme.Typeface.micro())
-                    .foregroundStyle(SproutTheme.textTertiary)
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(PlantPotChrome.muted)
             }
             Text(value)
-                .font(SproutTheme.Typeface.heading())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(PlantPotChrome.heading(16))
+                .foregroundColor(PlantPotChrome.ink)
             Text(detail)
-                .font(SproutTheme.Typeface.caption())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(PlantPotChrome.muted)
         }
-        .padding(SproutTheme.Space.medium)
+        .padding(14)
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(PlantPotChrome.card.opacity(0.96))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+        )
     }
 }
 
 #Preview {
     PlantDetailView(plant: MockPlantData.starterGarden()[0], store: .preview)
+        .environmentObject(GardenStore())
 }

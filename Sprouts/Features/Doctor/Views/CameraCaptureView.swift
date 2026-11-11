@@ -33,16 +33,23 @@ struct CameraCaptureView: View {
                     Spacer()
                     if detected {
                         Text("Plant detected")
-                            .font(SproutTheme.Typeface.heading())
+                            .font(PlantPotChrome.heading(14))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(SproutTheme.primary)
+                            .background(PlantPotChrome.forest)
                             .clipShape(Capsule())
                     }
                 }
                 .padding()
                 Spacer()
+                Text("Fill the frame with the plant that needs help.")
+                    .font(PlantPotChrome.heading(15))
+                    .foregroundColor(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 16)
+                    .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
                 captureButton
                     .padding(.bottom, 36)
             }
@@ -65,7 +72,7 @@ struct CameraCaptureView: View {
 
     private var frameGuide: some View {
         RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .stroke(detected ? SproutTheme.primary : Color.white.opacity(0.85), lineWidth: 3)
+            .stroke(detected ? PlantPotChrome.forest : Color.white.opacity(0.85), lineWidth: 3)
             .padding(36)
             .padding(.vertical, 80)
     }

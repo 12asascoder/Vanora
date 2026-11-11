@@ -14,10 +14,16 @@ final class AppStore {
         isEnabled: true,
         hour: 9,
         minute: 0,
+        eveningHour: 18,
+        eveningMinute: 0,
         wateringOn: true,
         fertilizingOn: false,
-        generalCareOn: true
+        generalCareOn: true,
+        recoveryCheckInsOn: true,
+        weatherAlertsOn: true
     )
+    var hapticsEnabled = true
+    var gardenAnimationsEnabled = true
     var profile = ProfileSnapshot(
         name: "",
         email: "",

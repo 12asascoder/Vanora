@@ -16,10 +16,10 @@ struct PersonalizedPreparationView: View {
     @State private var generatedBatchID = UUID().uuidString
     @State private var didRestore = false
 
-    private let lime = Color(red: 0.91, green: 0.95, blue: 0.61)
-    private let green = Color(red: 0.12, green: 0.46, blue: 0.17)
-    private let darkGreen = Color(red: 0.10, green: 0.23, blue: 0.14)
-    private let mutedGreen = Color(red: 0.40, green: 0.46, blue: 0.39)
+    private let lime = PlantPotChrome.cream
+    private let green = PlantPotChrome.forest
+    private let darkGreen = PlantPotChrome.ink
+    private let mutedGreen = PlantPotChrome.muted
 
     private let steps: [PreparationStep] = [
         PreparationStep(

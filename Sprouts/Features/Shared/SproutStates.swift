@@ -8,21 +8,22 @@ struct EmptyStateView: View {
     var action: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: SproutTheme.Space.medium) {
+        VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(SproutTheme.card)
+                    .fill(PlantPotChrome.card.opacity(0.96))
                     .frame(width: 120, height: 120)
+                    .overlay(Circle().stroke(PlantPotChrome.forest.opacity(0.12), lineWidth: 1))
                 Image(systemName: systemImage)
                     .font(.system(size: 36, weight: .semibold))
-                    .foregroundStyle(SproutTheme.primary)
+                    .foregroundColor(PlantPotChrome.forest)
             }
             Text(title)
-                .font(SproutTheme.Typeface.titleSmall())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(PlantPotChrome.heading(20))
+                .foregroundColor(PlantPotChrome.ink)
             Text(message)
-                .font(SproutTheme.Typeface.body())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(PlantPotChrome.body(15))
+                .foregroundColor(PlantPotChrome.muted)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, SproutTheme.Space.wide)
             if let actionTitle, let action {
@@ -38,12 +39,12 @@ struct LoadingStateView: View {
     var message: String = "Growing something useful…"
 
     var body: some View {
-        VStack(spacing: SproutTheme.Space.medium) {
+        VStack(spacing: 16) {
             ProgressView()
-                .tint(SproutTheme.primary)
+                .tint(PlantPotChrome.forest)
             Text(message)
-                .font(SproutTheme.Typeface.body())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(PlantPotChrome.body(15))
+                .foregroundColor(PlantPotChrome.muted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -54,16 +55,16 @@ struct ErrorStateView: View {
     var retry: () -> Void
 
     var body: some View {
-        VStack(spacing: SproutTheme.Space.medium) {
+        VStack(spacing: 16) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 32))
-                .foregroundStyle(SproutTheme.attention)
+                .foregroundColor(PlantPotChrome.needsCare)
             Text("We hit a snag")
-                .font(SproutTheme.Typeface.titleSmall())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(PlantPotChrome.heading(20))
+                .foregroundColor(PlantPotChrome.ink)
             Text(message)
-                .font(SproutTheme.Typeface.body())
-                .foregroundStyle(SproutTheme.textSecondary)
+                .font(PlantPotChrome.body(15))
+                .foregroundColor(PlantPotChrome.muted)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, SproutTheme.Space.wide)
             SproutPrimaryButton(title: "Try again", action: retry)
@@ -79,18 +80,19 @@ struct FilterChip: View {
     var action: () -> Void
 
     var body: some View {
-        Button(action: {
-            Haptics.selection()
-            action()
-        }, label: {
+        Button(action: action) {
             Text(title)
-                .font(SproutTheme.Typeface.chip())
-                .foregroundStyle(selected ? .white : SproutTheme.textPrimary)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(selected ? SproutTheme.chipSelected : SproutTheme.chipUnselected)
-                .clipShape(Capsule())
-        })
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(selected ? .white : PlantPotChrome.ink)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule().fill(selected ? PlantPotChrome.forest : PlantPotChrome.card.opacity(0.96))
+                )
+                .overlay(
+                    Capsule().stroke(PlantPotChrome.forest.opacity(selected ? 0 : 0.12), lineWidth: 1)
+                )
+        }
         .buttonStyle(.plain)
     }
 }

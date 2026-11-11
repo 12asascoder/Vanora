@@ -5,9 +5,13 @@ struct ReminderPreferences: Hashable {
     var isEnabled: Bool
     var hour: Int
     var minute: Int
+    var eveningHour: Int
+    var eveningMinute: Int
     var wateringOn: Bool
     var fertilizingOn: Bool
     var generalCareOn: Bool
+    var recoveryCheckInsOn: Bool
+    var weatherAlertsOn: Bool
 }
 
 @Observable

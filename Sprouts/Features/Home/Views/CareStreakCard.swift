@@ -81,6 +81,7 @@ struct CareStreakCard: View {
                             .frame(width: 10, height: 8)
                     }
                 }
+                .animation(.easeInOut(duration: 0.25), value: isFilled)
         }
     }
 }

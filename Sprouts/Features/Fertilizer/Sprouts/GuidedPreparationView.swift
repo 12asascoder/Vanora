@@ -1,46 +1,5 @@
 import SwiftUI
 
-struct RecipePreparationStep: Identifiable {
-    let id: Int
-    let title: String
-    let detail: String
-    let icon: String
-    let materials: [String]
-}
-
-private enum PreparationSteps {
-    static let all: [RecipePreparationStep] = [
-        RecipePreparationStep(
-            id: 0,
-            title: "Rinse & Cleanse Shells",
-            detail: "Rinse eggshells with clean water to remove leftover residue.",
-            icon: "drop.fill",
-            materials: ["Eggshells", "Clean water", "Small bowl"]
-        ),
-        RecipePreparationStep(
-            id: 1,
-            title: "Dry Completely",
-            detail: "Spread the shells on a clean tray and let them dry.",
-            icon: "sun.max.fill",
-            materials: ["Clean eggshells", "Drying tray"]
-        ),
-        RecipePreparationStep(
-            id: 2,
-            title: "Pulverize into Powder",
-            detail: "Grind dry shells into a fine powder. Handle sharp fragments carefully.",
-            icon: "circle.grid.3x3.fill",
-            materials: ["Dried shells", "Mortar or grinder"]
-        ),
-        RecipePreparationStep(
-            id: 3,
-            title: "Infuse or Top-Dress",
-            detail: "Mix a small amount of powder into compost or soil. Eggshells release calcium slowly.",
-            icon: "leaf.fill",
-            materials: ["Eggshell powder", "Compost or soil"]
-        )
-    ]
-}
-
 struct GuidedPreparationView: View {
     let recipe: FertilizerRecipe
     var existingBatchID: String?
@@ -48,202 +7,282 @@ struct GuidedPreparationView: View {
     @EnvironmentObject private var batchStore: BatchStore
     @Environment(\.dismiss) private var dismiss
 
+    @State private var stepIndex = 0
     @State private var completedSteps: Set<Int> = []
-    @State private var notes = ""
-    @State private var showSaved = false
     @State private var savedBatchID: String?
+    @State private var showReady = false
 
-    private let lime = Color(red: 0.91, green: 0.95, blue: 0.61)
-    private let green = Color(red: 0.12, green: 0.46, blue: 0.17)
-    private let darkGreen = Color(red: 0.10, green: 0.23, blue: 0.14)
-    private let paleGreen = Color(red: 0.91, green: 0.95, blue: 0.88)
-
-    private var steps: [RecipePreparationStep] {
-        PreparationSteps.all
-    }
+    private var steps: [FertilizerPrepStep] { recipe.steps }
+    private var step: FertilizerPrepStep { steps[min(stepIndex, max(steps.count - 1, 0))] }
 
     private var batchID: String {
         savedBatchID ?? existingBatchID ?? "recipe-\(recipe.id)"
     }
 
-    private var batchIngredients: [String] {
-        batchStore.batch(withID: batchID)?.ingredientNames ?? [recipe.title]
-    }
-
-    private var currentIndex: Int {
-        steps.firstIndex { !completedSteps.contains($0.id) }
-            ?? steps.count - 1
-    }
-
-    private var isFinished: Bool {
-        completedSteps.count == steps.count
-    }
-
-    private var progress: Double {
-        Double(completedSteps.count) / Double(steps.count)
+    private var labels: [String] {
+        ["Collect", "Soak", "Steep", "Strain", "Feed"]
     }
 
     var body: some View {
-        ZStack {
-            lime.ignoresSafeArea()
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 16) {
-                    header
-                    recipeCard
-                    progressCard
-                    instructionCard
-                    materialsCard
-                    notesCard
-                }
-                .padding(20)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                actionButtons
-                    .padding(.horizontal, 20)
-                    .padding(.top, 10)
-                    .padding(.bottom, 8)
-                    .frame(maxWidth: .infinity)
-                    .background(lime.ignoresSafeArea(edges: .bottom))
+        Group {
+            if showReady {
+                readyScreen
+                    .transition(.opacity)
+            } else {
+                prepScreen
+                    .transition(.opacity)
             }
         }
-        .preferredColorScheme(.light)
+        .animation(.easeInOut(duration: 0.25), value: showReady)
+        .background(PlantPotChrome.cream.ignoresSafeArea())
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
-        .toolbarVisibility(.hidden, for: .navigationBar)
-        .toolbarVisibility(.hidden, for: .tabBar)
         .coversFertilizerTabBar()
-        .onAppear(perform: restoreProgress)
-        .onChange(of: completedSteps) { _, _ in
-            saveProgress()
-        }
-        .onChange(of: notes) { _, _ in
-            saveProgress()
-        }
-        .alert("Progress Saved", isPresented: $showSaved) {
-            Button("Continue", role: .cancel) {
-                dismiss()
-            }
-        } message: {
-            Text("Your preparation has been saved to Active Batches.")
-        }
+        .onAppear(perform: restore)
     }
 
-    private var header: some View {
-        PreparationHeader(
-            title: "Guided Preparation",
-            color: darkGreen,
-            onBack: {
-                saveProgress()
-                dismiss()
-            }
-        )
-    }
-
-    private var recipeCard: some View {
-        PreparationRecipeCard(
-            recipe: recipe,
-            stepCount: steps.count,
-            green: green,
-            darkGreen: darkGreen,
-            paleGreen: paleGreen
-        )
-    }
-
-    private var progressCard: some View {
-        PreparationProgressCard(
-            progress: progress,
-            completedCount: completedSteps.count,
-            totalCount: steps.count,
-            lime: lime,
-            green: green,
-            darkGreen: darkGreen,
-            mutedGreen: darkGreen.opacity(0.65)
-        )
-    }
-
-    private var instructionCard: some View {
-        PreparationInstructionCard(
-            step: steps[currentIndex],
-            stepNumber: currentIndex + 1,
-            totalSteps: steps.count,
-            isFinished: isFinished,
-            green: green,
-            darkGreen: darkGreen,
-            paleGreen: paleGreen
-        )
-    }
-
-    private var materialsCard: some View {
-        PreparationMaterialsCard(
-            materials: steps[currentIndex].materials,
-            darkGreen: darkGreen,
-            green: green
-        )
-    }
-
-    private var notesCard: some View {
-        PreparationNotesCard(notes: $notes, darkGreen: darkGreen)
-    }
-
-    private var actionButtons: some View {
-        PreparationActionButtons(
-            isFinished: isFinished,
-            green: green,
-            darkGreen: darkGreen,
-            onPrimaryAction: {
-                if isFinished {
-                    saveBatch()
-                } else {
-                    completedSteps.insert(currentIndex)
+    private var prepScreen: some View {
+        VStack(spacing: 0) {
+            HStack {
+                SproutBackButton {
+                    saveProgress()
+                    dismiss()
                 }
-            },
-            onSaveAndLeave: saveBatch
+                Text(recipe.title)
+                    .font(PlantPotChrome.heading(17))
+                    .foregroundColor(PlantPotChrome.ink)
+                    .lineLimit(1)
+                Spacer()
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+
+            stepper
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(step.title)
+                        .font(PlantPotChrome.title(26))
+                        .foregroundColor(PlantPotChrome.ink)
+
+                    doDontCard(isDo: true, items: step.dos)
+                    doDontCard(isDo: false, items: step.donts)
+
+                    if let hours = step.waitHours {
+                        waitCard(hours: hours)
+                            .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 120)
+                .animation(.easeInOut(duration: 0.25), value: stepIndex)
+            }
+
+            bottomBar
+        }
+    }
+
+    private var stepper: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<min(labels.count, steps.count), id: \.self) { index in
+                let done = completedSteps.contains(index) || index < stepIndex
+                let current = index == stepIndex
+                VStack(spacing: 6) {
+                    ZStack {
+                        Circle()
+                            .fill(done || current ? PlantPotChrome.forest : PlantPotChrome.card)
+                            .frame(width: 22, height: 22)
+                        if done {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundColor(.white)
+                        } else if current {
+                            Circle().fill(Color.white).frame(width: 8, height: 8)
+                        }
+                    }
+                    Text(labels[index])
+                        .font(PlantPotChrome.caption(10))
+                        .foregroundColor(current ? PlantPotChrome.ink : PlantPotChrome.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity)
+                .animation(.easeInOut(duration: 0.25), value: stepIndex)
+            }
+        }
+    }
+
+    private func doDontCard(isDo: Bool, items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(isDo ? "Do" : "Don’t")
+                .font(PlantPotChrome.heading(15))
+                .foregroundColor(isDo ? PlantPotChrome.forest : SproutTheme.danger)
+            ForEach(items, id: \.self) { item in
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: isDo ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .foregroundColor(isDo ? PlantPotChrome.forest : SproutTheme.danger)
+                    Text(item)
+                        .font(PlantPotChrome.body(14))
+                        .foregroundColor(PlantPotChrome.ink)
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(
+                    isDo
+                        ? PlantPotChrome.sage.opacity(0.28)
+                        : SproutTheme.danger.opacity(0.12)
+                )
         )
     }
 
-    private func restoreProgress() {
-        guard let batch = batchStore.batch(withID: batchID) else {
-            notes = ""
-            return
+    private func waitCard(hours: Int) -> some View {
+        let days = hours / 24
+        let rem = hours % 24
+        let label = days > 0 ? "\(days) d \(rem) h" : "\(hours) h"
+        return HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(label)
+                    .font(PlantPotChrome.heading(20))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text("We’ll remind you.")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
+            }
+            Spacer()
+            Image(systemName: "clock")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundColor(PlantPotChrome.forest)
         }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(PlantPotChrome.card.opacity(0.96))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+        )
+    }
 
-        savedBatchID = batch.id
-        completedSteps = Set(batch.completedSteps)
-        notes = batch.notes
+    private var bottomBar: some View {
+        HStack(spacing: 12) {
+            if stepIndex > 0 {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        stepIndex -= 1
+                    }
+                } label: {
+                    Text("Back to step \(stepIndex)")
+                        .font(PlantPotChrome.heading(14))
+                        .foregroundColor(PlantPotChrome.forest)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Capsule().fill(PlantPotChrome.card))
+                        .overlay(Capsule().stroke(PlantPotChrome.forest.opacity(0.25), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+
+            Button {
+                markDone()
+            } label: {
+                Text(stepIndex >= steps.count - 1 ? "Finish" : "Mark as done")
+                    .font(PlantPotChrome.heading(15))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(PlantPotChrome.forest))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(PlantPotChrome.cream.ignoresSafeArea(edges: .bottom))
+    }
+
+    private var readyScreen: some View {
+        VStack(spacing: 18) {
+            Spacer()
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 52))
+                .foregroundColor(PlantPotChrome.forest)
+            Text("Your \(recipe.title.lowercased()) is ready")
+                .font(PlantPotChrome.title(26))
+                .foregroundColor(PlantPotChrome.ink)
+                .multilineTextAlignment(.center)
+            Text(recipe.readyTip)
+                .font(PlantPotChrome.body(15))
+                .foregroundColor(PlantPotChrome.muted)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+            Spacer()
+            Button {
+                batchStore.shouldReturnHome = true
+                dismiss()
+            } label: {
+                Text("Back to fertiliser")
+                    .font(PlantPotChrome.heading(16))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(PlantPotChrome.forest))
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 28)
+        }
+        .padding(20)
+    }
+
+    private func markDone() {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            completedSteps.insert(step.id)
+            saveProgress()
+            if stepIndex >= steps.count - 1 {
+                showReady = true
+            } else {
+                stepIndex += 1
+            }
+        }
+        Haptics.success()
     }
 
     private func saveProgress() {
-        batchStore.saveBatch(
-            BatchSaveDetails(
-                id: batchID,
-                title: recipe.title,
-                ingredientNames: batchIngredients,
-                completedSteps: completedSteps,
-                totalSteps: steps.count,
-                notes: notes,
-                preparationType: PreparationType.recipe
-            )
+        let details = BatchSaveDetails(
+            id: batchID,
+            title: recipe.title,
+            ingredientNames: recipe.youNeed,
+            completedSteps: completedSteps,
+            totalSteps: steps.count,
+            notes: "",
+            preparationType: .recipe
         )
+        batchStore.saveBatch(details)
+        savedBatchID = batchID
     }
 
-    private func saveBatch() {
-        saveProgress()
-        showSaved = true
+    private func restore() {
+        guard let batch = batchStore.batch(withID: batchID) else { return }
+        completedSteps = Set(batch.completedSteps)
+        stepIndex = min(
+            completedSteps.count,
+            max(steps.count - 1, 0)
+        )
+        if completedSteps.count >= steps.count {
+            showReady = true
+        }
     }
 }
 
 #Preview {
     NavigationStack {
-        GuidedPreparationView(
-            recipe: FertilizerRecipe(
-                id: "eggshell",
-                title: "Eggshell Calcium Solution",
-                detail: "Prepare eggshells for a calcium-focused plant amendment.",
-                symbol: "circle.grid.2x2.fill",
-                ingredientIDs: ["eggshell"]
-            )
-        )
-        .environmentObject(BatchStore())
+        GuidedPreparationView(recipe: FertilizerRecipe.catalog[0])
+            .environmentObject(BatchStore())
     }
 }

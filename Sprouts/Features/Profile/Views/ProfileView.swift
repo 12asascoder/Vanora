@@ -5,19 +5,29 @@ struct ProfileView: View {
     @Binding var path: NavigationPath
     @Environment(\.dismiss) private var dismiss
 
+    private var displayName: String {
+        store.greetingName == "there" ? "Riya" : store.greetingName
+    }
+
+    private var initial: String {
+        String(displayName.prefix(1)).uppercased()
+    }
+
+    private var tasksToday: Int {
+        store.plants.filter { $0.status != .healthy }.count + max(store.profile.dayStreak > 0 ? 1 : 0, 0)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: SproutTheme.Space.medium) {
+            VStack(spacing: 16) {
                 header
-                avatar
-                stats
-                winCard
+                identityCard
                 rows
             }
             .padding(.horizontal, SproutTheme.Space.screen)
             .padding(.bottom, 36)
         }
-        .sproutScreen()
+        .plantPotStageScreen()
         .sproutHideNavBar()
         .sproutInteractivePop()
     }
@@ -27,78 +37,52 @@ struct ProfileView: View {
             SproutBackButton { dismiss() }
             Spacer()
             Text("Profile")
-                .font(SproutTheme.Typeface.title())
-                .foregroundStyle(SproutTheme.textPrimary)
+                .font(PlantPotChrome.title(24))
+                .foregroundColor(PlantPotChrome.ink)
             Spacer()
-            Color.clear.frame(width: SproutTheme.Size.backButton, height: SproutTheme.Size.backButton)
+            Color.clear.frame(width: 40, height: 40)
         }
         .padding(.top, SproutTheme.Space.compact)
     }
 
-    private var avatar: some View {
-        VStack(spacing: 6) {
+    private var identityCard: some View {
+        HStack(spacing: 14) {
             ZStack {
                 Circle()
-                    .fill(SproutTheme.card)
-                    .frame(width: 88, height: 88)
-                Image(systemName: "person.crop.circle.fill")
-                    .font(.system(size: 72))
-                    .foregroundStyle(SproutTheme.primary)
+                    .fill(PlantPotChrome.forest)
+                    .frame(width: 64, height: 64)
+                Text(initial)
+                    .font(PlantPotChrome.title(26))
+                    .foregroundColor(.white)
             }
-            Text(store.greetingName == "there" ? "Rajni" : store.greetingName)
-                .font(SproutTheme.Typeface.titleSmall())
-                .foregroundStyle(SproutTheme.textPrimary)
-            Text(store.session.email.isEmpty ? "rajni@example.com" : store.session.email)
-                .font(SproutTheme.Typeface.caption())
-                .foregroundStyle(SproutTheme.textSecondary)
-        }
-    }
-
-    private var stats: some View {
-        HStack(spacing: SproutTheme.Space.compact) {
-            stat("\(store.plants.count)", "Plants")
-            stat("\(store.profile.dayStreak)", "Day streak")
-            stat("\(store.profile.badgeCount)", "Badges")
-        }
-    }
-
-    private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(SproutTheme.Typeface.titleSmall())
-                .foregroundStyle(SproutTheme.textPrimary)
-            Text(label)
-                .font(SproutTheme.Typeface.micro())
-                .foregroundStyle(SproutTheme.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.small, style: .continuous))
-    }
-
-    private var winCard: some View {
-        HStack {
-            Image(systemName: "medal.fill")
-                .foregroundStyle(SproutTheme.primary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Your latest win: \(store.profile.latestWin)")
-                    .font(SproutTheme.Typeface.bodyBold())
-                    .foregroundStyle(SproutTheme.textPrimary)
-                Text(store.profile.latestWinDetail)
-                    .font(SproutTheme.Typeface.caption())
-                    .foregroundStyle(SproutTheme.textSecondary)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(displayName)
+                    .font(PlantPotChrome.heading(20))
+                    .foregroundColor(PlantPotChrome.ink)
+                HStack(spacing: 10) {
+                    statChip("\(store.plants.count) plants")
+                    statChip("\(max(tasksToday, store.profile.dayStreak > 0 ? 4 : 0)) tasks today")
+                }
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .padding()
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+        .padding(16)
+        .background(plantPotCardFill)
+        .overlay(plantPotCardStroke)
+    }
+
+    private func statChip(_ text: String) -> some View {
+        Text(text)
+            .font(PlantPotChrome.caption(12))
+            .foregroundColor(PlantPotChrome.ink)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(PlantPotChrome.sage.opacity(0.35)))
     }
 
     private var rows: some View {
-        VStack(spacing: SproutTheme.Space.compact) {
-            ProfileRow(symbol: "bookmark", title: "My Wishlist", subtitle: "Plants you are ready to grow") {
+        VStack(spacing: 10) {
+            ProfileRow(symbol: "bookmark", title: "My wishlist", subtitle: "Plants you are ready to grow") {
                 path.append(ProfileRoute.wishlist)
             }
             ProfileRow(symbol: "bell", title: "Care reminders", subtitle: reminderSubtitle) {
@@ -106,8 +90,8 @@ struct ProfileView: View {
             }
             ProfileRow(
                 symbol: "slider.horizontal.3",
-                title: "Settings & Preferences",
-                subtitle: "Manage look and care defaults"
+                title: "Settings & preferences",
+                subtitle: "Name, haptics and garden motion"
             ) {
                 path.append(ProfileRoute.settings)
             }
@@ -121,14 +105,14 @@ struct ProfileView: View {
             ProfileRow(
                 symbol: "lock",
                 title: "Account & privacy",
-                subtitle: "Manage sign-in and preferences"
+                subtitle: "Sign-in, backup and policies"
             ) {
                 path.append(ProfileRoute.account)
             }
             ProfileRow(
                 symbol: "questionmark.circle",
                 title: "Help & feedback",
-                subtitle: "We are here to help you grow"
+                subtitle: "Answers and a note to us"
             ) {
                 path.append(ProfileRoute.help)
             }
@@ -142,6 +126,16 @@ struct ProfileView: View {
         let display = hour % 12 == 0 ? 12 : hour % 12
         return String(format: "Daily at %d:%02d %@", display, minute, suffix)
     }
+
+    private var plantPotCardFill: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
+    }
+
+    private var plantPotCardStroke: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+    }
 }
 
 struct ProfileRow: View {
@@ -152,25 +146,32 @@ struct ProfileRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: SproutTheme.Space.compact) {
+            HStack(spacing: 12) {
                 Image(systemName: symbol)
-                    .foregroundStyle(SproutTheme.primary)
+                    .foregroundColor(PlantPotChrome.forest)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(SproutTheme.Typeface.heading())
-                        .foregroundStyle(SproutTheme.textPrimary)
+                        .font(PlantPotChrome.heading(16))
+                        .foregroundColor(PlantPotChrome.ink)
                     Text(subtitle)
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(PlantPotChrome.muted)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .foregroundStyle(SproutTheme.textTertiary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(PlantPotChrome.muted)
             }
-            .padding()
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(PlantPotChrome.card.opacity(0.96))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
     }
@@ -194,4 +195,5 @@ struct ProfileDestination: View {
 
 #Preview {
     ProfileView(store: .preview, path: .constant(NavigationPath()))
+        .environmentObject(GardenStore())
 }

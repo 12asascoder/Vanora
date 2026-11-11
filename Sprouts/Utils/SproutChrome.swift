@@ -1,31 +1,31 @@
 import SwiftUI
 
 enum Theme {
-    static let primary = SproutTheme.primary
-    static let cactus = Color(red: 0.290, green: 0.580, blue: 0.310)
-    static let warning = Color(red: 0.99, green: 0.96, blue: 0.91)
-    static let warningInk = Color(red: 0.84, green: 0.42, blue: 0.16)
-    static let chip = Color(red: 0.86, green: 0.94, blue: 0.72)
-    static let camera = Color(red: 0.090, green: 0.180, blue: 0.110)
-    static let issue = Color(red: 0.86, green: 0.45, blue: 0.16)
+    static let primary = PlantPotChrome.forest
+    static let cactus = PlantPotChrome.thriving
+    static let warning = PlantPotChrome.needsCare.opacity(0.22)
+    static let warningInk = Color(hex: 0xA86A1C)
+    static let chip = PlantPotChrome.sage.opacity(0.35)
+    static let camera = Color(hex: 0x17301C)
+    static let issue = Color(hex: 0xD9784A)
     static let pad: CGFloat = 20
-    static let radius: CGFloat = 28
+    static let radius: CGFloat = 24
     static let confidenceThreshold = 0.60
 
     static func canvas(_ scheme: ColorScheme) -> Color {
-        SproutTheme.background
+        PlantPotChrome.cream
     }
 
     static func card(_ scheme: ColorScheme) -> Color {
-        SproutTheme.card
+        PlantPotChrome.card.opacity(0.96)
     }
 
     static func ink(_ scheme: ColorScheme) -> Color {
-        SproutTheme.textPrimary
+        PlantPotChrome.ink
     }
 
     static func muted(_ scheme: ColorScheme) -> Color {
-        SproutTheme.textSecondary
+        PlantPotChrome.muted
     }
 }
 
@@ -73,8 +73,14 @@ struct SproutCard<Content: View>: View {
         content
             .padding(Theme.pad)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card(scheme), in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
-            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 12, y: 5)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+                    .fill(Theme.card(scheme))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+                    .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+            )
     }
 }
 

@@ -6,13 +6,13 @@ struct GardenBackdropView: View {
     let unit: CGFloat
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .topLeading) {
             SceneCanvas { c in GardenBackdropView.drawSkyAndGround(&c) }
             SunlightView()
             CloudsView()
             SceneCanvas { c in GardenBackdropView.drawHills(&c) }
 
-            // Trees sway independently (anchored at their trunks)
+            // Trees: sway in place at trunk, then pin with position (after sway).
             treeLayer(base: CGPoint(x: 6, y: 52), height: 27, seed: 3, phase: 0.0)
             treeLayer(base: CGPoint(x: 66, y: 46), height: 22, seed: 9, phase: 1.1)
             treeLayer(base: CGPoint(x: 84, y: 47), height: 31, seed: 5, phase: 0.5)
@@ -21,13 +21,41 @@ struct GardenBackdropView: View {
             SceneCanvas { c in GardenBackdropView.drawGroundDetail(&c) }
             PondView()
         }
+        .frame(
+            width: GardenLayout.sceneWidth * unit,
+            height: GardenLayout.sceneHeight * unit,
+            alignment: .topLeading
+        )
         .accessibilityHidden(true)
     }
 
-    private func treeLayer(base: CGPoint, height: CGFloat, seed: UInt64, phase: Double, blossom: Bool = false) -> some View {
-        SceneCanvas { c in SceneArt.tree(&c, base: base, height: height, seed: seed, blossom: blossom) }
-            .sway(degrees: 0.8, duration: 4.6 + phase, phase: phase,
-                  anchor: UnitPoint(x: base.x / GardenLayout.sceneWidth, y: base.y / GardenLayout.sceneHeight))
+    /// Local tree art, pivoted at the trunk, placed in scene coordinates.
+    private func treeLayer(
+        base: CGPoint,
+        height: CGFloat,
+        seed: UInt64,
+        phase: Double,
+        blossom: Bool = false
+    ) -> some View {
+        let hPts = height * unit
+        let wPts = height * 0.9 * unit
+        return Canvas { context, size in
+            let k = size.height / max(height, 0.001)
+            var ctx = context
+            ctx.scaleBy(x: k, y: k)
+            let localBase = CGPoint(x: (size.width / k) * 0.5, y: height)
+            SceneArt.tree(
+                &ctx,
+                base: localBase,
+                height: height,
+                seed: seed,
+                blossom: blossom
+            )
+        }
+        .frame(width: wPts, height: hPts, alignment: .bottom)
+        .sway(degrees: 0.9, duration: 5.2 + phase, phase: phase, anchor: .bottom)
+        // Position last so rotation stays local and the trunk stays planted.
+        .position(x: base.x * unit, y: base.y * unit - hPts * 0.5)
     }
 
     // MARK: Painted layers
@@ -93,45 +121,46 @@ struct GardenBackdropView: View {
 // MARK: - Sunlight (glow + light beam, both very slow)
 
 struct SunlightView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.gardenAnimates) private var gardenAnimates
-    @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
-    @State private var glow = false
-
-    private var motionAllowed: Bool {
-        GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
-    }
-
+    /// Sun stays fixed — no pulse / travel animation.
     var body: some View {
-        ZStack {
-            GeometryReader { geo in
-                let u = geo.size.width / GardenLayout.sceneWidth
-                ZStack {
-                    Circle()
-                        .fill(RadialGradient(colors: [Color.white.opacity(0.9), Palette.sun, Palette.sun.opacity(0)],
-                                             center: .center, startRadius: 0, endRadius: 15 * u))
-                        .frame(width: 30 * u, height: 30 * u)
-                        .scaleEffect(glow ? 1.1 : 0.92)
-                        .opacity(glow ? 1 : 0.8)
-                        .position(x: 84 * u, y: 9 * u)
+        GeometryReader { geo in
+            let u = geo.size.width / GardenLayout.sceneWidth
+            ZStack {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                Color.white.opacity(0.9),
+                                Palette.sun,
+                                Palette.sun.opacity(0)
+                            ],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: 15 * u
+                        )
+                    )
+                    .frame(width: 30 * u, height: 30 * u)
+                    .opacity(0.95)
+                    .position(x: 84 * u, y: 9 * u)
 
-                    // warm beam of light falling diagonally across the garden
-                    Path { p in
-                        p.move(to: CGPoint(x: 84 * u, y: 6 * u))
-                        p.addLine(to: CGPoint(x: 100 * u, y: 8 * u))
-                        p.addLine(to: CGPoint(x: 58 * u, y: 150 * u))
-                        p.addLine(to: CGPoint(x: 10 * u, y: 150 * u))
-                        p.closeSubpath()
-                    }
-                    .fill(LinearGradient(colors: [Palette.sun.opacity(glow ? 0.26 : 0.14), Palette.sun.opacity(0)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .blendMode(.plusLighter)
+                Path { path in
+                    path.move(to: CGPoint(x: 84 * u, y: 6 * u))
+                    path.addLine(to: CGPoint(x: 100 * u, y: 8 * u))
+                    path.addLine(to: CGPoint(x: 58 * u, y: 150 * u))
+                    path.addLine(to: CGPoint(x: 10 * u, y: 150 * u))
+                    path.closeSubpath()
                 }
+                .fill(
+                    LinearGradient(
+                        colors: [Palette.sun.opacity(0.2), Palette.sun.opacity(0)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .blendMode(.plusLighter)
             }
         }
         .allowsHitTesting(false)
-        .animation(motionAllowed ? .easeInOut(duration: 6).repeatForever(autoreverses: true) : nil, value: glow)
-        .onAppear { if motionAllowed { glow = true } }
     }
 }
 
@@ -147,14 +176,15 @@ struct CloudsView: View {
     }
 
     private let clouds: [(y: CGFloat, w: CGFloat, speed: Double, offset: Double, alpha: Double)] = [
-        (6, 22, 0.9, 0.00, 0.95), (15, 16, 0.6, 0.45, 0.8), (3, 13, 0.4, 0.78, 0.7)
+        (6, 22, 0.35, 0.00, 0.95),
+        (15, 16, 0.22, 0.45, 0.8),
+        (3, 13, 0.16, 0.78, 0.7)
     ]
 
     var body: some View {
         GeometryReader { geo in
             let u = geo.size.width / GardenLayout.sceneWidth
             if motionAllowed {
-                // Keep ambient clocks gentle so tab UI stays smooth.
                 TimelineView(.animation(minimumInterval: 1.0 / 8.0)) { tl in
                     cloudStack(u: u, time: tl.date.timeIntervalSinceReferenceDate)
                 }
@@ -169,7 +199,8 @@ struct CloudsView: View {
         ZStack(alignment: .topLeading) {
             ForEach(Array(clouds.enumerated()), id: \.offset) { _, cl in
                 let span = 140.0
-                let t = (time * cl.speed / 12 + cl.offset).truncatingRemainder(dividingBy: 1)
+                // Slower drift — ~3–5 minutes to cross the sky.
+                let t = (time * cl.speed / 36 + cl.offset).truncatingRemainder(dividingBy: 1)
                 let x = CGFloat(t * span) - 30
                 CloudShape()
                     .fill(Palette.cloud.opacity(cl.alpha))

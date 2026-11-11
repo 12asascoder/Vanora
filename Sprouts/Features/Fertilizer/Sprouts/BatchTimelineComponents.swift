@@ -10,11 +10,11 @@ import SwiftUI
 // MARK: - Shared Colors
 
 enum BatchTimelinePalette {
-    static let lime = Color(red: 0.91, green: 0.95, blue: 0.61)
-    static let green = Color(red: 0.12, green: 0.46, blue: 0.17)
-    static let darkGreen = Color(red: 0.10, green: 0.20, blue: 0.12)
-    static let lightGreen = Color(red: 0.90, green: 0.94, blue: 0.87)
-    static let cardGray = Color(red: 0.97, green: 0.95, blue: 0.95)
+    static let lime = PlantPotChrome.cream
+    static let green = PlantPotChrome.forest
+    static let darkGreen = PlantPotChrome.ink
+    static let lightGreen = PlantPotChrome.sage.opacity(0.35)
+    static let cardGray = Color(hex: 0xF7F4E4)
 }
 
 // MARK: - Shared Font

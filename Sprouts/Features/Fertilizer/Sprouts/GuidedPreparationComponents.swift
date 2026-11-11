@@ -81,6 +81,14 @@ struct PreparationRecipeCard: View {
     }
 }
 
+struct RecipePreparationStep: Identifiable {
+    let id: Int
+    let title: String
+    let detail: String
+    let icon: String
+    let materials: [String]
+}
+
 struct PreparationInstructionCard: View {
     let step: RecipePreparationStep
     let stepNumber: Int

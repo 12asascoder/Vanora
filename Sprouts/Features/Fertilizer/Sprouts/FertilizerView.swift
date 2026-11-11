@@ -6,7 +6,6 @@ struct FertilizerView: View {
 
     var body: some View {
         ZStack {
-            // Fertiliser: garden framed on the station, but plants stay still (no sprout in/out).
             GardenStageBackground(
                 store: gardenStore,
                 moment: .station,
@@ -34,13 +33,25 @@ struct FertilizerView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Fertiliser")
-                .font(PlantPotChrome.title(28))
-                .foregroundColor(PlantPotChrome.ink)
-            Text("Kitchen scraps into plant food.")
-                .font(PlantPotChrome.body(14))
-                .foregroundColor(PlantPotChrome.muted)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Fertiliser")
+                    .font(PlantPotChrome.title(28))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text("Kitchen scraps into plant food.")
+                    .font(PlantPotChrome.body(14))
+                    .foregroundColor(PlantPotChrome.muted)
+            }
+            Spacer()
+            if batchStore.batches.isEmpty == false {
+                Text("\(batchStore.batches.count) batches")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(PlantPotChrome.card.opacity(0.96)))
+                    .overlay(Capsule().stroke(PlantPotChrome.forest.opacity(0.12), lineWidth: 1))
+            }
         }
     }
 
@@ -50,61 +61,90 @@ struct FertilizerView: View {
                 .font(PlantPotChrome.heading(18))
                 .foregroundColor(PlantPotChrome.ink)
 
-            VStack(spacing: 12) {
-                NavigationLink {
-                    IngredientPickerView()
-                        .environmentObject(batchStore)
-                        .coversFertilizerTabBar()
-                } label: {
-                    exploreRow(
-                        title: "Make from my ingredients",
-                        subtitle: "Match scraps to a recipe"
-                    )
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(FertilizerRecipe.catalog.prefix(4)) { recipe in
+                        NavigationLink {
+                            RecipeInformationView(recipe: recipe)
+                                .environmentObject(batchStore)
+                                .coversFertilizerTabBar()
+                        } label: {
+                            miniRecipe(recipe)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    NavigationLink {
+                        ExploreRecipesView()
+                            .environmentObject(batchStore)
+                            .coversFertilizerTabBar()
+                    } label: {
+                        Text("See all")
+                            .font(PlantPotChrome.heading(14))
+                            .foregroundColor(PlantPotChrome.forest)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 40)
+                            .background(
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .fill(PlantPotChrome.card.opacity(0.96))
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-
-                NavigationLink {
-                    ExploreRecipesView()
-                        .environmentObject(batchStore)
-                        .coversFertilizerTabBar()
-                } label: {
-                    exploreRow(
-                        title: "Browse all recipes",
-                        subtitle: "Compost, teas, and powders"
-                    )
-                }
-                .buttonStyle(.plain)
             }
+
+            NavigationLink {
+                IngredientPickerView()
+                    .environmentObject(batchStore)
+                    .coversFertilizerTabBar()
+            } label: {
+                HStack {
+                    Text("Make from my ingredients")
+                        .font(PlantPotChrome.heading(15))
+                        .foregroundColor(PlantPotChrome.ink)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(PlantPotChrome.card.opacity(0.96))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.plain)
         }
     }
 
-    private func exploreRow(title: String, subtitle: String) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(PlantPotChrome.sage.opacity(0.4))
-                    .frame(width: 48, height: 48)
-                MiniLeafGlyph()
-                    .fill(PlantPotChrome.forest)
-                    .frame(width: 18, height: 20)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(PlantPotChrome.heading(15))
-                    .foregroundColor(PlantPotChrome.ink)
-                Text(subtitle)
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.muted)
-            }
-            Spacer(minLength: 0)
+    private func miniRecipe(_ recipe: FertilizerRecipe) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: recipe.symbol)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundColor(PlantPotChrome.forest)
+                .frame(width: 44, height: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(PlantPotChrome.sage.opacity(0.35))
+                )
+            Text(recipe.title)
+                .font(PlantPotChrome.heading(14))
+                .foregroundColor(PlantPotChrome.ink)
+                .lineLimit(2)
+                .frame(width: 140, alignment: .leading)
+            Text(recipe.durationLabel)
+                .font(PlantPotChrome.caption(11))
+                .foregroundColor(PlantPotChrome.muted)
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(PlantPotChrome.card.opacity(0.96))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
         )
     }
@@ -151,25 +191,17 @@ struct FertilizerView: View {
     }
 
     private func batchCard(_ batch: ActiveBatch) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let days = max(1, Int(((100.0 - Double(batch.progress)) / 25.0).rounded()))
+        return VStack(alignment: .leading, spacing: 10) {
             Text(batch.title)
                 .font(PlantPotChrome.heading(16))
                 .foregroundColor(PlantPotChrome.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(batch.stage)
-                .font(PlantPotChrome.body(14))
-                .foregroundColor(PlantPotChrome.muted)
+            Text("Ready in \(days) days")
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(PlantPotChrome.forest)
             ProgressView(value: Double(batch.progress), total: 100)
                 .tint(PlantPotChrome.forest)
-            HStack {
-                Text(batch.started)
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.muted)
-                Spacer()
-                Text("\(batch.progress)%")
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.forest)
-            }
+                .animation(.easeInOut(duration: 0.25), value: batch.progress)
         }
         .padding(16)
         .background(
@@ -180,16 +212,6 @@ struct FertilizerView: View {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
         )
-    }
-}
-
-private struct MiniLeafGlyph: Shape {
-    nonisolated func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY))
-        return path
     }
 }
 

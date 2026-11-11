@@ -49,4 +49,30 @@ extension View {
         frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PlantPotChrome.cream.ignoresSafeArea())
     }
+
+    /// Static garden scenery + cream wash for secondary screens (Profile, detail, settings).
+    func plantPotStageScreen(washOpacity: Double = 0.62) -> some View {
+        modifier(PlantPotStageScreenModifier(washOpacity: washOpacity))
+    }
+}
+
+private struct PlantPotStageScreenModifier: ViewModifier {
+    @EnvironmentObject private var gardenStore: GardenStore
+    var washOpacity: Double
+
+    func body(content: Content) -> some View {
+        ZStack {
+            GardenStageBackground(
+                store: gardenStore,
+                moment: .overview,
+                allowsInteraction: false,
+                isAnimated: false,
+                washOpacity: washOpacity
+            )
+            content
+        }
+        .environment(\.gardenAnimates, false)
+        .environment(\.gardenAmbientPaused, true)
+        .gardenScreen()
+    }
 }

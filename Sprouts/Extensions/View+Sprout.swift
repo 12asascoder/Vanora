@@ -15,7 +15,7 @@ enum SproutKeyboard {
 extension View {
     func sproutScreen() -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(SproutTheme.background.ignoresSafeArea())
+            .background(PlantPotChrome.cream.ignoresSafeArea())
     }
 
     func onKeyboardVisible(_ isVisible: Binding<Bool>) -> some View {
@@ -30,8 +30,14 @@ extension View {
     func sproutCard(padding: CGFloat = SproutTheme.Space.medium) -> some View {
         self
             .padding(padding)
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(PlantPotChrome.card.opacity(0.96))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+            )
     }
 
     func sproutHideNavBar() -> some View {

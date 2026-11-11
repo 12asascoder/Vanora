@@ -36,7 +36,7 @@ struct AddPlantFlowView: View {
                     PlantKeepLocationView(store: store, model: model, onFinished: close)
                 }
             }
-            .sproutScreen()
+            .plantPotStageScreen(washOpacity: 0.7)
             .sproutHideNavBar()
             .sproutInteractivePop()
         }

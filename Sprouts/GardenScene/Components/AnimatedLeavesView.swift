@@ -223,25 +223,33 @@ private struct SwayingLeaf: View {
     let extra: Double
     let sway: Bool
 
-    @State private var swing = false
-
-    var body: some View {
-        LeafGlyph(spec: spec, height: height)
-            // posture (changes with plant status and animates smoothly)
-            .rotationEffect(.degrees(spec.angle), anchor: .bottom)
-            // growth in / new growth
-            .modifier(GrowEffect(growth: growth, delay: spec.growthDelay, extra: extra))
-            // idle breeze – a separate effect so it never fights with posture changes
-            .rotationEffect(.degrees(sway ? (swing ? spec.swayAmp : -spec.swayAmp) : 0), anchor: .bottom)
-            .animation(swayAnimation, value: swing)
-            .onAppear { if sway { swing = true } }
+    /// Fully grown leaves skip GrowEffect so they never “come in / go out”.
+    private var isFullyGrown: Bool {
+        growth >= 0.999 && extra >= 0.999
     }
 
-    private var swayAnimation: Animation? {
-        guard sway else { return nil }
-        return Animation.easeInOut(duration: spec.swayDuration)
-            .repeatForever(autoreverses: true)
-            .delay(spec.swayDelay)
+    var body: some View {
+        if sway {
+            sizedGlyph.sway(
+                degrees: spec.swayAmp,
+                duration: spec.swayDuration,
+                phase: spec.swayDelay,
+                anchor: .bottom
+            )
+        } else {
+            sizedGlyph
+        }
+    }
+
+    @ViewBuilder
+    private var sizedGlyph: some View {
+        let glyph = LeafGlyph(spec: spec, height: height)
+            .rotationEffect(.degrees(spec.angle), anchor: .bottom)
+        if isFullyGrown {
+            glyph
+        } else {
+            glyph.modifier(GrowEffect(growth: growth, delay: spec.growthDelay, extra: extra))
+        }
     }
 }
 

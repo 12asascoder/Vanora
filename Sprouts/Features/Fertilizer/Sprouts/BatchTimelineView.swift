@@ -1,9 +1,3 @@
-//
-//  BatchTimelineView.swift
-//  Sprouts
-//
-//  Created by user@17 on 23/10/26.
-//
 import SwiftUI
 
 struct BatchTimelineView: View {
@@ -11,209 +5,146 @@ struct BatchTimelineView: View {
     @EnvironmentObject private var batchStore: BatchStore
     @Environment(\.dismiss) private var dismiss
 
-    @State private var notes = ""
-    @State private var showSavedMessage = false
-    @State private var didRestore = false
+    @State private var moisture: Double = 0.62
+    @State private var temperature: Double = 0.48
+    @State private var weeklyDone = false
     @State private var showResumeScreen = false
 
     private var selectedBatch: ActiveBatch? {
         if let batchID {
             return batchStore.batch(withID: batchID)
         }
-
         return batchStore.batches.first
     }
 
-    private var totalSteps: Int {
-        max(selectedBatch?.totalSteps ?? 1, 1)
-    }
-
-    private var completedStepNumbers: Set<Int> {
-        Set(selectedBatch?.completedSteps ?? [])
-    }
-
-    private var currentStepNumber: Int? {
-        (0..<totalSteps)
-            .first { !completedStepNumbers.contains($0) }
-            .map { $0 + 1 }
-    }
-
-    private var resumeTitle: String {
-        guard let currentStepNumber else {
-            return "Completed"
-        }
-
-        return "Step \(currentStepNumber)"
+    private var daysReady: Int {
+        guard let progress = selectedBatch?.progress else { return 4 }
+        return max(1, Int(((100.0 - Double(progress)) / 25.0).rounded()))
     }
 
     var body: some View {
         ZStack {
-            BatchTimelinePalette.lime
-                .ignoresSafeArea()
-
+            PlantPotChrome.cream.ignoresSafeArea()
             if let batch = selectedBatch {
-                timelineContent(for: batch)
+                content(batch)
             } else {
-                emptyState
+                Text("This batch is no longer available.")
+                    .font(PlantPotChrome.body(15))
+                    .foregroundColor(PlantPotChrome.muted)
             }
         }
-        .preferredColorScheme(.light)
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
-        .toolbarVisibility(.hidden, for: .navigationBar)
-        .toolbarVisibility(.hidden, for: .tabBar)
         .coversFertilizerTabBar()
-        .onAppear(perform: restoreNotes)
         .navigationDestination(isPresented: $showResumeScreen) {
             resumeDestination
         }
-        .alert("Progress Saved", isPresented: $showSavedMessage) {
-            Button("Continue", role: .cancel) {}
-        } message: {
-            Text("Your batch progress and notes have been saved.")
-        }
     }
 
-    // MARK: - Main Content
-
-    private func timelineContent(for batch: ActiveBatch) -> some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 16) {
-                navigationHeader
-
-                BatchSummaryCard(
-                    batch: batch,
-                    currentStepNumber: currentStepNumber,
-                    totalSteps: totalSteps
-                )
-
-                BatchIngredientsCard(
-                    ingredients: batch.ingredientNames
-                )
-
-                BatchStagesCard(
-                    totalSteps: totalSteps,
-                    completedSteps: completedStepNumbers,
-                    currentStepNumber: currentStepNumber
-                )
-
-                BatchNotesCard(notes: $notes) {
-                    saveProgress()
-                    showSavedMessage = true
+    private func content(_ batch: ActiveBatch) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    SproutBackButton { dismiss() }
+                    Text(batch.title)
+                        .font(PlantPotChrome.title(24))
+                        .foregroundColor(PlantPotChrome.ink)
+                        .lineLimit(1)
+                    Spacer()
                 }
 
-                resumeButton
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 28)
-        }
-    }
+                Text("Ready in \(daysReady) days")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.forest)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(PlantPotChrome.sage.opacity(0.35)))
 
-    // MARK: - Empty State
+                meter(title: "Moisture", value: moisture, tint: PlantPotChrome.recovering)
+                meter(title: "Temperature", value: temperature, tint: PlantPotChrome.needsCare)
 
-    private var emptyState: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "leaf")
-                .font(SproutsFont.display(size: 44))
-                .foregroundStyle(BatchTimelinePalette.green)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(batch.title.lowercased().contains("worm")
+                         ? "Feed them weekly"
+                         : "Turn it once a week")
+                        .font(PlantPotChrome.heading(16))
+                        .foregroundColor(PlantPotChrome.ink)
+                    Text(batch.stage)
+                        .font(PlantPotChrome.body(14))
+                        .foregroundColor(PlantPotChrome.muted)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            weeklyDone = true
+                            moisture = min(1, moisture + 0.05)
+                            temperature = min(1, temperature + 0.03)
+                        }
+                        Haptics.success()
+                    } label: {
+                        Text(weeklyDone ? "Done for this week" : "Mark as done")
+                            .font(PlantPotChrome.heading(15))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(
+                                Capsule().fill(
+                                    weeklyDone
+                                        ? PlantPotChrome.forest.opacity(0.45)
+                                        : PlantPotChrome.forest
+                                )
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(weeklyDone)
+                }
+                .padding(16)
+                .background(cardFill)
+                .overlay(cardStroke)
 
-            Text("No Batch Selected")
-                .font(SproutsFont.display(size: 23, weight: .bold))
-                .foregroundStyle(BatchTimelinePalette.darkGreen)
-
-            Text(
-                "Start preparing a fertilizer blend to track its progress here."
-            )
-            .font(SproutsFont.display(size: 15))
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-
-            Button("Go Back") {
-                dismiss()
-            }
-            .font(SproutsFont.display(size: 16, weight: .medium))
-            .buttonStyle(.borderedProminent)
-            .tint(BatchTimelinePalette.green)
-        }
-        .padding(30)
-    }
-
-    // MARK: - Header
-
-    private var navigationHeader: some View {
-        HStack {
-            Button {
-                saveProgress()
-                dismiss()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(
-                        SproutsFont.display(
-                            size: 18,
-                            weight: .semibold
+                Button {
+                    showResumeScreen = true
+                } label: {
+                    Text("Continue preparation")
+                        .font(PlantPotChrome.heading(15))
+                        .foregroundColor(PlantPotChrome.forest)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Capsule().fill(PlantPotChrome.card))
+                        .overlay(
+                            Capsule().stroke(PlantPotChrome.forest.opacity(0.25), lineWidth: 1)
                         )
-                    )
-                    .foregroundStyle(BatchTimelinePalette.darkGreen)
-                    .frame(width: 46, height: 46)
-                    .background(.white.opacity(0.75))
-                    .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Go back")
-
-            Spacer()
-
-            Text("Batch Timeline")
-                .font(SproutsFont.display(size: 23, weight: .bold))
-                .foregroundStyle(BatchTimelinePalette.darkGreen)
-
-            Spacer()
-
-            Color.clear
-                .frame(width: 46, height: 46)
+            .padding(20)
         }
-        .padding(.bottom, 8)
     }
 
-    // MARK: - Resume
-
-    private var resumeButton: some View {
-        Button {
-            saveProgress()
-
-            if currentStepNumber != nil {
-                showResumeScreen = true
-            } else {
-                showSavedMessage = true
+    private func meter(title: String, value: Double, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title)
+                    .font(PlantPotChrome.heading(15))
+                    .foregroundColor(PlantPotChrome.ink)
+                Spacer()
+                Text("\(Int(value * 100))%")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
             }
-        } label: {
-            HStack(spacing: 10) {
-                Text(
-                    currentStepNumber == nil
-                        ? "Preparation Complete"
-                        : "Resume \(resumeTitle)"
-                )
-
-                Image(
-                    systemName: currentStepNumber == nil
-                        ? "checkmark"
-                        : "arrow.right"
-                )
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(PlantPotChrome.sage.opacity(0.25))
+                    Capsule()
+                        .fill(tint)
+                        .frame(width: geo.size.width * value)
+                        .animation(.easeInOut(duration: 0.25), value: value)
+                }
             }
-            .font(SproutsFont.display(size: 16, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 54)
-            .background(BatchTimelinePalette.green)
-            .clipShape(Capsule())
+            .frame(height: 10)
         }
-        .buttonStyle(.plain)
-        .disabled(currentStepNumber == nil)
-        .opacity(currentStepNumber == nil ? 0.7 : 1)
+        .padding(16)
+        .background(cardFill)
+        .overlay(cardStroke)
     }
-
-    // MARK: - Resume Destination
 
     @ViewBuilder
     private var resumeDestination: some View {
@@ -225,55 +156,26 @@ struct BatchTimelineView: View {
                 )
                 .environmentObject(batchStore)
             } else {
+                let recipeID = batch.id.replacingOccurrences(of: "recipe-", with: "")
                 GuidedPreparationView(
-                    recipe: FertilizerRecipe(
-                        id: batch.id,
-                        title: batch.title,
-                        detail: "Continue preparing your saved fertilizer recipe.",
-                        symbol: "leaf.fill",
-                        ingredientIDs: Set(batch.ingredientNames)
-                    ),
+                    recipe: FertilizerRecipe.recipe(id: recipeID) ?? FertilizerRecipe.catalog[0],
                     existingBatchID: batch.id
                 )
                 .environmentObject(batchStore)
             }
-        } else {
-            Text("This batch is no longer available.")
-                .font(SproutsFont.display(size: 15))
         }
     }
 
-    // MARK: - Persistence
-
-    private func restoreNotes() {
-        guard !didRestore else {
-            return
-        }
-
-        notes = selectedBatch?.notes ?? ""
-        didRestore = true
+    private var cardFill: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
     }
 
-    private func saveProgress() {
-        guard let batch = selectedBatch else {
-            return
-        }
-
-        batchStore.saveBatch(
-            BatchSaveDetails(
-                id: batch.id,
-                title: batch.title,
-                ingredientNames: batch.ingredientNames,
-                completedSteps: completedStepNumbers,
-                totalSteps: totalSteps,
-                notes: notes,
-                preparationType: batch.preparationType
-            )
-        )
+    private var cardStroke: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
     }
 }
-
-// MARK: - Preview
 
 #Preview {
     NavigationStack {

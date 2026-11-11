@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Gentle breeze: rotates a view back and forth around an anchor (usually its base).
-/// Each instance has its own phase and period so nothing moves in lock-step.
+/// Gentle in-place breeze: rotates around an anchor without grow-in / pop-in.
+/// Uses a continuous sine so nothing “comes and goes” on appear.
 struct SwayModifier: ViewModifier {
     var degrees: Double
     var duration: Double
@@ -11,22 +11,21 @@ struct SwayModifier: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.gardenAnimates) private var gardenAnimates
     @Environment(\.gardenAmbientPaused) private var gardenAmbientPaused
-    @State private var swung = false
 
     private var motionAllowed: Bool {
         GardenMotion.allowed(animates: gardenAnimates, paused: gardenAmbientPaused, reduceMotion: reduceMotion)
     }
 
     func body(content: Content) -> some View {
-        content
-            .rotationEffect(.degrees(swung ? degrees : -degrees), anchor: anchor)
-            .animation(
-                motionAllowed
-                    ? .easeInOut(duration: duration).repeatForever(autoreverses: true).delay(phase)
-                    : nil,
-                value: swung
-            )
-            .onAppear { if motionAllowed { swung = true } }
+        if motionAllowed && abs(degrees) > 0.001 {
+            TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                let angle = sin((t / max(duration, 0.1)) * .pi * 2 + phase) * degrees
+                content.rotationEffect(.degrees(angle), anchor: anchor)
+            }
+        } else {
+            content
+        }
     }
 }
 

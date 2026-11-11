@@ -1,18 +1,21 @@
 import SwiftUI
+import UIKit
 
 struct PlantDetectedView: View {
-    @Environment(\.colorScheme) private var scheme
     var draft: DetectedDraft
     var actions: PlantDetectedActions
     var isRecording: Bool = false
     var voiceHint: String?
 
-    @FocusState private var notesFocused: Bool
     @State private var notes: String
-    @State private var voiceMessage = ""
-    @State private var keyboardVisible = false
+    @State private var selectedSymptoms: Set<String> = []
     @State private var showAddAlert = false
     @State private var didAskToAdd = false
+
+    private let symptoms = [
+        "Brown spots", "Yellow leaves", "Wilting", "Powdery white",
+        "Soft stems", "Crispy edges"
+    ]
 
     init(
         draft: DetectedDraft,
@@ -28,265 +31,201 @@ struct PlantDetectedView: View {
     }
 
     var body: some View {
-        SproutPinnedChrome {
-            SproutTopBar(
-                title: "Plant Diagnosis",
-                backTitle: "Back to home",
-                onBack: goBack,
-                showsDone: keyboardVisible,
-                onDone: { notesFocused = false }
-            )
-        } content: {
-            if draft.isLoading {
-                ProgressView("Reading the photo")
-                    .frame(maxWidth: .infinity, minHeight: 180)
-            } else if let message = draft.errorMessage {
-                SproutStateMessage(
-                    title: "Photo not ready",
-                    message: message,
-                    retryTitle: nil,
-                    onRetry: nil
-                )
-            } else {
-                photoCard
-                GardenLinkCard(
-                    link: draft.gardenLink,
-                    plants: draft.rooms,
-                    onAdd: actions.onAddToGarden,
-                    onSkip: actions.onSkipGardenAdd,
-                    onSelect: selectPlant
-                )
-                notesBox
-                voiceButton
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack {
+                        SproutBackButton(action: goBack)
+                        Text("Plant identified")
+                            .font(PlantPotChrome.title(24))
+                            .foregroundColor(PlantPotChrome.ink)
+                        Spacer()
+                    }
+
+                    if draft.isLoading {
+                        ProgressView("Reading the photo")
+                            .tint(PlantPotChrome.forest)
+                            .frame(maxWidth: .infinity, minHeight: 180)
+                    } else if let message = draft.errorMessage {
+                        Text(message)
+                            .font(PlantPotChrome.body(15))
+                            .foregroundColor(PlantPotChrome.muted)
+                    } else {
+                        plantCard
+                        Text("What problems are you noticing?")
+                            .font(PlantPotChrome.heading(18))
+                            .foregroundColor(PlantPotChrome.ink)
+                        symptomGrid
+                        if selectedSymptoms.isEmpty == false {
+                            TextField("Anything else?", text: $notes, axis: .vertical)
+                                .lineLimit(3...5)
+                                .font(PlantPotChrome.body(15))
+                                .padding(14)
+                                .background(cardFill)
+                                .overlay(cardStroke)
+                                .onChange(of: notes) { _, _ in pushChange() }
+                                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        }
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 100)
+                .animation(.easeInOut(duration: 0.25), value: selectedSymptoms)
             }
-        } footer: {
+
             Button(action: analyse) {
-                Text("Analyse Plant")
+                Text("Diagnose my plant")
+                    .font(PlantPotChrome.heading(16))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        Capsule().fill(
+                            draft.isLoading
+                                ? PlantPotChrome.forest.opacity(0.4)
+                                : PlantPotChrome.forest
+                        )
+                    )
             }
-            .buttonStyle(SproutButtonStyle())
+            .buttonStyle(.plain)
             .disabled(draft.isLoading)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+            .background(PlantPotChrome.cream.ignoresSafeArea(edges: .bottom))
         }
-        .onKeyboardVisible($keyboardVisible)
-        .onChange(of: draft.notes) { _, newValue in
-            if newValue != notes {
-                notes = newValue
-            }
-        }
+        .background(PlantPotChrome.cream.ignoresSafeArea())
         .onAppear(perform: offerAddIfNeeded)
-        .onChange(of: draft.gardenLink) { _, _ in
-            offerAddIfNeeded()
-        }
         .alert("Add to My Garden?", isPresented: $showAddAlert) {
-            Button("Add to Garden") {
-                actions.onAddToGarden()
-            }
-            Button("Not now", role: .cancel) {
-                actions.onSkipGardenAdd()
-            }
+            Button("Add to Garden") { actions.onAddToGarden() }
+            Button("Not now", role: .cancel) { actions.onSkipGardenAdd() }
         } message: {
-            Text(addAlertMessage)
+            Text("Track this plant’s recovery in your garden?")
         }
     }
 
-    private var photoCard: some View {
-        ZStack(alignment: .bottomLeading) {
-            photo
-            HStack(spacing: 8) {
-                Label(nameLine, systemImage: unsure ? "camera.fill" : "leaf.fill")
-                    .font(.caption.weight(.bold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .foregroundStyle(Theme.primary)
-                    .background(.white, in: Capsule())
-                Spacer()
-                if unsure == false {
-                    Text(confidenceLine)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(.black.opacity(0.45), in: Capsule())
-                }
+    private var plantCard: some View {
+        HStack(spacing: 14) {
+            photoThumb
+            VStack(alignment: .leading, spacing: 4) {
+                Text(nameLine)
+                    .font(PlantPotChrome.heading(17))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text(confidenceLine)
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
             }
-            .padding(12)
+            Spacer()
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 210)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Theme.primary.opacity(0.35), style: StrokeStyle(lineWidth: 1.4, dash: [7, 5]))
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(nameLine). \(confidenceLine)")
+        .padding(14)
+        .background(cardFill)
+        .overlay(cardStroke)
     }
 
-    @ViewBuilder
-    private var photo: some View {
-        if let data = draft.photo, let image = UIImage(data: data) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityLabel("Plant photo")
-        } else {
-            Theme.chip
-                .overlay {
-                    Image(systemName: "leaf.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(Theme.primary)
+    private var photoThumb: some View {
+        Group {
+            if let data = draft.photo, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                PlantPotChrome.sage.opacity(0.35)
+                    .overlay {
+                        Image(systemName: "leaf.fill")
+                            .foregroundColor(PlantPotChrome.forest)
+                    }
+            }
+        }
+        .frame(width: 64, height: 64)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var symptomGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+            ForEach(symptoms, id: \.self) { symptom in
+                let selected = selectedSymptoms.contains(symptom)
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        if selected {
+                            selectedSymptoms.remove(symptom)
+                        } else {
+                            selectedSymptoms.insert(symptom)
+                        }
+                        pushChange()
+                    }
+                } label: {
+                    Text(symptom)
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(selected ? .white : PlantPotChrome.ink)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(selected ? PlantPotChrome.forest : PlantPotChrome.card)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(
+                                    PlantPotChrome.forest.opacity(selected ? 0 : 0.15),
+                                    lineWidth: 1
+                                )
+                        )
                 }
-                .accessibilityLabel("No photo yet")
+                .buttonStyle(.plain)
+            }
         }
-    }
-
-    private var unsure: Bool {
-        GardenPlantMatcher.displayName(from: draft.plantName) == "this plant"
     }
 
     private var nameLine: String {
-        if unsure {
-            return "Not sure yet"
-        }
-        return GardenPlantMatcher.displayName(from: draft.plantName)
+        GardenPlantMatcher.displayName(from: draft.plantName) == "this plant"
+            ? "Not sure yet"
+            : GardenPlantMatcher.displayName(from: draft.plantName)
     }
 
     private var confidenceLine: String {
-        if unsure {
-            return "Take a clearer photo of one affected leaf."
-        }
         let percent = Int((draft.confidence * 100).rounded())
-        return "\(percent)% match"
+        return percent > 0 ? "\(percent)% match" : "Take a clearer leaf photo"
     }
 
-    private var addAlertMessage: String {
-        if case .suggestAdd(let name) = draft.gardenLink, name != "this plant" {
-            return "\(name) isn’t in your garden yet. Add it so we can track this plant’s recovery?"
-        }
-        return "This plant isn’t in your garden yet. Add it so we can track its recovery?"
+    private var cardFill: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
     }
 
-    private var notesBox: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("What have you noticed?")
-                .font(.headline)
-                .foregroundStyle(Theme.ink(scheme))
-            TextField("Notes", text: $notes, axis: .vertical)
-                .lineLimit(4...6)
-                .focused($notesFocused)
-                .submitLabel(.done)
-                .padding(16)
-                .frame(minHeight: 120, alignment: .top)
-                .background(Theme.card(scheme), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .shadow(color: .black.opacity(0.04), radius: 8, y: 3)
-                .onChange(of: notes) { _, _ in
-                    pushChange()
-                }
-        }
-    }
-
-    private var voiceButton: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Be as detailed as possible")
-                    .font(.caption)
-                    .foregroundStyle(Theme.muted(scheme))
-                Spacer()
-                Button(action: voice) {
-                    Label(isRecording ? "Listening…" : "Voice Note", systemImage: "mic.fill")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Theme.primary)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 36)
-                        .background(Theme.chip, in: Capsule())
-                }
-                .accessibilityHint("Type the note if the microphone is unavailable")
-            }
-            if let voiceHint, voiceHint.isEmpty == false {
-                Text(voiceHint)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted(scheme))
-            } else if voiceMessage.isEmpty == false {
-                Text(voiceMessage)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted(scheme))
-            }
-        }
+    private var cardStroke: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
     }
 
     private func goBack() {
         Haptics.tap()
-        notesFocused = false
-        SproutKeyboard.dismiss()
         actions.onBack()
     }
 
     private func analyse() {
         Haptics.tap()
-        notesFocused = false
-        SproutKeyboard.dismiss()
         pushChange()
         actions.onAnalyse()
     }
 
-    private func voice() {
-        Haptics.tap()
-        notesFocused = false
-        SproutKeyboard.dismiss()
-        if let onVoiceNote = actions.onVoiceNote {
-            onVoiceNote()
-        } else {
-            voiceMessage = "Type what you noticed. Voice notes are not saved yet."
-        }
-    }
-
     private func pushChange() {
         var copy = draft
-        copy.notes = notes
-        actions.onChange(copy)
-    }
-
-    private func selectPlant(_ id: UUID) {
-        var copy = draft
-        copy.notes = notes
-        copy.selectedRoomID = id
+        let symptomText = selectedSymptoms.sorted().joined(separator: ", ")
+        if symptomText.isEmpty {
+            copy.notes = notes
+        } else if notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            copy.notes = symptomText
+        } else {
+            copy.notes = symptomText + ". " + notes
+        }
         actions.onChange(copy)
     }
 
     private func offerAddIfNeeded() {
-        guard didAskToAdd == false else {
-            return
-        }
-        guard draft.rooms.isEmpty else {
-            return
-        }
+        guard didAskToAdd == false, draft.rooms.isEmpty else { return }
         if case .suggestAdd = draft.gardenLink {
             didAskToAdd = true
             showAddAlert = true
             actions.onGardenPromptShown()
         }
     }
-}
-
-#Preview("Detected empty") {
-    PlantDetectedView(
-        draft: DetectedDraft(
-            photo: nil,
-            plantName: "",
-            confidence: 0,
-            rooms: [],
-            selectedRoomID: nil,
-            notes: "",
-            isLoading: false,
-            errorMessage: nil
-        ),
-        actions: PlantDetectedActions(
-            onChange: { _ in },
-            onAnalyse: {},
-            onBack: {},
-            onVoiceNote: nil,
-            onAddToGarden: {},
-            onSkipGardenAdd: {}
-        )
-    )
 }

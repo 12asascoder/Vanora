@@ -3,189 +3,213 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @State private var hapticsOn = true
-    @State private var weeklyDigest = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-            SproutScreenHeader(title: "Settings & Preferences") { dismiss() }
-            group(title: "CARE") {
-                toggle("Haptic feedback on actions", isOn: $hapticsOn)
-                toggle("Weekly garden digest", isOn: $weeklyDigest)
-            }
-            group(title: "TEXT SIZE") {
-                fontSizeRow
-            }
-            group(title: "PROFILE") {
-                LabeledContent("Display name") {
-                    TextField("Name", text: $store.session.userName)
-                        .multilineTextAlignment(.trailing)
-                        .foregroundStyle(SproutTheme.textSecondary)
-                }
-                .padding()
-            }
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
-            .padding(.horizontal, SproutTheme.Space.screen)
-            Text("Name changes show up on Home and Profile immediately.")
-                .font(SproutTheme.Typeface.caption())
-                .foregroundStyle(SproutTheme.textSecondary)
-                .padding(.horizontal, SproutTheme.Space.screen)
+        VStack(alignment: .leading, spacing: 16) {
+            SproutScreenHeader(title: "Settings & preferences") { dismiss() }
+
+            sectionLabel("PROFILE")
+            nameField
+
+            sectionLabel("EXPERIENCE")
+            toggleRow("Haptic feedback", $store.hapticsEnabled)
+            toggleRow("Garden animations", $store.gardenAnimationsEnabled)
+            toggleRow("Weekly garden digest", Binding(
+                get: { store.reminders.generalCareOn },
+                set: { store.reminders.generalCareOn = $0 }
+            ))
+
             Spacer()
             SproutPrimaryButton(title: "Save preferences") {
                 store.profile.name = store.session.userName
                 SproutTheme.fontScale = CGFloat(store.fontScale)
                 store.persistAll()
                 Haptics.success()
-                dismiss()
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    dismiss()
+                }
             }
             .padding(.horizontal, SproutTheme.Space.screen)
             .padding(.bottom, 28)
         }
-        .sproutScreen()
+        .plantPotStageScreen()
         .sproutHideNavBar()
         .sproutInteractivePop()
     }
 
-    private func group(title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.compact) {
-            Text(title)
-                .font(SproutTheme.Typeface.chip())
-                .foregroundStyle(SproutTheme.textTertiary)
-                .padding(.horizontal, SproutTheme.Space.screen)
-            content()
-        }
+    private func sectionLabel(_ title: String) -> some View {
+        Text(title)
+            .font(PlantPotChrome.caption(11))
+            .foregroundColor(PlantPotChrome.muted)
+            .tracking(0.6)
+            .padding(.horizontal, SproutTheme.Space.screen)
     }
 
-    private var fontSizeRow: some View {
-        HStack {
-            Text("App text")
-                .font(SproutTheme.Typeface.heading())
-                .foregroundStyle(SproutTheme.textPrimary)
-            Spacer()
-            Button {
-                store.bumpFontScale(-1)
-            } label: {
-                Image(systemName: "textformat.size.smaller")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(SproutTheme.primary)
-                    .frame(width: 36, height: 36)
-                    .background(SproutTheme.healthySoft)
-                    .clipShape(Circle())
-            }
-            .disabled(store.fontScale <= Double(SproutTheme.fontScaleMin) + 0.01)
-            .accessibilityLabel("Decrease text size")
-            Text(store.fontScaleLabel)
-                .font(SproutTheme.Typeface.captionBold())
-                .foregroundStyle(SproutTheme.textSecondary)
-                .frame(minWidth: 72)
-            Button {
-                store.bumpFontScale(1)
-            } label: {
-                Image(systemName: "textformat.size.larger")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(SproutTheme.primary)
-                    .frame(width: 36, height: 36)
-                    .background(SproutTheme.healthySoft)
-                    .clipShape(Circle())
-            }
-            .disabled(store.fontScale >= Double(SproutTheme.fontScaleMax) - 0.01)
-            .accessibilityLabel("Increase text size")
+    private var nameField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Display name")
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(PlantPotChrome.muted)
+            TextField("Name", text: $store.session.userName)
+                .font(PlantPotChrome.heading(16))
+                .foregroundColor(PlantPotChrome.ink)
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(PlantPotChrome.cream.opacity(0.8))
+                )
         }
-        .padding()
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+        .padding(14)
+        .background(cardFill)
+        .overlay(cardStroke)
         .padding(.horizontal, SproutTheme.Space.screen)
     }
 
-    private func toggle(_ title: String, isOn: Binding<Bool>) -> some View {
-        Toggle(title, isOn: isOn)
-            .font(SproutTheme.Typeface.heading())
-            .foregroundStyle(SproutTheme.textPrimary)
-            .tint(SproutTheme.primary)
-            .padding()
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
-            .padding(.horizontal, SproutTheme.Space.screen)
+    private func toggleRow(_ title: String, _ isOn: Binding<Bool>) -> some View {
+        Toggle(title, isOn: Binding(
+            get: { isOn.wrappedValue },
+            set: { value in
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    isOn.wrappedValue = value
+                }
+            }
+        ))
+        .font(PlantPotChrome.heading(16))
+        .foregroundColor(PlantPotChrome.ink)
+        .tint(PlantPotChrome.forest)
+        .padding(14)
+        .background(cardFill)
+        .overlay(cardStroke)
+        .padding(.horizontal, SproutTheme.Space.screen)
+    }
+
+    private var cardFill: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
+    }
+
+    private var cardStroke: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
     }
 }
 
 struct LocationSpacesView: View {
     @Bindable var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @State private var rooms = ["Living room", "Bedroom", "Balcony", "Window"]
+    @State private var rooms = ["Living room", "Bedroom", "Balcony", "Terrace", "Plant clinic"]
     @State private var showManual = false
+    @State private var useCurrentLocation = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-            SproutScreenHeader(title: "Location & spaces") { dismiss() }
-            HStack {
-                Image(systemName: "mappin.and.ellipse")
-                    .foregroundStyle(SproutTheme.primary)
-                Text(store.locationService.weatherLine)
-                    .font(SproutTheme.Typeface.caption())
-                    .foregroundStyle(SproutTheme.textSecondary)
-            }
-            .padding()
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
-            .padding(.horizontal, SproutTheme.Space.screen)
-            Button("Enter location manually") {
-                showManual = true
-            }
-            .font(SproutTheme.Typeface.bodyBold())
-            .foregroundStyle(SproutTheme.primary)
-            .padding(.horizontal, SproutTheme.Space.screen)
-            .sheet(isPresented: $showManual) {
-                ManualLocationSheet(
-                    onPick: { place in
-                        showManual = false
-                        Task {
-                            await store.locationService.apply(place)
-                            store.syncPlaceFromLocation()
-                        }
-                    },
-                    onClose: { showManual = false }
-                )
-            }
-            Text("YOUR SPACES")
-                .font(SproutTheme.Typeface.chip())
-                .foregroundStyle(SproutTheme.textTertiary)
-                .padding(.horizontal, SproutTheme.Space.screen)
-            ForEach(rooms, id: \.self) { room in
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                SproutScreenHeader(title: "Location & spaces") { dismiss() }
+
                 HStack {
-                    Text(room)
-                        .font(SproutTheme.Typeface.heading())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(store.profile.locationName)
+                            .font(PlantPotChrome.heading(16))
+                            .foregroundColor(PlantPotChrome.ink)
+                        Text(store.locationService.weatherLine)
+                            .font(PlantPotChrome.caption(12))
+                            .foregroundColor(PlantPotChrome.muted)
+                    }
                     Spacer()
-                    Text("\(store.plants.filter { $0.room.lowercased() == room.lowercased() }.count) plants")
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
+                    Button("Change") { showManual = true }
+                        .font(PlantPotChrome.heading(14))
+                        .foregroundColor(PlantPotChrome.forest)
                 }
-                .padding()
-                .background(SproutTheme.card)
-                .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+                .padding(14)
+                .background(cardFill)
+                .overlay(cardStroke)
                 .padding(.horizontal, SproutTheme.Space.screen)
+                .sheet(isPresented: $showManual) {
+                    ManualLocationSheet(
+                        onPick: { place in
+                            showManual = false
+                            Task {
+                                await store.locationService.apply(place)
+                                store.syncPlaceFromLocation()
+                            }
+                        },
+                        onClose: { showManual = false }
+                    )
+                }
+
+                Text("YOUR SPACES")
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(PlantPotChrome.muted)
+                    .tracking(0.6)
+                    .padding(.horizontal, SproutTheme.Space.screen)
+
+                ForEach(rooms, id: \.self) { room in
+                    HStack {
+                        Text(room)
+                            .font(PlantPotChrome.heading(16))
+                            .foregroundColor(PlantPotChrome.ink)
+                        Spacer()
+                        Text("\(store.plants.filter { $0.room.lowercased() == room.lowercased() }.count) plants")
+                            .font(PlantPotChrome.caption(12))
+                            .foregroundColor(PlantPotChrome.muted)
+                    }
+                    .padding(14)
+                    .background(cardFill)
+                    .overlay(cardStroke)
+                    .padding(.horizontal, SproutTheme.Space.screen)
+                }
+
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        rooms.append("New space \(rooms.count + 1)")
+                    }
+                } label: {
+                    Text("+ Add a space")
+                        .font(PlantPotChrome.heading(15))
+                        .foregroundColor(PlantPotChrome.forest)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Capsule().fill(PlantPotChrome.card.opacity(0.96)))
+                        .overlay(Capsule().stroke(PlantPotChrome.forest.opacity(0.25), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, SproutTheme.Space.screen)
+
+                Toggle("Use my current location again", isOn: $useCurrentLocation)
+                    .font(PlantPotChrome.body(15))
+                    .tint(PlantPotChrome.forest)
+                    .padding(.horizontal, SproutTheme.Space.screen)
+                    .onChange(of: useCurrentLocation) { _, enabled in
+                        if enabled {
+                            store.locationService.requestWhenInUse()
+                        }
+                    }
+
+                SproutPrimaryButton(title: "Save location") {
+                    store.persistAll()
+                    dismiss()
+                }
+                .padding(.horizontal, SproutTheme.Space.screen)
+                .padding(.bottom, 28)
             }
-            Button("Request location again") {
-                store.locationService.requestWhenInUse()
-            }
-            .font(SproutTheme.Typeface.bodyBold())
-            .foregroundStyle(SproutTheme.primary)
-            .padding(.horizontal, SproutTheme.Space.screen)
-            Spacer()
-            SproutPrimaryButton(title: "Save location") {
-                store.persistAll()
-                dismiss()
-            }
-            .padding(.horizontal, SproutTheme.Space.screen)
-            .padding(.bottom, 28)
         }
-        .sproutScreen()
+        .plantPotStageScreen()
         .sproutHideNavBar()
         .sproutInteractivePop()
+    }
+
+    private var cardFill: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
+    }
+
+    private var cardStroke: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
     }
 }
 
 #Preview {
     SettingsView(store: .preview)
+        .environmentObject(GardenStore())
 }

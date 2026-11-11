@@ -12,15 +12,15 @@ struct PlantRowCard: View {
                 plantThumb
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plant.displayTitle)
-                        .font(SproutTheme.Typeface.heading())
-                        .foregroundStyle(SproutTheme.textPrimary)
+                        .font(PlantPotChrome.heading(16))
+                        .foregroundColor(PlantPotChrome.ink)
                     Text(plant.scientificName)
-                        .font(SproutTheme.Typeface.caption())
-                        .foregroundStyle(SproutTheme.textSecondary)
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(PlantPotChrome.muted)
                     if showsStatus == false {
                         Text(plant.room)
-                            .font(SproutTheme.Typeface.caption())
-                            .foregroundStyle(SproutTheme.textTertiary)
+                            .font(PlantPotChrome.caption(12))
+                            .foregroundColor(PlantPotChrome.muted)
                     }
                 }
                 Spacer()
@@ -29,14 +29,19 @@ struct PlantRowCard: View {
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(SproutTheme.textTertiary)
+                    .foregroundColor(PlantPotChrome.muted)
             }
             .padding(SproutTheme.Space.compact)
-            .background(SproutTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.row, style: .continuous))
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(PlantPotChrome.card.opacity(0.96))
+            )
             .overlay {
-                RoundedRectangle(cornerRadius: SproutTheme.Radius.row, style: .continuous)
-                    .stroke(isSelected ? SproutTheme.stroke : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(
+                        isSelected ? PlantPotChrome.forest : PlantPotChrome.forest.opacity(0.08),
+                        lineWidth: isSelected ? 2 : 1
+                    )
             }
         })
         .buttonStyle(.plain)
@@ -52,12 +57,17 @@ struct PlantRowCard: View {
 
     private var statusChip: some View {
         Text(plant.statusLabel)
-            .font(SproutTheme.Typeface.chip())
-            .foregroundStyle(plant.status == .healthy ? SproutTheme.healthy : SproutTheme.attention)
+            .font(PlantPotChrome.caption(11))
+            .foregroundColor(plant.status == .healthy ? PlantPotChrome.forest : PlantPotChrome.ink)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(plant.status == .healthy ? SproutTheme.healthySoft : SproutTheme.attentionSoft)
-            .clipShape(Capsule())
+            .background(
+                Capsule().fill(
+                    plant.status == .healthy
+                        ? PlantPotChrome.sage.opacity(0.45)
+                        : PlantPotChrome.needsCare.opacity(0.35)
+                )
+            )
     }
 }
 

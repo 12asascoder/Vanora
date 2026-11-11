@@ -22,7 +22,7 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("WELCOME TO \(SproutConstants.appName.uppercased())")
                     .font(PlantPotChrome.caption(11))
-                    .foregroundColor(PlantPotChrome.muted)
+                    .foregroundColor(.black)
                     .tracking(1.1)
                 Text(SproutConstants.appTagline)
                     .font(PlantPotChrome.title(28))

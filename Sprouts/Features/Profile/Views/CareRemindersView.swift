@@ -3,118 +3,126 @@ import SwiftUI
 struct CareRemindersView: View {
     @Bindable var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @State private var time = Date()
+    @State private var morning = Date()
+    @State private var evening = Date()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SproutTheme.Space.medium) {
-            SproutScreenHeader(title: "Care Reminders") { dismiss() }
-            toggleRow
-            timeRow
-            Text("REMINDER TYPES")
-                .font(SproutTheme.Typeface.chip())
-                .foregroundStyle(SproutTheme.textTertiary)
-                .padding(.horizontal, SproutTheme.Space.screen)
-            typeRow("drop.fill", "Watering", "Soil moisture inspection", $store.reminders.wateringOn)
-            typeRow("plus", "Fertilizing", "Nutrient replenishment", $store.reminders.fertilizingOn)
-            typeRow("scissors", "General Plant Care", "Pruning, misting & rotating", $store.reminders.generalCareOn)
-            Spacer()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                SproutScreenHeader(title: "Care reminders") { dismiss() }
+                toggleCard("Daily reminder", "bell.fill", $store.reminders.isEnabled)
+                timeCard
+                Text("REMINDER TYPES")
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(PlantPotChrome.muted)
+                    .tracking(0.6)
+                    .padding(.horizontal, SproutTheme.Space.screen)
+                toggleCard("Watering", "drop.fill", $store.reminders.wateringOn)
+                toggleCard("Feeding", "leaf.fill", $store.reminders.fertilizingOn)
+                toggleCard("General care", "scissors", $store.reminders.generalCareOn)
+                toggleCard("Recovery check-ins", "cross.case.fill", $store.reminders.recoveryCheckInsOn)
+                toggleCard("Weather alerts", "cloud.sun.fill", $store.reminders.weatherAlertsOn)
+            }
+            .padding(.bottom, 28)
         }
-        .sproutScreen()
+        .plantPotStageScreen()
         .sproutHideNavBar()
         .sproutInteractivePop()
-        .onAppear { syncPicker() }
+        .onAppear { syncPickers() }
         .onChange(of: store.reminders) { _, _ in
             Task { await store.applyReminders() }
         }
-        .onChange(of: time) { _, newValue in
+        .onChange(of: morning) { _, newValue in
             let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
             store.reminders.hour = components.hour ?? 9
             store.reminders.minute = components.minute ?? 0
         }
+        .onChange(of: evening) { _, newValue in
+            let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+            store.reminders.eveningHour = components.hour ?? 18
+            store.reminders.eveningMinute = components.minute ?? 0
+        }
     }
 
-    private var toggleRow: some View {
-        HStack {
-            Image(systemName: "bell.fill")
-                .foregroundStyle(SproutTheme.primary)
-            Text("Daily Reminder")
-                .font(SproutTheme.Typeface.heading())
-                .foregroundStyle(SproutTheme.textPrimary)
-            Spacer()
-            Toggle("", isOn: $store.reminders.isEnabled)
-                .labelsHidden()
-                .tint(SproutTheme.primary)
+    private var timeCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Reminder time")
+                .font(PlantPotChrome.heading(16))
+                .foregroundColor(PlantPotChrome.ink)
+            HStack {
+                Label("Morning", systemImage: "sunrise")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
+                Spacer()
+                DatePicker("", selection: $morning, displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+            }
+            HStack {
+                Label("Evening", systemImage: "sunset")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
+                Spacer()
+                DatePicker("", selection: $evening, displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+            }
         }
-        .padding()
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+        .padding(14)
+        .background(cardFill)
+        .overlay(cardStroke)
         .padding(.horizontal, SproutTheme.Space.screen)
     }
 
-    private var timeRow: some View {
-        HStack {
-            Image(systemName: "clock.fill")
-                .foregroundStyle(SproutTheme.primary)
-            Text("Reminder Time")
-                .font(SproutTheme.Typeface.heading())
-                .foregroundStyle(SproutTheme.textPrimary)
-            Spacer()
-            DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
-                .labelsHidden()
-        }
-        .padding()
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
-        .padding(.horizontal, SproutTheme.Space.screen)
-    }
-
-    private func typeRow(
-        _ symbol: String,
-        _ title: String,
-        _ subtitle: String,
-        _ isOn: Binding<Bool>
-    ) -> some View {
+    private func toggleCard(_ title: String, _ symbol: String, _ isOn: Binding<Bool>) -> some View {
         HStack {
             Image(systemName: symbol)
-                .foregroundStyle(SproutTheme.primary)
+                .foregroundColor(PlantPotChrome.forest)
                 .frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(SproutTheme.Typeface.heading())
-                    .foregroundStyle(SproutTheme.textPrimary)
-                Text(subtitle)
-                    .font(SproutTheme.Typeface.caption())
-                    .foregroundStyle(SproutTheme.textSecondary)
-            }
+            Text(title)
+                .font(PlantPotChrome.heading(16))
+                .foregroundColor(PlantPotChrome.ink)
             Spacer()
-            if title == "Fertilizing" {
-                Button {
-                    isOn.wrappedValue.toggle()
-                } label: {
-                    Image(systemName: isOn.wrappedValue ? "checkmark.circle.fill" : "plus")
-                        .foregroundStyle(SproutTheme.primary)
+            Toggle("", isOn: Binding(
+                get: { isOn.wrappedValue },
+                set: { value in
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        isOn.wrappedValue = value
+                    }
                 }
-            } else {
-                Image(systemName: isOn.wrappedValue ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(SproutTheme.primary)
-                    .onTapGesture { isOn.wrappedValue.toggle() }
-            }
+            ))
+            .labelsHidden()
+            .tint(PlantPotChrome.forest)
         }
-        .padding()
-        .background(SproutTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: SproutTheme.Radius.card, style: .continuous))
+        .padding(14)
+        .background(cardFill)
+        .overlay(cardStroke)
         .padding(.horizontal, SproutTheme.Space.screen)
     }
 
-    private func syncPicker() {
-        var components = DateComponents()
-        components.hour = store.reminders.hour
-        components.minute = store.reminders.minute
-        time = Calendar.current.date(from: components) ?? Date()
+    private var cardFill: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
+    }
+
+    private var cardStroke: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+    }
+
+    private func syncPickers() {
+        morning = date(hour: store.reminders.hour, minute: store.reminders.minute)
+        evening = date(hour: store.reminders.eveningHour, minute: store.reminders.eveningMinute)
         Task { await store.notificationService.requestAuthorization() }
+    }
+
+    private func date(hour: Int, minute: Int) -> Date {
+        var components = DateComponents()
+        components.hour = hour
+        components.minute = minute
+        return Calendar.current.date(from: components) ?? Date()
     }
 }
 
 #Preview {
     CareRemindersView(store: .preview)
+        .environmentObject(GardenStore())
 }
