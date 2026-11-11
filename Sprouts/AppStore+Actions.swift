@@ -70,7 +70,7 @@ extension AppStore {
         CareGardenPlant(
             id: UUID(),
             name: item.name,
-            scientificName: item.scientificName,
+            scientificName: "",
             imageName: item.imageName,
             room: room,
             status: status,

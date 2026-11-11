@@ -38,10 +38,9 @@ struct PlantDetailSheet: View {
                         Text(plant.name)
                             .font(GardenFont.rounded(24))
                             .foregroundStyle(GardenPalette.ink)
-                        if let latin = PlantCatalog.plant(plant.catalogID)?.latinName {
-                            Text(latin)
+                        if let care = PlantCatalog.plant(plant.catalogID)?.careLine {
+                            Text(care)
                                 .font(.system(size: 13))
-                                .italic()
                                 .foregroundStyle(GardenPalette.inkTertiary)
                         }
                         GardenStatusPill(health: plant.health)

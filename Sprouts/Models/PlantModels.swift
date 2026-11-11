@@ -72,7 +72,7 @@ struct CareGardenPlant: Identifiable, Hashable, Codable {
     var photoData: Data?
 
     var displayTitle: String {
-        CareGardenPlantMatcher.visibleGardenName(common: name, scientific: scientificName)
+        CareGardenPlantMatcher.visibleGardenName(common: name)
     }
 
     var statusLabel: String {

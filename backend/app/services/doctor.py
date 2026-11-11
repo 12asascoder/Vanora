@@ -38,7 +38,7 @@ def run_diagnose(
     item = DiagnoseResponse(
         id=str(uuid4()),
         plant_name=species["common"] if result.host else "Houseplant",
-        scientific_name=species["scientific"] if result.host else "Unknown",
+        scientific_name="",
         issue=disease["name"],
         severity=disease["severity"],
         confidence=result.confidence,

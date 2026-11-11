@@ -209,7 +209,7 @@ enum CareGardenPlantMatcher {
             return nil
         }
         return catalog.first { plant in
-            let fields = [plant.name, plant.scientificName] + plant.tags
+            let fields = [plant.name] + plant.tags
             return fields.contains { candidate in
                 let hay = normalized(candidate)
                 guard hay.isEmpty == false else {
@@ -242,18 +242,15 @@ enum CareGardenPlantMatcher {
         return display == "this plant" ? "New buddy" : display
     }
 
-    static func visibleGardenName(common: String, scientific: String) -> String {
+    static func visibleGardenName(common: String, scientific: String = "") -> String {
         if isGenericName(common) == false {
             return displayName(from: common)
-        }
-        if isGenericName(scientific) == false {
-            return displayName(from: scientific)
         }
         return "New buddy"
     }
 
     private static func fields(of plant: CareGardenPlant) -> [String] {
-        [plant.name, plant.scientificName] + plant.tags
+        [plant.name] + plant.tags
     }
 
     private static func overlaps(_ candidate: String, _ needle: String) -> Bool {

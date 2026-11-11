@@ -44,19 +44,15 @@ def _plantnet(image: bytes) -> IdentifyResponse:
     for result in payload.get("results", [])[:5]:
         score = float(result.get("score") or 0)
         species = result.get("species") or {}
-        scientific = str(
-            species.get("scientificNameWithoutAuthor") or species.get("scientificName") or ""
-        )
         commons = [str(name) for name in (species.get("commonNames") or []) if str(name).strip()]
         common = next((name for name in commons if _is_generic(name) is False), "")
         if _is_generic(common):
-            common = scientific
-        if _is_generic(common) and _is_generic(scientific):
+            # Prefer a common name only — never surface Latin names to clients.
             continue
         hits.append(
             IdentifyHit(
-                common_name=common or scientific,
-                scientific_name=scientific,
+                common_name=common,
+                scientific_name="",
                 confidence=score,
                 source="Pl@ntNet",
             )

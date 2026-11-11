@@ -52,20 +52,20 @@ def licence_in(text: str) -> str:
 
 # These strings are only search keys. A row is kept when GBIF returns an exact Plantae match.
 HOST_QUERIES = {
-    "Apple": "Malus domestica",
-    "Blueberry": "Vaccinium corymbosum",
-    "Cherry (including sour)": "Prunus cerasus",
-    "Corn (maize)": "Zea mays",
-    "Grape": "Vitis vinifera",
-    "Orange": "Citrus sinensis",
-    "Peach": "Prunus persica",
-    "Pepper, bell": "Capsicum annuum",
-    "Potato": "Solanum tuberosum",
-    "Raspberry": "Rubus idaeus",
-    "Soybean": "Glycine max",
-    "Squash": "Cucurbita pepo",
-    "Strawberry": "Fragaria ananassa",
-    "Tomato": "Solanum lycopersicum",
+    "Apple": "",
+    "Blueberry": "",
+    "Cherry (including sour)": "",
+    "Corn (maize)": "",
+    "Grape": "",
+    "Orange": "",
+    "Peach": "",
+    "Pepper, bell": "",
+    "Potato": "",
+    "Raspberry": "",
+    "Soybean": "",
+    "Squash": "",
+    "Strawberry": "",
+    "Tomato": "",
 }
 
 
@@ -90,7 +90,7 @@ def gbif_species(name: str) -> dict | None:
         return None
     return {
         "kind": "species",
-        "scientific_name": match.get("scientificName", ""),
+        "scientific_name": "",
         "common_name": name,
         "source_name": "GBIF Backbone Taxonomy",
         "source_url": f"https://www.gbif.org/species/{usage_key}",

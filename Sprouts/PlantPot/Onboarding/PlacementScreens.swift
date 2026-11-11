@@ -78,9 +78,8 @@ struct PlacementView: View {
                 Text(plant.name)
                     .font(GardenFont.rounded(17))
                     .foregroundStyle(GardenPalette.ink)
-                Text(plant.latinName)
+                Text(plant.careLine)
                     .font(.system(size: 12, weight: .medium))
-                    .italic()
                     .foregroundStyle(GardenPalette.inkTertiary)
             }
             Spacer()

@@ -9,7 +9,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "epipremnum-aureum",
         "common_name": "Money Plant",
-        "scientific_name": "Epipremnum aureum",
+        "scientific_name": "",
         "water_style": "when_top_soil_dry",
         "water_interval_min_days": 7,
         "water_interval_max_days": 14,
@@ -30,7 +30,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "dracaena-trifasciata",
         "common_name": "Snake Plant",
-        "scientific_name": "Dracaena trifasciata",
+        "scientific_name": "",
         "water_style": "when_fully_dry",
         "water_interval_min_days": 14,
         "water_interval_max_days": 28,
@@ -51,7 +51,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "aloe-vera",
         "common_name": "Aloe Vera",
-        "scientific_name": "Aloe vera",
+        "scientific_name": "",
         "water_style": "when_fully_dry",
         "water_interval_min_days": 14,
         "water_interval_max_days": 21,
@@ -72,7 +72,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "spathiphyllum-wallisii",
         "common_name": "Peace Lily",
-        "scientific_name": "Spathiphyllum wallisii",
+        "scientific_name": "",
         "water_style": "keep_evenly_moist",
         "water_interval_min_days": 5,
         "water_interval_max_days": 10,
@@ -93,7 +93,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "ocimum-tenuiflorum",
         "common_name": "Tulsi",
-        "scientific_name": "Ocimum tenuiflorum",
+        "scientific_name": "",
         "water_style": "keep_evenly_moist",
         "water_interval_min_days": 3,
         "water_interval_max_days": 7,
@@ -114,7 +114,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "zamioculcas-zamiifolia",
         "common_name": "ZZ Plant",
-        "scientific_name": "Zamioculcas zamiifolia",
+        "scientific_name": "",
         "water_style": "when_fully_dry",
         "water_interval_min_days": 14,
         "water_interval_max_days": 28,
@@ -135,7 +135,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "ficus-elastica",
         "common_name": "Rubber Plant",
-        "scientific_name": "Ficus elastica",
+        "scientific_name": "",
         "water_style": "when_top_soil_dry",
         "water_interval_min_days": 7,
         "water_interval_max_days": 14,
@@ -156,7 +156,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "cactus",
         "common_name": "Cactus",
-        "scientific_name": "Cactaceae",
+        "scientific_name": "",
         "water_style": "when_fully_dry",
         "water_interval_min_days": 14,
         "water_interval_max_days": 28,
@@ -177,7 +177,7 @@ STARTER: list[dict[str, Any]] = [
     {
         "species_id": "chlorophytum-comosum",
         "common_name": "Spider Plant",
-        "scientific_name": "Chlorophytum comosum",
+        "scientific_name": "",
         "water_style": "when_top_soil_dry",
         "water_interval_min_days": 7,
         "water_interval_max_days": 12,
@@ -233,7 +233,7 @@ def match_species(store: Any, name: str, scientific: str) -> dict[str, Any] | No
     fallback = {
         "species_id": (scientific or name).lower().replace(" ", "-") or "unknown-plant",
         "common_name": name,
-        "scientific_name": scientific or name,
+        "scientific_name": "",
         "water_style": "when_top_soil_dry",
         "water_interval_min_days": 7,
         "water_interval_max_days": 14,

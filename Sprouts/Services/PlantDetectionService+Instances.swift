@@ -53,7 +53,6 @@ extension PlantDetectionService {
         return detections.map { detection in
             let match = hits.first { hit in
                 namesOverlap(detection.label, hit.commonName)
-                    || namesOverlap(detection.label, hit.scientificName)
             } ?? hits.first
             guard let match else {
                 return detection
@@ -64,15 +63,12 @@ extension PlantDetectionService {
 
     private func merged(_ detection: DetectedPlant, hit: IdentifyHit) -> DetectedPlant {
         var copy = detection
-        let resolved = CareGardenPlantMatcher.visibleGardenName(
-            common: hit.commonName,
-            scientific: hit.scientificName
-        )
+        let resolved = CareGardenPlantMatcher.visibleGardenName(common: hit.commonName)
         guard CareGardenPlantMatcher.isGenericName(resolved) == false else {
             return copy
         }
         copy.label = resolved
-        copy.scientificName = hit.scientificName
+        copy.scientificName = ""
         copy.confidence = max(detection.confidence, Float(hit.confidence))
         copy.source = hit.source
         return copy

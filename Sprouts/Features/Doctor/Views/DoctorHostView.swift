@@ -31,7 +31,7 @@ struct DoctorHostView: View {
         return CareGardenPlant(
             id: uuid,
             name: plant.name,
-            scientificName: plant.kind.rawValue,
+            scientificName: "",
             imageName: plant.artName,
             room: plant.spot,
             status: status,

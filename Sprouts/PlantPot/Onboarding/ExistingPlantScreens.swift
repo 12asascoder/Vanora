@@ -219,7 +219,7 @@ struct IdentifyView: View {
                 ChoiceRow(
                     artName: match.plant.artName,
                     title: match.plant.name,
-                    subtitle: match.plant.latinName,
+                    subtitle: match.plant.careLine,
                     isOn: match.id == selected?.id
                 ) {
                     MatchScore(confidence: match.confidence)
@@ -375,7 +375,7 @@ struct PlantSearchView: View {
                 ChoiceRow(
                     artName: plant.artName,
                     title: plant.name,
-                    subtitle: plant.latinName,
+                    subtitle: plant.careLine,
                     isOn: plant.id == selectedID
                 )
             }

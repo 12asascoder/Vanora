@@ -76,21 +76,17 @@ enum PlantIdentityAliases {
 enum PlantIdentityMatcher {
     static func catalogPlant(from detection: DetectedPlant, catalog: [CareCatalogPlant]) -> CareCatalogPlant {
         let label = PlantIdentityAliases.displayLabel(from: detection.label)
-        let scientific = PlantIdentityAliases.displayLabel(from: detection.scientificName)
         if let match = CareGardenPlantMatcher.catalogMatch(name: label, in: catalog)
-            ?? CareGardenPlantMatcher.catalogMatch(name: scientific, in: catalog)
-            ?? CareGardenPlantMatcher.catalogMatch(name: detection.label, in: catalog)
-            ?? CareGardenPlantMatcher.catalogMatch(name: detection.scientificName, in: catalog) {
-            return match
+            ?? CareGardenPlantMatcher.catalogMatch(name: detection.label, in: catalog) {
+            var copy = match
+            copy.scientificName = ""
+            return copy
         }
-        let name = CareGardenPlantMatcher.visibleGardenName(
-            common: label,
-            scientific: scientific
-        )
+        let name = CareGardenPlantMatcher.visibleGardenName(common: label)
         return CareCatalogPlant(
             id: UUID(),
             name: name,
-            scientificName: detection.scientificName.isEmpty ? scientific : detection.scientificName,
+            scientificName: "",
             imageName: "",
             tags: ["Identified"],
             suitability: Int((detection.confidence * 100).rounded()),

@@ -5,7 +5,6 @@ struct CatalogPlant: Identifiable, Hashable, Sendable {
     let id: String
     let kind: GardenPlantKind
     let name: String
-    let latinName: String
     let reason: String
     let careTags: [String]
     let difficulty: String
@@ -32,55 +31,55 @@ struct CatalogPlant: Identifiable, Hashable, Sendable {
 enum PlantCatalog {
     static let all: [CatalogPlant] = [
         CatalogPlant(
-            id: "snake", kind: .snakePlant, name: "Snake plant", latinName: "Dracaena trifasciata",
+            id: "snake", kind: .snakePlant, name: "Snake plant",
             reason: "Cleans indoor air and shrugs off Chennai heat.",
             careTags: ["Low to bright light", "Water every 2 weeks"], difficulty: "Easiest", baseFit: 94,
             goals: [.air, .easy, .decor], spaces: [.indoor, .balcony, .terrace, .outdoor]
         ),
         CatalogPlant(
-            id: "tulsi", kind: .tulsi, name: "Tulsi", latinName: "Ocimum tenuiflorum",
+            id: "tulsi", kind: .tulsi, name: "Tulsi",
             reason: "Healing herb that loves balcony sun.",
             careTags: ["Full sun", "Water every 2 days"], difficulty: "Easy", baseFit: 91,
             goals: [.healing, .edible], spaces: [.balcony, .terrace, .outdoor]
         ),
         CatalogPlant(
-            id: "tomato", kind: .tomato, name: "Cherry tomato", latinName: "Solanum lycopersicum",
+            id: "tomato", kind: .tomato, name: "Cherry tomato",
             reason: "Fruits for months in warm weather.",
             careTags: ["Full sun", "Feeds on banana tea"], difficulty: "Medium", baseFit: 86,
             goals: [.edible], spaces: [.balcony, .terrace, .outdoor]
         ),
         CatalogPlant(
-            id: "aloe", kind: .aloeVera, name: "Aloe vera", latinName: "Aloe barbadensis",
+            id: "aloe", kind: .aloeVera, name: "Aloe vera",
             reason: "Soothing gel, needs almost no water.",
             careTags: ["Full sun", "Water weekly"], difficulty: "Easiest", baseFit: 84,
             goals: [.healing, .easy], spaces: [.indoor, .balcony, .terrace, .outdoor]
         ),
         CatalogPlant(
-            id: "money", kind: .moneyPlant, name: "Money plant", latinName: "Epipremnum aureum",
+            id: "money", kind: .moneyPlant, name: "Money plant",
             reason: "Forgiving trailing leaves for shady corners.",
             careTags: ["Bright shade", "Water twice a week"], difficulty: "Easy", baseFit: 78,
             goals: [.air, .decor, .easy], spaces: [.indoor, .balcony]
         ),
         CatalogPlant(
-            id: "lily", kind: .peaceLily, name: "Peace lily", latinName: "Spathiphyllum wallisii",
+            id: "lily", kind: .peaceLily, name: "Peace lily",
             reason: "White blooms that droop to tell you they’re thirsty.",
             careTags: ["Bright shade", "Water weekly"], difficulty: "Easy", baseFit: 80,
             goals: [.flower, .air, .decor], spaces: [.indoor, .balcony]
         ),
         CatalogPlant(
-            id: "fern", kind: .fern, name: "Boston fern", latinName: "Nephrolepis exaltata",
+            id: "fern", kind: .fern, name: "Boston fern",
             reason: "Lush fronds for humid, shady corners.",
             careTags: ["Humid shade", "Keep soil moist"], difficulty: "Medium", baseFit: 76,
             goals: [.decor, .air], spaces: [.indoor, .balcony]
         ),
         CatalogPlant(
-            id: "philodendron", kind: .moneyPlant, name: "Heartleaf philodendron",
-            latinName: "Philodendron hederaceum", reason: "Heart-shaped leaves that trail happily indoors.",
+            id: "philodendron", kind: .moneyPlant, name: "Heartleaf plant",
+            reason: "Heart-shaped leaves that trail happily indoors.",
             careTags: ["Bright shade", "Water weekly"], difficulty: "Easy", baseFit: 70,
             goals: [.decor, .air], spaces: [.indoor], isSuggested: false
         ),
         CatalogPlant(
-            id: "arrowhead", kind: .fern, name: "Arrowhead plant", latinName: "Syngonium podophyllum",
+            id: "arrowhead", kind: .fern, name: "Arrowhead plant",
             reason: "Arrow-shaped leaves that change as they grow.",
             careTags: ["Bright shade", "Water weekly"], difficulty: "Easy", baseFit: 68,
             goals: [.decor], spaces: [.indoor], isSuggested: false
@@ -97,7 +96,7 @@ enum PlantCatalog {
         guard !text.isEmpty else {
             return all.filter(\.isSuggested)
         }
-        return all.filter { $0.name.lowercased().contains(text) || $0.latinName.lowercased().contains(text) }
+        return all.filter { $0.name.lowercased().contains(text) }
     }
 
     /// Suggestions ranked by goals, spaces and sun.

@@ -22,8 +22,7 @@ def _display_name(plant: dict[str, Any], species: dict[str, Any]) -> str:
     generic = {"", "plant", "plants", "this plant", "houseplant", "unknown"}
     nickname = str(plant.get("nickname") or "").strip()
     common = str(species.get("common_name") or "").strip()
-    scientific = str(species.get("scientific_name") or "").strip()
-    for candidate in (nickname, common, scientific):
+    for candidate in (nickname, common):
         if candidate.lower() not in generic:
             return candidate
     return "New buddy"

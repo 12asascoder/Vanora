@@ -21,7 +21,7 @@ These are the three pillars the website should lead with. Copy is taken from the
 ### Daily Care
 Never miss watering, pruning, or fertilising your plants with automated routines and custom care schedules.
 
-Preview card in the app: **Water Monstera Deliciosa** · Scheduled today • 250ml.
+Preview card in the app: **Water Monstera** · Scheduled today • 250ml.
 
 ### Plant Diagnosis
 Understand what may be wrong with your plant and get tailored recovery steps in seconds.
@@ -290,7 +290,7 @@ There is **no watering button on Garden**. Watering is a Home task.
 
 ### Plant detail (shared Home + Garden)
 - Display name
-- “Plant since May · {scientificName}”
+- “Plant since May ”
 - Hero photo + room capsule
 - Stats: **Next Drink**, **Ideal Temp**
 - Extra tasks with **Done**
@@ -611,22 +611,22 @@ Current legal URLs in the app point at Apple’s generic Terms, Privacy, and Sup
 
 Indoor:
 
-| Common | Scientific | Tags | Score | Summary |
-| --- | --- | --- | --- | --- |
-| Monstera | Swiss Cheese Plant | Bright indirect, Living room | 72 | A tropical plant with beautiful split leaves that thrives in bright, indirect light. |
-| Snake Plant | Sansevieria trifasciata | Low – bright, Bedroom | 92 | Loves Chennai heat, needs less water. |
-| Peace Lily | Spathiphyllum wallisii | Shade, Bedroom | 70 | Elegant white blooms and a great humidity booster. |
-| Money Plant | Pothos / Epipremnum aureum | Low Light, Living room | 68 | A tropical plant with beautiful split leaves that thrives in bright, indirect light. |
-| Areca Palm | Dypsis lutescens | Bright indirect, Living room | 88 | Lush, airy fronds for humid rooms. |
-| Cactus | Cactaceae / Opuntia | Full sun, Succulent, Balcony | 90 | A drought-loving succulent. Water rarely, keep in bright sun, and let the soil dry fully. |
+| Common | Tags | Score | Summary |
+| --- | --- | --- | --- |
+| Monstera | Bright indirect, Living room | 72 | A tropical plant with beautiful split leaves that thrives in bright, indirect light. |
+| Snake Plant | Low – bright, Bedroom | 92 | Loves Chennai heat, needs less water. |
+| Peace Lily | Shade, Bedroom | 70 | Elegant white blooms and a great humidity booster. |
+| Money Plant | Low Light, Living room | 68 | A tropical plant with beautiful split leaves that thrives in bright, indirect light. |
+| Areca Palm | Bright indirect, Living room | 88 | Lush, airy fronds for humid rooms. |
+| Cactus | Full sun, Succulent, Balcony | 90 | A drought-loving succulent. Water rarely, keep in bright sun, and let the soil dry fully. |
 
 Outdoor / sun:
 
-| Common | Scientific | Tags | Score | Summary |
-| --- | --- | --- | --- | --- |
-| Aloe Vera | Aloe barbadensis | Full sun, Balcony | 85 | Sun-lover, soothing gel, easy care. |
-| Baby Olive | Olea europaea | Full sun, Balcony | 66 | Mediterranean charm for a sunny balcony. |
-| Hibiscus | Hibiscus rosa-sinensis | Direct sun, Terrace | 79 | Big tropical blooms, loves warmth. |
+| Common | Tags | Score | Summary |
+| --- | --- | --- | --- |
+| Aloe Vera | Full sun, Balcony | 85 | Sun-lover, soothing gel, easy care. |
+| Baby Olive | Full sun, Balcony | 66 | Mediterranean charm for a sunny balcony. |
+| Hibiscus | Direct sun, Terrace | 79 | Big tropical blooms, loves warmth. |
 
 Purposes on each plant (for filters): air quality, edible, decorative, flowering.
 

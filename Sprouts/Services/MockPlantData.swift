@@ -51,7 +51,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "11111111-1111-1111-1111-111111111111",
                 name: "Monstera",
-                scientificName: "Swiss Cheese Plant",
+                scientificName: "",
                 imageName: "Monstera",
                 tags: ["Bright indirect", "Living room"],
                 score: 72,
@@ -63,7 +63,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "22222222-2222-2222-2222-222222222222",
                 name: "Snake Plant",
-                scientificName: "Sansevieria trifasciata",
+                scientificName: "",
                 imageName: "SnakePlant",
                 tags: ["Low – bright", "Bedroom"],
                 score: 92,
@@ -75,7 +75,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "33333333-3333-3333-3333-333333333333",
                 name: "Peace Lily",
-                scientificName: "Spathiphyllum wallisii",
+                scientificName: "",
                 imageName: "PeaceLily",
                 tags: ["Shade", "Bedroom"],
                 score: 70,
@@ -87,7 +87,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "55555555-5555-5555-5555-555555555555",
                 name: "Money Plant",
-                scientificName: "Pothos / Epipremnum aureum",
+                scientificName: "",
                 imageName: "MoneyPlant",
                 tags: ["Low Light", "Living room"],
                 score: 68,
@@ -104,7 +104,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "77777777-7777-7777-7777-777777777777",
                 name: "Areca Palm",
-                scientificName: "Dypsis lutescens",
+                scientificName: "",
                 imageName: "ArecaPalm",
                 tags: ["Bright indirect", "Living room"],
                 score: 88,
@@ -121,7 +121,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "44444444-4444-4444-4444-444444444444",
                 name: "Aloe Vera",
-                scientificName: "Aloe barbadensis",
+                scientificName: "",
                 imageName: "AloeVera",
                 tags: ["Full sun", "Balcony"],
                 score: 85,
@@ -133,7 +133,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "66666666-6666-6666-6666-666666666666",
                 name: "Baby Olive",
-                scientificName: "Olea europaea",
+                scientificName: "",
                 imageName: "BabyOlive",
                 tags: ["Full sun", "Balcony"],
                 score: 66,
@@ -145,7 +145,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "88888888-8888-8888-8888-888888888888",
                 name: "Hibiscus",
-                scientificName: "Hibiscus rosa-sinensis",
+                scientificName: "",
                 imageName: "Hibiscus",
                 tags: ["Direct sun", "Terrace"],
                 score: 79,
@@ -157,7 +157,7 @@ enum MockPlantData {
             CatalogSeed(
                 uuid: "99999999-9999-9999-9999-999999999999",
                 name: "Cactus",
-                scientificName: "Cactaceae / Opuntia",
+                scientificName: "",
                 imageName: "Cactus",
                 tags: ["Full sun", "Succulent", "Balcony"],
                 score: 90,
@@ -173,7 +173,7 @@ enum MockPlantData {
         [
             GardenSeed(
                 name: "Money Plant",
-                scientificName: "Pothos / Epipremnum aureum",
+                scientificName: "",
                 imageName: "MoneyPlant",
                 room: "Living room",
                 status: .attention,
@@ -181,7 +181,7 @@ enum MockPlantData {
             ),
             GardenSeed(
                 name: "Snake Plant",
-                scientificName: "Sansevieria trifasciata",
+                scientificName: "",
                 imageName: "SnakePlant",
                 room: "Bedroom",
                 status: .attention,
@@ -189,7 +189,7 @@ enum MockPlantData {
             ),
             GardenSeed(
                 name: "Baby Olive",
-                scientificName: "Olea europaea",
+                scientificName: "",
                 imageName: "BabyOlive",
                 room: "Balcony",
                 status: .healthy,
@@ -197,7 +197,7 @@ enum MockPlantData {
             ),
             GardenSeed(
                 name: "Peace Lily",
-                scientificName: "Spathiphyllum wallisii",
+                scientificName: "",
                 imageName: "PeaceLily",
                 room: "Balcony",
                 status: .healthy,
@@ -205,7 +205,7 @@ enum MockPlantData {
             ),
             GardenSeed(
                 name: "Monstera",
-                scientificName: "Swiss Cheese Plant",
+                scientificName: "",
                 imageName: "Monstera",
                 room: "Living room",
                 status: .healthy,
@@ -213,7 +213,7 @@ enum MockPlantData {
             ),
             GardenSeed(
                 name: "Aloe Vera",
-                scientificName: "Aloe barbadensis",
+                scientificName: "",
                 imageName: "AloeVera",
                 room: "Window",
                 status: .healthy,
