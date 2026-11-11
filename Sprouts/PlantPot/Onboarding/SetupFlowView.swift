@@ -87,9 +87,19 @@ struct SetupFlowView: View {
         case .onboarding:
             SplashView { path.append(.getStarted) }
         case .addPlant:
-            BeginChoiceView(app: app, session: session, navigation: navigation, canGoBack: false)
+            BeginChoiceView(
+                app: app,
+                session: session,
+                navigation: navigation,
+                onBack: navigation.back
+            )
         case .placement:
-            PlacementView(app: app, session: session, navigation: navigation, canGoBack: false)
+            PlacementView(
+                app: app,
+                session: session,
+                navigation: navigation,
+                canGoBack: true
+            )
         }
     }
 
@@ -99,7 +109,12 @@ struct SetupFlowView: View {
         case .getStarted, .name, .signIn, .location, .features:
             introDestination(route)
         case .begin:
-            BeginChoiceView(app: app, session: session, navigation: navigation, canGoBack: true)
+            BeginChoiceView(
+                app: app,
+                session: session,
+                navigation: navigation,
+                onBack: navigation.back
+            )
         case .goals, .spaces, .recommendations:
             discoverDestination(route)
         case .meetPlants, .camera, .identify, .search:
@@ -156,7 +171,14 @@ struct SetupFlowView: View {
     private var navigation: SetupNavigation {
         SetupNavigation(
             push: { path.append($0) },
-            back: { if !path.isEmpty { path.removeLast() } },
+            back: {
+                if path.isEmpty {
+                    // Root of add-plant / placement cover — leave the flow.
+                    onFinish(false)
+                } else {
+                    path.removeLast()
+                }
+            },
             popTo: { route in
                 if let index = path.lastIndex(of: route) {
                     path.removeSubrange((index + 1)...)

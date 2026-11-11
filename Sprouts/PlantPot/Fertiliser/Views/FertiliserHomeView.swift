@@ -45,9 +45,7 @@ struct FertiliserHomeView: View {
                 }
                 ForEach(store.activeBatches) { batch in
                     if let recipe = store.recipe(batch.recipeID) {
-                        Button {
-                            path.append(.preparation(batch.id))
-                        } label: {
+                        NavigationLink(value: FertiliserRoute.preparation(batch.id)) {
                             FertiliserBatchCard(
                                 recipe: recipe,
                                 note: store.nextAction(for: batch),
@@ -76,32 +74,27 @@ struct FertiliserHomeView: View {
                 .font(GardenFont.rounded(19))
                 .foregroundStyle(GardenPalette.ink)
             Spacer()
-            Button("See all") {
-                path.append(.explore)
-            }
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(GardenPalette.forest)
+            NavigationLink("See all", value: FertiliserRoute.explore)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(GardenPalette.forest)
         }
         .padding(.horizontal, 20)
     }
 
     private var recipeRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 12) {
-                ForEach(store.recipes.prefix(6)) { recipe in
-                    Button {
-                        path.append(.recipe(recipe.id))
-                    } label: {
-                        FertiliserMiniRecipeCard(recipe: recipe)
-                    }
-                    .buttonStyle(GardenPressStyle())
+        TabView {
+            ForEach(Array(store.recipes.prefix(6).enumerated()), id: \.element.id) { index, recipe in
+                NavigationLink(value: FertiliserRoute.recipe(recipe.id)) {
+                    FertiliserMiniRecipeCard(recipe: recipe)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 20)
                 }
+                .buttonStyle(GardenPressStyle())
+                .tag(index)
             }
-            .scrollTargetLayout()
-            .padding(.horizontal, 20)
-            .padding(.vertical, 2)
         }
-        .scrollTargetBehavior(.viewAligned)
+        .tabViewStyle(.page(indexDisplayMode: .automatic))
+        .frame(height: 168)
     }
 }
 

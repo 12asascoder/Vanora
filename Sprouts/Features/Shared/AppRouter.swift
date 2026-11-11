@@ -9,20 +9,28 @@ enum DoctorRoute: Hashable {
     case recovery
 }
 
+/// Value-based Doctor navigation path (native `NavigationStack` binding).
 @Observable
 final class AppRouter {
-    var doctorPath = NavigationPath()
+    var doctorPath: [DoctorRoute] = []
     var isShowingAddPlant = false
 
     func popDoctorToRoot() {
-        doctorPath = NavigationPath()
+        doctorPath.removeAll()
     }
 
     func setDoctor(_ routes: [DoctorRoute]) {
-        var path = NavigationPath()
-        for route in routes {
-            path.append(route)
+        doctorPath = routes
+    }
+
+    func pushDoctor(_ route: DoctorRoute) {
+        doctorPath.append(route)
+    }
+
+    func popDoctor() {
+        guard doctorPath.isEmpty == false else {
+            return
         }
-        doctorPath = path
+        doctorPath.removeLast()
     }
 }

@@ -195,9 +195,7 @@ final class DoctorViewModel {
     }
 
     func goBack(router: AppRouter) {
-        if router.doctorPath.isEmpty == false {
-            router.doctorPath.removeLast()
-        }
+        router.popDoctor()
     }
 
     func returnToDoctorHub(router: AppRouter) {

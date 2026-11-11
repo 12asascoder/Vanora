@@ -7,10 +7,11 @@ struct BeginChoiceView: View {
     let app: AppModel
     let session: SetupSession
     let navigation: SetupNavigation
-    let canGoBack: Bool
+    /// Dismisses this screen (pops onboarding, or closes the add-plant cover).
+    var onBack: (() -> Void)?
 
     var body: some View {
-        SetupScaffold(onBack: canGoBack ? navigation.back : nil, headerHeight: 210, contentTop: 176) {
+        SetupScaffold(onBack: onBack, headerHeight: 210, contentTop: 176) {
             SetupGardenHeader(focus: ScenePoint(xUnits: 40, yUnits: 52), unit: 5.4)
         } content: {
             Text("Your garden is ready to plant")
