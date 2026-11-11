@@ -5,6 +5,9 @@ import Foundation
 /// Potted plants (money plant and peace lily kept indoors, by a window or on a balcony) sit
 /// beside the cottage. Everything else is planted in the four raised beds.
 enum GardenSlots {
+    /// Single bed beside the clinic shed in the illustrated garden.
+    static let clinic = ScenePoint(xUnits: 21, yUnits: 134.9)
+
     /// Pots along the cottage path.
     static let potted: [ScenePoint] = [
         ScenePoint(xUnits: 32, yUnits: 61.5),

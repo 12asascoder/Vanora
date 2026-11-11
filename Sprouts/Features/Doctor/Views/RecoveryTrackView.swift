@@ -22,14 +22,19 @@ struct RecoveryTrackView: View {
                     task: task,
                     stepIndex: stepIndex(of: task, in: track),
                     onClose: closeTask,
-                    onMarkDone: { mark(task.id) },
-                    onSkip: closeTask
+                    onMarkDone: { mark(task.id) }
                 )
                 .id(task.id)
+                .transition(.asymmetric(
+                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                    removal: .move(edge: .leading).combined(with: .opacity)
+                ))
             } else {
                 planScreen
+                    .transition(.opacity)
             }
         }
+        .animation(.spring(response: 0.45, dampingFraction: 0.86), value: activeTaskID)
         .sheet(isPresented: $showDayComplete) {
             if let track {
                 RecoveryDaySheet(

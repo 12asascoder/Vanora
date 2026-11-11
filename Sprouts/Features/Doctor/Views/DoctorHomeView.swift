@@ -2,6 +2,7 @@ import PhotosUI
 import SwiftUI
 
 struct DoctorHomeView: View {
+    let app: AppModel
     @Bindable var store: AppStore
     @Bindable var router: AppRouter
     @Bindable var model: DoctorViewModel
@@ -37,7 +38,7 @@ struct DoctorHomeView: View {
                 filter: $historyFilter,
                 onOpen: { item in
                     showFullHistory = false
-                    Task { await model.openRecent(item, store: store, router: router) }
+                    Task { await model.openRecent(item, app: app, store: store, router: router) }
                 }
             )
             .presentationDetents([.large])
@@ -63,19 +64,17 @@ struct DoctorHomeView: View {
     }
 
     private var clinicPlants: [GardenPlant] {
-        [
-            GardenPlant(
-                id: "clinic-lily",
-                name: "Peace lily",
-                kind: .peaceLily,
-                health: .recovering,
-                spot: "Plant clinic",
-                base: ScenePoint(xUnits: 21, yUnits: 134.9),
-                tagY: 122,
-                isPotted: true,
-                clinicDay: 1
-            )
-        ]
+        let recovering = app.plants.filter(\.isInClinic)
+        if recovering.isEmpty {
+            return []
+        }
+        return recovering.prefix(1).map { plant in
+            var shown = plant
+            shown.base = GardenSlots.clinic
+            shown.tagY = GardenSlots.clinic.yUnits - 12.5 * shown.scale - 0.5
+            shown.spot = "Plant clinic"
+            return shown
+        }
     }
 
     private var sheetContent: some View {
@@ -123,7 +122,7 @@ struct DoctorHomeView: View {
                 ForEach(recovering.prefix(3)) { item in
                     DoctorHomeRecoveryRow(item: item)
                         .onTapGesture {
-                            Task { await model.openRecent(item, store: store, router: router) }
+                            Task { await model.openRecent(item, app: app, store: store, router: router) }
                         }
                 }
             }
@@ -166,7 +165,7 @@ struct DoctorHomeView: View {
             ForEach(model.recent.prefix(3)) { item in
                 DoctorHomeDiagnosisRow(item: item)
                     .onTapGesture {
-                        Task { await model.openRecent(item, store: store, router: router) }
+                        Task { await model.openRecent(item, app: app, store: store, router: router) }
                     }
             }
 
@@ -202,5 +201,10 @@ struct DoctorHomeView: View {
 }
 
 #Preview {
-    DoctorHomeView(store: .preview, router: AppRouter(), model: DoctorViewModel())
+    DoctorHomeView(
+        app: AppModel(storageURL: nil),
+        store: .preview,
+        router: AppRouter(),
+        model: DoctorViewModel()
+    )
 }

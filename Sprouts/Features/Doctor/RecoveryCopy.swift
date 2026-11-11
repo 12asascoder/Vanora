@@ -65,6 +65,24 @@ enum RecoveryCopy {
         return "Steady daily care keeps infection from spreading while new growth recovers."
     }
 
+    /// Which looping demo illustration to show for a recovery step.
+    static func demoKind(for task: RecoveryTask) -> RecoveryDemoKind {
+        let title = task.title.lowercased()
+        if title.contains("photo") || title.contains("check-in") || title.contains("check in") {
+            return .photo
+        }
+        if title.contains("water") || title.contains("mist") || title.contains("dry") {
+            return .water
+        }
+        if title.contains("air") || title.contains("thin") || title.contains("space") || title.contains("stake") {
+            return .airflow
+        }
+        if title.contains("cut") || title.contains("remove") || title.contains("clean") || title.contains("snip") {
+            return .remove
+        }
+        return .inspect
+    }
+
     static func recoveryEstimate(days: Int) -> String {
         "About \(max(days, 1)) days to recover"
     }

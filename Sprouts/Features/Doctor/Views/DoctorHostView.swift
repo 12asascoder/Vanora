@@ -8,11 +8,17 @@ struct DoctorHostView: View {
     @State private var store = AppStore(inMemory: true)
 
     var body: some View {
-        DoctorStack(store: store, router: router)
+        DoctorStack(app: app, store: store, router: router)
             .onAppear { syncFromApp() }
-            .onChange(of: app.plants.map(\.id)) { _, _ in
+            .onChange(of: plantSyncSignature) { _, _ in
                 syncFromApp()
             }
+    }
+
+    private var plantSyncSignature: [String] {
+        app.plants.map {
+            "\($0.id)|\($0.name)|\($0.health.rawValue)|\($0.clinicDay ?? -1)|\($0.spot)"
+        }
     }
 
     private func syncFromApp() {
@@ -27,9 +33,8 @@ struct DoctorHostView: View {
 
     private static func carePlant(from plant: GardenPlant) -> CareGardenPlant {
         let status: PlantHealthStatus = plant.health == .thriving ? .healthy : .attention
-        let uuid = UUID(uuidString: plant.id) ?? uuidFromStableString(plant.id)
         return CareGardenPlant(
-            id: uuid,
+            id: GardenClinicSync.careUUID(for: plant.id),
             name: plant.name,
             scientificName: "",
             imageName: plant.artName,
@@ -56,18 +61,5 @@ struct DoctorHostView: View {
             needsMist: false,
             photoData: nil
         )
-    }
-
-    private static func uuidFromStableString(_ value: String) -> UUID {
-        var hasher = Hasher()
-        hasher.combine(value)
-        let hash = UInt64(bitPattern: Int64(hasher.finalize()))
-        let bytes = withUnsafeBytes(of: hash) { Data($0) }
-        var uuidBytes = [UInt8](repeating: 0, count: 16)
-        for index in 0..<min(8, bytes.count) {
-            uuidBytes[index] = bytes[index]
-            uuidBytes[index + 8] = bytes[index]
-        }
-        return NSUUID(uuidBytes: uuidBytes) as UUID
     }
 }

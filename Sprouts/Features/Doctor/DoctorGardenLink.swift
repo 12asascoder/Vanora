@@ -25,11 +25,35 @@ extension DoctorViewModel {
         gardenLink = .suggestAdd(CareGardenPlantMatcher.displayName(from: detectedName))
     }
 
-    func addDetectedToGarden(store: AppStore) {
-        let plant = store.addDetectedPlant(named: detectedName)
+    func addDetectedToGarden(app: AppModel, store: AppStore) {
+        guard let planted = app.addDiagnosedPlant(named: detectedName) else {
+            return
+        }
+        store.plants = app.plants.map { plant in
+            CareGardenPlant(
+                id: GardenClinicSync.careUUID(for: plant.id),
+                name: plant.name,
+                scientificName: "",
+                imageName: plant.artName,
+                room: plant.spot,
+                status: plant.health == .thriving ? .healthy : .attention,
+                tags: [plant.health.title],
+                suitability: 80,
+                care: MockPlantData.defaultCare,
+                isSelected: plant.id == planted.id,
+                isWishlisted: false,
+                lastWatered: plant.lastWatered,
+                lastWateredKnown: true,
+                needsMist: false,
+                photoData: nil
+            )
+        }
         gardenPlants = store.plants
-        selectedPlantID = plant.id
-        gardenLink = .linked(plant)
+        let careID = GardenClinicSync.careUUID(for: planted.id)
+        selectedPlantID = careID
+        if let linked = store.plants.first(where: { $0.id == careID }) {
+            gardenLink = .linked(linked)
+        }
         declinedGardenAdd = false
         gardenPromptHandled = true
     }
@@ -58,11 +82,19 @@ extension DoctorViewModel {
         gardenLink = .skipped
     }
 
-    func refreshLinkedName(from diagnosis: Diagnosis, store: AppStore) {
+    func refreshLinkedName(from diagnosis: Diagnosis, app: AppModel, store: AppStore) {
         guard let selectedPlantID, diagnosis.isUnsure == false else {
             return
         }
-        store.renamePlant(id: selectedPlantID, to: diagnosis.plantName)
+        let name = CareGardenPlantMatcher.gardenName(from: diagnosis.plantName)
+        if let gardenID = GardenClinicSync.gardenID(
+            for: selectedPlantID,
+            plantName: name,
+            in: app
+        ) {
+            app.renamePlant(gardenID, to: name)
+        }
+        store.renamePlant(id: selectedPlantID, to: name)
         gardenPlants = store.plants
         if let plant = gardenPlants.first(where: { $0.id == selectedPlantID }) {
             gardenLink = .linked(plant)

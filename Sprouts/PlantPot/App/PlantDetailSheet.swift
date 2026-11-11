@@ -7,6 +7,7 @@ struct PlantDetailSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var confirmsRemoval = false
+    @State private var wateredJustNow = false
 
     private var plant: GardenPlant? { app.plants.first { $0.id == plantID } }
 
@@ -53,12 +54,30 @@ struct PlantDetailSheet: View {
                     ProfileDivider()
                     detailRow("Next", value: plant.nextCare, symbol: "calendar")
                 }
-                Button {
-                    app.water(plant.id)
-                } label: {
-                    Label("I watered it today", systemImage: "drop.fill")
+                if plant.isInClinic {
+                    ProfileCard {
+                        detailRow(
+                            "Clinic",
+                            value: "Day \(plant.clinicDay ?? 1) · recovering",
+                            symbol: "cross.case"
+                        )
+                    }
+                } else if wateredJustNow {
+                    SetupNotice(
+                        symbol: "checkmark.circle.fill",
+                        text: Text("Watered today. Next care is updated in your garden."),
+                        tone: .success
+                    )
+                } else {
+                    Button {
+                        app.water(plant.id)
+                        wateredJustNow = true
+                        Haptics.success()
+                    } label: {
+                        Label("I watered it today", systemImage: "drop.fill")
+                    }
+                    .buttonStyle(SetupButtonStyle())
                 }
-                .buttonStyle(SetupButtonStyle())
                 Button("Remove from my garden") {
                     confirmsRemoval = true
                 }

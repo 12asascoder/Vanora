@@ -1,7 +1,7 @@
 import Foundation
 
 extension DoctorViewModel {
-    func markStepDone(_ id: UUID, store: AppStore) {
+    func markStepDone(_ id: UUID, app: AppModel, store: AppStore) {
         guard var track else {
             return
         }
@@ -9,18 +9,18 @@ extension DoctorViewModel {
             return
         }
         if track.tasks[index].isDone {
-            persist(track, store: store)
+            persist(track, app: app, store: store)
             return
         }
         track.tasks[index].isDone = true
         track.tasks[index].when = "Done"
         track.doneCount = track.tasks.filter(\.isDone).count
         track.experiencePoints += 5
-        persist(track, store: store)
+        persist(track, app: app, store: store)
         Haptics.success()
     }
 
-    func finishCurrentDay(store: AppStore) {
+    func finishCurrentDay(app: AppModel, store: AppStore) {
         guard var track else {
             return
         }
@@ -32,12 +32,17 @@ extension DoctorViewModel {
         for index in track.tasks.indices where track.tasks[index].day == track.day {
             track.tasks[index].when = "Today"
         }
-        persist(track, store: store)
+        persist(track, app: app, store: store)
         Haptics.success()
     }
 
     @discardableResult
-    func updateCondition(_ condition: RecoveryCondition, note: String, store: AppStore) -> ConditionOutcome {
+    func updateCondition(
+        _ condition: RecoveryCondition,
+        note: String,
+        app: AppModel,
+        store: AppStore
+    ) -> ConditionOutcome {
         guard var track else {
             return ConditionOutcome(previous: .moderate, current: .moderate, gainedPoints: 0)
         }
@@ -64,7 +69,7 @@ extension DoctorViewModel {
                 at: 0
             )
         }
-        persist(track, store: store)
+        persist(track, app: app, store: store)
         Haptics.success()
         return ConditionOutcome(previous: previous, current: track.level, gainedPoints: gainedPoints)
     }
@@ -80,11 +85,12 @@ extension DoctorViewModel {
         return order[max(index - 1, 0)]
     }
 
-    private func persist(_ track: RecoveryTrack, store: AppStore) {
+    private func persist(_ track: RecoveryTrack, app: AppModel, store: AppStore) {
         self.track = track
         recent = RecentDiagnosesStore.withTrack(track, onto: recent)
         RecentDiagnosesStore.save(recent)
-        if track.statusLabel == "Protocol complete" {
+        GardenClinicSync.syncTrack(track, to: app)
+        if track.statusLabel == "Protocol complete" || track.level == .strong {
             store.markRecovered(plantName: track.plantName)
         }
     }

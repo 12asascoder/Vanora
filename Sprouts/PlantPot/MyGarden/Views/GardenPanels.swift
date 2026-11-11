@@ -108,6 +108,7 @@ struct GardenPlantThumbnail: View {
 /// Appears when a plant is tapped: its care summary and the next thing to do.
 struct GardenSelectionCard: View {
     let plant: GardenPlant
+    var careLogged = false
     let onClose: () -> Void
     let onPrimary: () -> Void
     let onView: () -> Void
@@ -120,9 +121,10 @@ struct GardenSelectionCard: View {
                     Text(plant.name)
                         .font(GardenFont.rounded(17))
                         .foregroundStyle(GardenPalette.ink)
-                    Text(plant.careSummary)
+                    Text(careLogged ? "Watered today · looking good" : plant.careSummary)
                         .font(.system(size: 13))
-                        .foregroundStyle(GardenPalette.inkSecondary)
+                        .foregroundStyle(careLogged ? GardenPalette.okInk : GardenPalette.inkSecondary)
+                        .contentTransition(.opacity)
                 }
                 Spacer(minLength: 8)
                 Button(action: onClose) {
@@ -136,15 +138,29 @@ struct GardenSelectionCard: View {
                 .buttonStyle(GardenPressStyle())
                 .accessibilityLabel("Close")
             }
-            HStack(spacing: 8) {
-                Button(plant.primaryActionTitle, action: onPrimary)
-                    .buttonStyle(GardenCardButtonStyle(isProminent: plant.health != .thriving))
-                Button("View plant", action: onView)
-                    .buttonStyle(GardenCardButtonStyle(isProminent: false))
+            if careLogged {
+                Label("Care logged", systemImage: "checkmark.circle.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(GardenPalette.okInk)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(GardenPalette.okSoft)
+                    )
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+            } else {
+                HStack(spacing: 8) {
+                    Button(plant.primaryActionTitle, action: onPrimary)
+                        .buttonStyle(GardenCardButtonStyle(isProminent: true))
+                    Button("View plant", action: onView)
+                        .buttonStyle(GardenCardButtonStyle(isProminent: false))
+                }
             }
         }
         .padding(12)
         .gardenCardSurface()
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: careLogged)
     }
 }
 

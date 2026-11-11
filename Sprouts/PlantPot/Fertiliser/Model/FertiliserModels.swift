@@ -115,6 +115,42 @@ struct FertiliserRecipe: Identifiable, Hashable, Sendable {
     var usage: [RecipeUsage]
 
     var summary: String { "\(readyIn) · \(steps.count) steps · \(effort)" }
+
+    /// Short ingredient line for home explore cards.
+    var cardTeaser: String {
+        switch id {
+        case "compost":
+            return "Veg peels, tea leaves, eggshells"
+        case "leaf":
+            return "Dry leaves, bag, a little water"
+        case "vermi":
+            return "Red wigglers, scraps, bedding"
+        case "vermiwash":
+            return "Worm bin, tray, clean water"
+        case "banana":
+            return "Banana peels, jar, water"
+        case "eggshell":
+            return "Clean shells, tray, jar"
+        case "rice":
+            return "Rice rinse water, bottle"
+        case "onion":
+            return "Onion peels, jar, water"
+        default:
+            return needs.prefix(3).joined(separator: ", ")
+        }
+    }
+
+    /// Difficulty chip on home explore cards.
+    var difficultyLabel: String {
+        switch effort.lowercased() {
+        case "easy", "easiest":
+            return "Beginner"
+        case "medium":
+            return "Intermediate"
+        default:
+            return effort
+        }
+    }
 }
 
 // MARK: - Batch

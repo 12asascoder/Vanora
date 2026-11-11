@@ -72,6 +72,12 @@ struct GardenPlant: Identifiable, Hashable, Codable, Sendable {
     var isPotted = false
     /// Day of the recovery plan while the plant rests in the plant clinic.
     var clinicDay: Int?
+    /// Spot / pose before the plant moved into the clinic (restored on recovery).
+    var homeSpot: String?
+    var homeBase: ScenePoint?
+    var homeTagY: Double?
+    var homeScale: Double?
+    var homeIsPotted: Bool?
     /// The catalogue entry this plant was added from.
     var catalogID = ""
     var waterEveryDays = 4

@@ -100,6 +100,8 @@ struct RecoveryTrack: Hashable, Codable {
     var level: RecoveryLevel = .moderate
     var unlockedDay: Int = 1
     var lastCondition: RecoveryCondition?
+    /// My Garden plant id this plan is healing (`GardenPlant.id`).
+    var linkedPlantID: String?
 
     var hasLoggedToday: Bool {
         guard let lastLogDate else {

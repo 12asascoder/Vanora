@@ -108,7 +108,7 @@ final class DoctorViewModel {
         }
     }
 
-    func analyse(store: AppStore, router: AppRouter) async {
+    func analyse(app: AppModel, store: AppStore, router: AppRouter) async {
         failureMessage = ""
         phase = .analysing
         router.setDoctor([.detected, .analysing])
@@ -134,7 +134,7 @@ final class DoctorViewModel {
         diagnosis = result
         if result.isUnsure == false {
             rememberDiagnosis(result)
-            refreshLinkedName(from: result, store: store)
+            refreshLinkedName(from: result, app: app, store: store)
         }
         phase = .result
         Haptics.success()
@@ -148,13 +148,13 @@ final class DoctorViewModel {
         Haptics.tap()
     }
 
-    func startPlan(store: AppStore, router: AppRouter) async {
+    func startPlan(app: AppModel, store: AppStore, router: AppRouter) async {
         guard let diagnosis, diagnosis.isUnsure == false else {
             failureMessage = "Not sure yet. Take a clearer photo before starting a plan."
             phase = .failed
             return
         }
-        presentStarted(LocalRecoveryBuilder.track(from: diagnosis), router: router)
+        presentStarted(LocalRecoveryBuilder.track(from: diagnosis), app: app, router: router)
     }
 
     func openTrack(router: AppRouter) {
@@ -166,23 +166,76 @@ final class DoctorViewModel {
     }
 
     @MainActor
-    func openRecent(_ summary: DiagnosisSummary, store: AppStore, router: AppRouter) async {
+    func openRecent(_ summary: DiagnosisSummary, app: AppModel, store: AppStore, router: AppRouter) async {
         Haptics.tap()
         failureMessage = ""
         recentError = nil
 
         if let saved = summary.track {
-            presentTrack(saved, for: summary, router: router)
+            presentTrack(saved, for: summary, app: app, router: router)
             return
         }
 
         if let savedDiagnosis = summary.diagnosis, savedDiagnosis.isUnsure == false {
             diagnosis = savedDiagnosis
-            presentTrack(LocalRecoveryBuilder.track(from: savedDiagnosis), for: summary, router: router)
+            presentTrack(
+                LocalRecoveryBuilder.track(from: savedDiagnosis),
+                for: summary,
+                app: app,
+                router: router
+            )
             return
         }
 
-        presentTrack(LocalRecoveryBuilder.track(from: summary), for: summary, router: router)
+        presentTrack(LocalRecoveryBuilder.track(from: summary), for: summary, app: app, router: router)
+    }
+
+    @MainActor
+    func openClinicPlant(id: String, app: AppModel, store: AppStore, router: AppRouter) async {
+        let plant = app.plants.first { $0.id == id }
+        let name = plant?.name ?? ""
+        if let match = recent.first(where: { item in
+            guard DoctorHomeStatus.isRecovering(item) else {
+                return false
+            }
+            if item.track?.linkedPlantID == id {
+                return true
+            }
+            guard name.isEmpty == false, item.plantName.isEmpty == false else {
+                return false
+            }
+            return item.plantName.localizedCaseInsensitiveContains(name)
+                || name.localizedCaseInsensitiveContains(item.plantName)
+        }) {
+            await openRecent(match, app: app, store: store, router: router)
+            return
+        }
+        guard let plant else {
+            return
+        }
+        var draft = LocalRecoveryBuilder.track(
+            from: DiagnosisSummary(
+                id: UUID(),
+                plantName: plant.name,
+                issue: "Recovery check-in",
+                status: "In recovery"
+            )
+        )
+        draft.linkedPlantID = plant.id
+        draft.day = plant.clinicDay ?? 1
+        draft.unlockedDay = max(draft.day, 1)
+        presentTrack(
+            draft,
+            for: DiagnosisSummary(
+                id: UUID(),
+                plantName: plant.name,
+                issue: "Recovery check-in",
+                status: "In recovery",
+                track: draft
+            ),
+            app: app,
+            router: router
+        )
     }
 
     func scanAnother(router: AppRouter) {

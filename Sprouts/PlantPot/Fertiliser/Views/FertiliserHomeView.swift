@@ -74,27 +74,44 @@ struct FertiliserHomeView: View {
                 .font(GardenFont.rounded(19))
                 .foregroundStyle(GardenPalette.ink)
             Spacer()
-            NavigationLink("See all", value: FertiliserRoute.explore)
+            NavigationLink(value: FertiliserRoute.explore) {
+                HStack(spacing: 2) {
+                    Text("See all")
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                }
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(GardenPalette.forest)
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 20)
     }
 
     private var recipeRow: some View {
-        TabView {
-            ForEach(Array(store.recipes.prefix(6).enumerated()), id: \.element.id) { index, recipe in
-                NavigationLink(value: FertiliserRoute.recipe(recipe.id)) {
-                    FertiliserMiniRecipeCard(recipe: recipe)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 20)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(featuredRecipes) { recipe in
+                    FertiliserExploreRecipeCard(
+                        recipe: recipe,
+                        onOpen: { path.append(.recipe(recipe.id)) },
+                        onStart: {
+                            let batchID = store.startBatch(of: recipe)
+                            path.append(.preparation(batchID))
+                        }
+                    )
                 }
-                .buttonStyle(GardenPressStyle())
-                .tag(index)
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 2)
         }
-        .tabViewStyle(.page(indexDisplayMode: .automatic))
-        .frame(height: 168)
+    }
+
+    /// Home strip leads with kitchen compost to match the explore card design.
+    private var featuredRecipes: [FertiliserRecipe] {
+        let preferred = ["compost", "banana", "vermi", "eggshell", "leaf", "onion"]
+        let picked = preferred.compactMap { id in store.recipes.first { $0.id == id } }
+        return picked.isEmpty ? Array(store.recipes.prefix(6)) : picked
     }
 }
 
@@ -201,37 +218,86 @@ struct FertiliserProgressBar: View {
     }
 }
 
-/// Small recipe card for the home row.
-struct FertiliserMiniRecipeCard: View {
+/// Explore recipe card on Fertiliser home: art, difficulty, teaser, time and Start.
+struct FertiliserExploreRecipeCard: View {
     let recipe: FertiliserRecipe
+    var onOpen: () -> Void
+    var onStart: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                RecipeBackdrop(tint: recipe.tint)
-                RecipeArtView(art: recipe.art)
+            Button(action: onOpen) {
+                ZStack(alignment: .topLeading) {
+                    RecipeBackdrop(tint: recipe.tint)
+                    RecipeArtView(art: recipe.art)
+                        .padding(.horizontal, 10)
+                        .padding(.top, 28)
+                        .padding(.bottom, 8)
+                    Text(recipe.difficultyLabel)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(GardenPalette.ink)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(GardenPalette.surface))
+                        .padding(12)
+                }
+                .frame(height: 148)
+                .frame(maxWidth: .infinity)
             }
-            .frame(height: 120)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(recipe.name)
-                    .font(GardenFont.rounded(16))
-                    .foregroundStyle(GardenPalette.ink)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(recipe.readyIn)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(GardenPalette.inkTertiary)
+            .buttonStyle(.plain)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Button(action: onOpen) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(recipe.name)
+                            .font(GardenFont.rounded(17))
+                            .foregroundStyle(GardenPalette.ink)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        Text(recipe.cardTeaser)
+                            .font(.system(size: 13))
+                            .foregroundStyle(GardenPalette.inkTertiary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+
+                Spacer(minLength: 8)
+
+                HStack(alignment: .center, spacing: 8) {
+                    Label(recipe.readyIn, systemImage: "clock")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(GardenPalette.inkSecondary)
+                        .labelStyle(.titleAndIcon)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Button("Start", action: onStart)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(GardenPalette.surface)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(GardenPalette.forest))
+                        .buttonStyle(.plain)
+                }
             }
             .padding(.horizontal, 14)
             .padding(.top, 12)
             .padding(.bottom, 14)
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
+            .background(GardenPalette.surface)
         }
-        .frame(width: 168, height: 196)
+        .frame(width: 196, height: 278)
         .background(GardenPalette.surface)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(GardenPalette.border, lineWidth: 1))
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(GardenPalette.border, lineWidth: 1)
+        )
+        .shadow(color: GardenPalette.shadow.opacity(0.08), radius: 10, y: 4)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(recipe.name), \(recipe.difficultyLabel), ready in \(recipe.readyIn)")
+        .accessibilityHint("Opens the recipe. Start begins a batch.")
     }
 }

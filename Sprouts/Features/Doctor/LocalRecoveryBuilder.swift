@@ -15,6 +15,15 @@ enum LocalRecoveryBuilder {
     }
 
     static func prepared(_ incoming: RecoveryTrack) -> RecoveryTrack {
+        // Keep an in-progress / restored plan intact (including garden link).
+        if incoming.day > 1 || incoming.doneCount > 0 || incoming.tasks.contains(where: { $0.day > 1 }) {
+            var kept = incoming
+            kept.plantName = CareGardenPlantMatcher.displayName(from: incoming.plantName)
+            kept.totalDays = max(incoming.totalDays, 1)
+            kept.unlockedDay = max(incoming.unlockedDay, incoming.day, 1)
+            kept.totalTasks = max(incoming.totalTasks, incoming.tasks.count)
+            return kept
+        }
         let unique = uniqueSteps(incoming.tasks)
         let source = unique.isEmpty ? incoming.tasks : unique
         let days = max(incoming.totalDays, 1)
@@ -48,7 +57,8 @@ enum LocalRecoveryBuilder {
             issue: incoming.issue,
             experiencePoints: max(incoming.experiencePoints, 20),
             level: incoming.level,
-            unlockedDay: 1
+            unlockedDay: 1,
+            linkedPlantID: incoming.linkedPlantID
         )
     }
 

@@ -21,6 +21,8 @@ struct MyGardenView: View {
     @Bindable var model: MyGardenViewModel
     private let actions: MyGardenActions
     private let bottomClearance: CGFloat
+    @State private var careLoggedPlantID: String?
+    @State private var careLogTask: Task<Void, Never>?
 
     init(
         model: MyGardenViewModel = MyGardenViewModel(),
@@ -88,9 +90,13 @@ struct MyGardenView: View {
                 } else if let plant = model.selectedPlant {
                     GardenSelectionCard(
                         plant: plant,
+                        careLogged: careLoggedPlantID == plant.id,
                         onClose: { clearSelection() },
-                        onPrimary: { actions.performCare(plant) },
-                        onView: { actions.openPlant(plant) }
+                        onPrimary: { handlePrimaryCare(for: plant) },
+                        onView: {
+                            clearSelection()
+                            actions.openPlant(plant)
+                        }
                     )
                     .id(plant.id)
                 } else if model.showsLegend {
@@ -109,17 +115,42 @@ struct MyGardenView: View {
     // MARK: - Intents
 
     private func select(_ plant: GardenPlant) {
+        careLogTask?.cancel()
+        careLoggedPlantID = nil
         withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
             model.select(plant)
         }
     }
 
     private func clearSelection() {
+        careLogTask?.cancel()
+        careLoggedPlantID = nil
         guard model.selectedPlantID != nil else {
             return
         }
         withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
             model.clearSelection()
+        }
+    }
+
+    private func handlePrimaryCare(for plant: GardenPlant) {
+        if plant.isInClinic || plant.health == .recovering {
+            clearSelection()
+            actions.performCare(plant)
+            return
+        }
+        actions.performCare(plant)
+        Haptics.success()
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            careLoggedPlantID = plant.id
+        }
+        careLogTask?.cancel()
+        careLogTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1_000))
+            guard !Task.isCancelled, careLoggedPlantID == plant.id else {
+                return
+            }
+            clearSelection()
         }
     }
 }

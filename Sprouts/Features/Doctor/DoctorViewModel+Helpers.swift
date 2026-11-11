@@ -19,9 +19,16 @@ extension DoctorViewModel {
         ScreenStatus(isLoading: isLoadingRecent, errorMessage: recentError)
     }
 
-    func presentStarted(_ plan: RecoveryTrack, router: AppRouter) {
-        track = plan
-        recent = RecentDiagnosesStore.withTrack(plan, onto: recent)
+    func presentStarted(_ plan: RecoveryTrack, app: AppModel, router: AppRouter) {
+        var linked = plan
+        linked.linkedPlantID = GardenClinicSync.beginRecovery(
+            app: app,
+            carePlantID: selectedPlantID,
+            plantName: plan.plantName,
+            day: plan.day
+        ) ?? plan.linkedPlantID
+        track = linked
+        recent = RecentDiagnosesStore.withTrack(linked, onto: recent)
         RecentDiagnosesStore.save(recent)
         phase = .tracking
         router.setDoctor([.diagnosis, .recovery])
@@ -29,8 +36,16 @@ extension DoctorViewModel {
     }
 
     @MainActor
-    func presentTrack(_ plan: RecoveryTrack, for summary: DiagnosisSummary, router: AppRouter) {
-        let ready = LocalRecoveryBuilder.prepared(plan)
+    func presentTrack(_ plan: RecoveryTrack, for summary: DiagnosisSummary, app: AppModel, router: AppRouter) {
+        var ready = LocalRecoveryBuilder.prepared(plan)
+        if ready.linkedPlantID == nil {
+            ready.linkedPlantID = GardenClinicSync.gardenID(
+                for: selectedPlantID,
+                plantName: ready.plantName.isEmpty ? summary.plantName : ready.plantName,
+                in: app
+            )
+        }
+        GardenClinicSync.syncTrack(ready, to: app)
         track = ready
         if let index = recent.firstIndex(where: { $0.id == summary.id }) {
             recent[index].track = ready

@@ -152,7 +152,14 @@ extension AppModel {
         case .fertiliser(let batchID):
             fertiliser.completeCurrentStep(of: batchID)
             return nil
-        case .checkIn, .storm:
+        case .checkIn(let plantID):
+            if let index = garden.plants.firstIndex(where: { $0.id == plantID }),
+               let day = garden.plants[index].clinicDay {
+                garden.plants[index].health = .recovering
+                garden.plants[index].clinicDay = day
+            }
+            return nil
+        case .storm:
             return nil
         }
     }

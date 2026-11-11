@@ -1,13 +1,14 @@
 import SwiftUI
 
 struct DoctorStack: View {
+    let app: AppModel
     @Bindable var store: AppStore
     @Bindable var router: AppRouter
     @State private var model = DoctorViewModel()
 
     var body: some View {
         NavigationStack(path: $router.doctorPath) {
-            DoctorHomeView(store: store, router: router, model: model)
+            DoctorHomeView(app: app, store: store, router: router, model: model)
                 .navigationDestination(for: DoctorRoute.self) { route in
                     destination(route)
                         .toolbar(.hidden, for: .navigationBar)
@@ -22,6 +23,23 @@ struct DoctorStack: View {
         }
         .onChange(of: store.plants) { _, plants in
             model.gardenPlants = plants
+        }
+        .onChange(of: router.pendingClinicPlantID) { _, plantID in
+            guard let plantID else {
+                return
+            }
+            router.pendingClinicPlantID = nil
+            Task {
+                await model.openClinicPlant(id: plantID, app: app, store: store, router: router)
+            }
+        }
+        .onAppear {
+            if let plantID = router.pendingClinicPlantID {
+                router.pendingClinicPlantID = nil
+                Task {
+                    await model.openClinicPlant(id: plantID, app: app, store: store, router: router)
+                }
+            }
         }
     }
 
@@ -57,10 +75,10 @@ struct DoctorStack: View {
             draft: model.currentDraft,
             actions: PlantDetectedActions(
                 onChange: { model.updateDraft($0) },
-                onAnalyse: { Task { await model.analyse(store: store, router: router) } },
+                onAnalyse: { Task { await model.analyse(app: app, store: store, router: router) } },
                 onBack: { model.returnToDoctorHub(router: router) },
                 onVoiceNote: recordVoiceNote,
-                onAddToGarden: { model.addDetectedToGarden(store: store) },
+                onAddToGarden: { model.addDetectedToGarden(app: app, store: store) },
                 onSkipGardenAdd: { model.skipGardenAdd() },
                 onGardenPromptShown: { model.markGardenPromptHandled() }
             ),
@@ -78,7 +96,7 @@ struct DoctorStack: View {
                 errorMessage: model.phase == .failed ? model.failureMessage : nil
             ),
             onCancel: { model.cancelAnalysis(router: router) },
-            onRetry: { Task { await model.analyse(store: store, router: router) } },
+            onRetry: { Task { await model.analyse(app: app, store: store, router: router) } },
             onSeeDiagnosis: { model.openDiagnosis(router: router) }
         )
     }
@@ -90,7 +108,7 @@ struct DoctorStack: View {
                 isLoading: false,
                 errorMessage: model.phase == .failed ? model.failureMessage : nil
             ),
-            onStartPlan: { Task { await model.startPlan(store: store, router: router) } },
+            onStartPlan: { Task { await model.startPlan(app: app, store: store, router: router) } },
             onScanAnother: { model.scanAnother(router: router) },
             onBack: { model.goBack(router: router) }
         )
@@ -112,11 +130,11 @@ struct DoctorStack: View {
             status: ScreenStatus(
                 errorMessage: model.failureMessage.isEmpty ? nil : model.failureMessage
             ),
-            onMarkStep: { model.markStepDone($0, store: store) },
-            onFinishDay: { model.finishCurrentDay(store: store) },
-            onCondition: { model.updateCondition($0, note: $1, store: store) },
+            onMarkStep: { model.markStepDone($0, app: app, store: store) },
+            onFinishDay: { model.finishCurrentDay(app: app, store: store) },
+            onCondition: { model.updateCondition($0, note: $1, app: app, store: store) },
             onReDiagnose: { model.scanAnother(router: router) },
-            onRetry: { Task { await model.startPlan(store: store, router: router) } },
+            onRetry: { Task { await model.startPlan(app: app, store: store, router: router) } },
             onBack: { model.returnToDoctorHub(router: router) }
         )
     }

@@ -5,7 +5,7 @@ import Foundation
 extension FertiliserRecipe {
     static let kitchenCompost = FertiliserRecipe(
         id: "compost", category: .compost, typeLabel: "Compost", name: "Kitchen compost",
-        art: .scene(asset: "art-pile"), readyIn: "6–8 weeks", effort: "Medium", gives: "All-round food",
+        art: .scene(asset: "art-pile"), readyIn: "6–8 weeks", effort: "Easy", gives: "All-round food",
         tint: 0xE7D3B5, spot: .bin,
         notes: [
             "Mix 2 parts brown (dry leaves, cardboard) to 1 part green (kitchen scraps).",

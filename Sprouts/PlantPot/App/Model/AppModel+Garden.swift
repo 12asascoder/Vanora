@@ -67,6 +67,169 @@ extension AppModel {
         rescheduleReminders()
     }
 
+    /// Renames a garden plant (used when Doctor confirms identity).
+    func renamePlant(_ plantID: String, to rawName: String) {
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name.isEmpty == false,
+              let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
+            return
+        }
+        garden.plants[index].name = name
+        save()
+    }
+
+    /// Best garden match for a diagnosed / detected name.
+    func matchPlant(named rawName: String) -> GardenPlant? {
+        let names = [PlantIdentityAliases.canonicalName(from: rawName), rawName]
+            .compactMap { $0 }
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { $0.isEmpty == false }
+        for raw in names {
+            let needle = raw.lowercased()
+            if let exact = plants.first(where: { $0.name.lowercased() == needle }) {
+                return exact
+            }
+            if let fuzzy = plants.first(where: {
+                let hay = $0.name.lowercased()
+                return hay.contains(needle) || needle.contains(hay)
+            }) {
+                return fuzzy
+            }
+        }
+        return nil
+    }
+
+    /// Adds a diagnosed plant into My Garden, or returns an existing name match.
+    @discardableResult
+    func addDiagnosedPlant(named rawName: String) -> GardenPlant? {
+        let name = CareGardenPlantMatcher.gardenName(from: rawName)
+        if var existing = matchPlant(named: name) ?? matchPlant(named: rawName) {
+            if existing.health == .thriving {
+                existing.health = .needsCare
+                if let index = garden.plants.firstIndex(where: { $0.id == existing.id }) {
+                    garden.plants[index] = existing
+                    save()
+                }
+            }
+            return existing
+        }
+        guard let catalog = Self.catalogMatch(named: name) ?? Self.catalogMatch(named: rawName) else {
+            return nil
+        }
+        guard var plant = addPlant(catalog, placement: defaultPlacement) else {
+            return nil
+        }
+        if let index = garden.plants.firstIndex(where: { $0.id == plant.id }) {
+            garden.plants[index].health = .needsCare
+            plant = garden.plants[index]
+            save()
+        }
+        return plant
+    }
+
+    /// Moves a plant into the clinic for a recovery plan.
+    func beginClinic(plantID: String, day: Int = 1) {
+        guard let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
+            return
+        }
+        var plant = garden.plants[index]
+        if plant.homeSpot == nil {
+            plant.homeSpot = plant.spot
+            plant.homeBase = plant.base
+            plant.homeTagY = plant.tagY
+            plant.homeScale = plant.scale
+            plant.homeIsPotted = plant.isPotted
+        }
+        plant.health = .recovering
+        plant.clinicDay = max(day, 1)
+        plant.spot = "Plant clinic"
+        plant.base = GardenSlots.clinic
+        plant.scale = 0.72
+        plant.tagY = GardenSlots.clinic.yUnits - 12.5 * 0.72 - 0.5
+        plant.isPotted = true
+        garden.plants[index] = plant
+        save()
+    }
+
+    /// Keeps clinic day in step with the Doctor recovery track.
+    func updateClinicDay(plantID: String, day: Int) {
+        guard let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
+            return
+        }
+        garden.plants[index].health = .recovering
+        garden.plants[index].clinicDay = max(day, 1)
+        if garden.plants[index].spot != "Plant clinic" {
+            beginClinic(plantID: plantID, day: day)
+            return
+        }
+        save()
+    }
+
+    /// Marks the plant healthy again and returns it to its home spot.
+    func completeClinic(plantID: String) {
+        guard let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
+            return
+        }
+        var plant = garden.plants[index]
+        plant.health = .thriving
+        plant.clinicDay = nil
+        if let spot = plant.homeSpot {
+            plant.spot = spot
+        }
+        if let base = plant.homeBase {
+            plant.base = base
+        }
+        if let tagY = plant.homeTagY {
+            plant.tagY = tagY
+        }
+        if let scale = plant.homeScale {
+            plant.scale = scale
+        }
+        if let isPotted = plant.homeIsPotted {
+            plant.isPotted = isPotted
+        }
+        plant.homeSpot = nil
+        plant.homeBase = nil
+        plant.homeTagY = nil
+        plant.homeScale = nil
+        plant.homeIsPotted = nil
+        garden.plants[index] = plant
+        save()
+    }
+
+    /// Completes clinic by garden id, or falls back to a name match.
+    func completeClinic(plantID: String?, plantName: String) {
+        if let plantID, plants.contains(where: { $0.id == plantID }) {
+            completeClinic(plantID: plantID)
+            return
+        }
+        if let match = matchPlant(named: plantName) {
+            completeClinic(plantID: match.id)
+        }
+    }
+
+    private static func catalogMatch(named rawName: String) -> CatalogPlant? {
+        let aliased = PlantIdentityAliases.canonicalName(from: rawName) ?? rawName
+        let needle = aliased.lowercased()
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+        guard needle.isEmpty == false else {
+            return nil
+        }
+        if let exact = PlantCatalog.all.first(where: { $0.name.lowercased() == needle }) {
+            return exact
+        }
+        if let fuzzy = PlantCatalog.all.first(where: {
+            let hay = $0.name.lowercased()
+            return hay.contains(needle) || needle.contains(hay)
+        }) {
+            return fuzzy
+        }
+        return PlantCatalog.search(aliased).first
+    }
+
     func isWishlisted(_ catalogID: String) -> Bool {
         wishlist.contains(catalogID)
     }

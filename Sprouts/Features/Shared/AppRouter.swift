@@ -13,6 +13,8 @@ enum DoctorRoute: Hashable {
 @Observable
 final class AppRouter {
     var doctorPath: [DoctorRoute] = []
+    /// When set, Doctor opens the matching recovery plan (from My Garden check-in).
+    var pendingClinicPlantID: String?
     var isShowingAddPlant = false
 
     func popDoctorToRoot() {

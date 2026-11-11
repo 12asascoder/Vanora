@@ -6,7 +6,10 @@ struct RecoveryStepDemoView: View {
     var stepIndex: Int
     var onClose: () -> Void
     var onMarkDone: () -> Void
-    var onSkip: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+    @State private var pulse = false
 
     private var stepCount: Int { max(track.todaysTasks.count, 1) }
 
@@ -39,49 +42,47 @@ struct RecoveryStepDemoView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(PlantPotChrome.sage.opacity(0.35))
+                    RecoveryDemoArt(kind: RecoveryCopy.demoKind(for: task), pulsing: pulse)
                         .frame(height: 160)
-                        .overlay {
-                            RecoveryDemoArt()
-                                .padding(20)
-                        }
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .fill(PlantPotChrome.sage.opacity(0.35))
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 12)
 
                     Text(task.title)
                         .font(PlantPotChrome.title(26))
                         .foregroundColor(PlantPotChrome.ink)
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 8)
 
                     doDontCard(isDo: true, items: Array(dos))
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 10)
+
                     doDontCard(isDo: false, items: donts)
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 10)
 
                     Text("Why: \(RecoveryCopy.why(for: task))")
                         .font(PlantPotChrome.body(13))
                         .foregroundColor(PlantPotChrome.muted)
+                        .opacity(appeared ? 1 : 0)
                 }
                 .padding(20)
                 .padding(.bottom, 120)
             }
 
-            HStack(spacing: 12) {
-                Button(action: onSkip) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(PlantPotChrome.forest)
-                        .frame(width: 48, height: 48)
-                        .background(Circle().fill(PlantPotChrome.card))
-                        .overlay(Circle().stroke(PlantPotChrome.forest.opacity(0.2), lineWidth: 1))
+            Button {
+                Haptics.success()
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) {
+                    onMarkDone()
                 }
-                .buttonStyle(.plain)
-
-                Button {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        onMarkDone()
-                    }
-                } label: {
-                    Label(
-                        finishTitle,
-                        systemImage: "checkmark"
-                    )
+            } label: {
+                Label(finishTitle, systemImage: "checkmark")
                     .font(PlantPotChrome.heading(15))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -93,15 +94,19 @@ struct RecoveryStepDemoView: View {
                                 : PlantPotChrome.forest
                         )
                     )
-                }
-                .buttonStyle(.plain)
-                .disabled(task.isDone)
             }
+            .buttonStyle(.plain)
+            .disabled(task.isDone)
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
             .background(PlantPotChrome.cream.ignoresSafeArea(edges: .bottom))
+            .sensoryFeedback(.success, trigger: task.isDone)
         }
         .background(PlantPotChrome.cream.ignoresSafeArea())
+        .onAppear(perform: playEntrance)
+        .onChange(of: task.id) { _, _ in
+            playEntrance()
+        }
     }
 
     private var finishTitle: String {
@@ -124,6 +129,7 @@ struct RecoveryStepDemoView: View {
                             : PlantPotChrome.sage.opacity(0.35)
                     )
                     .frame(height: 5)
+                    .animation(.spring(response: 0.45, dampingFraction: 0.85), value: stepIndex)
             }
         }
     }
@@ -133,14 +139,21 @@ struct RecoveryStepDemoView: View {
             Text(isDo ? "Do" : "Don’t")
                 .font(PlantPotChrome.heading(15))
                 .foregroundColor(isDo ? PlantPotChrome.forest : SproutTheme.danger)
-            ForEach(items, id: \.self) { item in
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: isDo ? "checkmark.circle.fill" : "xmark.circle.fill")
                         .foregroundColor(isDo ? PlantPotChrome.forest : SproutTheme.danger)
+                        .symbolEffect(.bounce, value: appeared && reduceMotion == false)
                     Text(item)
                         .font(PlantPotChrome.body(14))
                         .foregroundColor(PlantPotChrome.ink)
                 }
+                .opacity(appeared ? 1 : 0)
+                .offset(x: appeared ? 0 : (isDo ? -8 : 8))
+                .animation(
+                    .spring(response: 0.45, dampingFraction: 0.84).delay(Double(index) * 0.06 + 0.12),
+                    value: appeared
+                )
             }
         }
         .padding(16)
@@ -154,13 +167,20 @@ struct RecoveryStepDemoView: View {
                 )
         )
     }
-}
 
-struct RecoveryDemoArt: View {
-    var body: some View {
-        Image(systemName: "leaf.circle.fill")
-            .font(.system(size: 64))
-            .foregroundColor(PlantPotChrome.forest)
-            .accessibilityHidden(true)
+    private func playEntrance() {
+        appeared = false
+        pulse = false
+        guard reduceMotion == false else {
+            appeared = true
+            pulse = true
+            return
+        }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
+            appeared = true
+        }
+        withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
+            pulse = true
+        }
     }
 }
