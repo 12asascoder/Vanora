@@ -4,6 +4,7 @@ enum DoctorHistoryFilter: String, CaseIterable, Identifiable {
     case all = "All"
     case recovering = "In recovery"
     case recovered = "Recovered"
+    case unclear = "Unclear"
 
     var id: String { rawValue }
 }
@@ -26,6 +27,11 @@ struct DiagnosisHistorySheet: View {
             items.filter {
                 $0.status.lowercased().contains("recovered")
                     || $0.status.lowercased().contains("complete")
+            }
+        case .unclear:
+            items.filter {
+                $0.track == nil
+                    && $0.status.lowercased().contains("recover") == false
             }
         }
     }

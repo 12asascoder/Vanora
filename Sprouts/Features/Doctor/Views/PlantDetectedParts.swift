@@ -1,0 +1,186 @@
+import SwiftUI
+import UIKit
+
+struct PlantDetectedIdentityCard: View {
+    var draft: DetectedDraft
+
+    var body: some View {
+        HStack(spacing: 14) {
+            photoThumb
+            VStack(alignment: .leading, spacing: 6) {
+                Text(nameLine)
+                    .font(PlantPotChrome.heading(18))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text(confidenceLine)
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(PlantPotChrome.forest.opacity(0.85)))
+            }
+            Spacer()
+        }
+        .padding(14)
+        .plantDetectedCard()
+    }
+
+    private var photoThumb: some View {
+        Group {
+            if let data = draft.photo, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                PlantPotChrome.sage.opacity(0.35)
+                    .overlay {
+                        Image(systemName: "leaf.fill")
+                            .foregroundColor(PlantPotChrome.forest)
+                    }
+            }
+        }
+        .frame(width: 72, height: 72)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var nameLine: String {
+        CareGardenPlantMatcher.displayName(from: draft.plantName) == "this plant"
+            ? "Not sure yet"
+            : CareGardenPlantMatcher.displayName(from: draft.plantName)
+    }
+
+    private var confidenceLine: String {
+        let percent = Int((draft.confidence * 100).rounded())
+        return percent > 0 ? "\(percent)% match" : "Take a clearer leaf photo"
+    }
+}
+
+struct PlantDetectedSymptomGrid: View {
+    let symptoms: [String]
+    @Binding var selectedSymptoms: Set<String>
+    var onChange: () -> Void
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+            ForEach(symptoms, id: \.self) { symptom in
+                symptomButton(symptom)
+            }
+        }
+    }
+
+    private func symptomButton(_ symptom: String) -> some View {
+        let selected = selectedSymptoms.contains(symptom)
+        return Button {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                if selected {
+                    selectedSymptoms.remove(symptom)
+                } else {
+                    selectedSymptoms.insert(symptom)
+                }
+                onChange()
+            }
+        } label: {
+            Text(symptom)
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(selected ? .white : PlantPotChrome.ink)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(selected ? PlantPotChrome.forest : PlantPotChrome.card)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(
+                            PlantPotChrome.forest.opacity(selected ? 0 : 0.15),
+                            lineWidth: 1
+                        )
+                )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct PlantDetectedNotesField: View {
+    @Binding var notes: String
+    var isRecording: Bool
+    var voiceHint: String?
+    var onNotesChange: () -> Void
+    var onVoiceNote: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            notesEditor
+            HStack {
+                if let voiceHint, voiceHint.isEmpty == false {
+                    Text(voiceHint)
+                        .font(PlantPotChrome.caption(11))
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+                Spacer()
+                voiceButton
+            }
+        }
+    }
+
+    private var notesEditor: some View {
+        ZStack(alignment: .topLeading) {
+            if notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text("Dark patches on the lower leaves since the rain…")
+                    .font(PlantPotChrome.body(15))
+                    .foregroundColor(PlantPotChrome.muted.opacity(0.7))
+                    .padding(.top, 8)
+                    .padding(.leading, 4)
+                    .allowsHitTesting(false)
+            }
+            TextField("", text: $notes, axis: .vertical)
+                .lineLimit(3...6)
+                .font(PlantPotChrome.body(15))
+                .foregroundColor(PlantPotChrome.ink)
+                .onChange(of: notes) { _, _ in onNotesChange() }
+        }
+        .padding(14)
+        .frame(minHeight: 96, alignment: .topLeading)
+        .plantDetectedCard()
+    }
+
+    private var voiceButton: some View {
+        Button(action: onVoiceNote) {
+            Label(
+                isRecording ? "Listening…" : "Voice note",
+                systemImage: isRecording ? "waveform" : "mic.fill"
+            )
+            .font(PlantPotChrome.caption(12))
+            .foregroundColor(PlantPotChrome.forest)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                Capsule().fill(
+                    isRecording
+                        ? PlantPotChrome.sage.opacity(0.55)
+                        : PlantPotChrome.sage.opacity(0.35)
+                )
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct PlantDetectedCardModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(PlantPotChrome.card.opacity(0.96))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
+            )
+    }
+}
+
+extension View {
+    func plantDetectedCard() -> some View {
+        modifier(PlantDetectedCardModifier())
+    }
+}

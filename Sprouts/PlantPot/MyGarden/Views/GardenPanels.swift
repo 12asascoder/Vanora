@@ -32,6 +32,7 @@ struct GardenPlantListView: View {
             .padding(.horizontal, 20)
             .padding(.top, 24)
             .padding(.bottom, bottomClearance + 40)
+            .reportsTabBarCollapse(threshold: 64)
         }
         .background(GardenPalette.canvas)
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous))

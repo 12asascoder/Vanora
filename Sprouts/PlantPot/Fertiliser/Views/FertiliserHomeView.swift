@@ -65,6 +65,7 @@ struct FertiliserHomeView: View {
             }
             .padding(.top, 28)
             .padding(.bottom, bottomClearance)
+            .reportsTabBarCollapse(threshold: 64)
         }
         .fertiliserSheet()
     }

@@ -4,8 +4,8 @@ import SwiftUI
 /// Keeps Core ML / recovery / history on `AppStore`, synced from `AppModel` plants.
 struct DoctorHostView: View {
     let app: AppModel
+    @Bindable var router: AppRouter
     @State private var store = AppStore(inMemory: true)
-    @State private var router = AppRouter()
 
     var body: some View {
         DoctorStack(store: store, router: router)

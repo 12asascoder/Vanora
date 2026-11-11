@@ -1,68 +1,128 @@
 import SwiftUI
 
-/// Pre-zip floating glass tab bar, driven by Plant Pot’s `SproutsMainTab` shell.
+/// Native-style Liquid Glass floating tab bar.
 ///
-/// Each tab is its own interactive glass surface inside a `GlassEffectContainer` so
-/// long-press / touch morph, shimmer and bounce work on the icon the way Liquid Glass
-/// expects (container-level glass alone does not receive the press).
+/// Full: one glass capsule with a morphing selected pill (like Health / News).
+/// Compact (`collapse` → 1): shrinks to a corner circle showing the active tab;
+/// tap expands it again.
 struct SproutTabBar: View {
     @Binding var selection: SproutsMainTab
+    /// 0 = full bar, 1 = bottom-leading circular pill.
+    var collapse: CGFloat = 0
+    var onExpandRequest: (() -> Void)?
 
+    @Namespace private var highlight
     @Namespace private var glassMotion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let motion = Animation.spring(duration: 0.36, bounce: 0.18)
+    private let motion = Animation.spring(duration: 0.42, bounce: 0.22)
+
+    private var compact: CGFloat {
+        min(1, max(0, collapse))
+    }
+
+    private var isCompact: Bool {
+        compact > 0.72
+    }
 
     var body: some View {
-        GlassEffectContainer(spacing: 8) {
+        Group {
+            if isCompact {
+                compactPill
+                    .transition(.scale(scale: 0.82).combined(with: .opacity))
+            } else {
+                fullBar
+                    .opacity(1 - Double(compact) * 0.35)
+                    .scaleEffect(1 - compact * 0.08, anchor: .bottomLeading)
+                    .transition(.scale(scale: 0.92, anchor: .bottom).combined(with: .opacity))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: isCompact ? .leading : .center)
+        .padding(.horizontal, isCompact ? SproutTheme.Space.large : SproutTheme.Space.large)
+        .padding(.bottom, SproutTheme.Space.dock)
+        .ignoresSafeArea(edges: .bottom)
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : motion, value: selection)
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : motion, value: isCompact)
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private var fullBar: some View {
+        GlassEffectContainer(spacing: 0) {
             HStack(spacing: 0) {
                 ForEach(SproutsMainTab.allCases) { tab in
                     tabButton(tab)
                 }
             }
             .padding(5)
+            .glassEffect(.regular.interactive(), in: Capsule())
+            .glassEffectID("tabBarCapsule", in: glassMotion)
+            .overlay {
+                Capsule()
+                    .strokeBorder(Color.white.opacity(0.45), lineWidth: 0.8)
+            }
+            .shadow(color: Color.black.opacity(0.12), radius: 18, y: 8)
         }
-        .padding(.horizontal, SproutTheme.Space.large)
-        .padding(.bottom, SproutTheme.Space.dock)
-        .ignoresSafeArea(edges: .bottom)
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : motion, value: selection)
-        .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private var compactPill: some View {
+        Button {
+            Haptics.tap()
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : motion) {
+                onExpandRequest?()
+            }
+        } label: {
+            Image(systemName: selection.selectedSystemImage)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(SproutTheme.primary)
+                .frame(width: 56, height: 56)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: Circle())
+        .glassEffectID("tabBarCompact", in: glassMotion)
+        .overlay {
+            Circle()
+                .strokeBorder(Color.white.opacity(0.45), lineWidth: 0.8)
+        }
+        .shadow(color: Color.black.opacity(0.14), radius: 16, y: 8)
+        .accessibilityLabel(selection.title)
+        .accessibilityHint("Expands the tab bar")
     }
 
     private func tabButton(_ tab: SproutsMainTab) -> some View {
         let isSelected = selection == tab
         return Button {
-            guard selection != tab else {
-                return
+            if selection != tab {
+                withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : motion) {
+                    selection = tab
+                }
+                Haptics.tap()
             }
-            withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : motion) {
-                selection = tab
-            }
-            Haptics.tap()
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: isSelected ? tab.selectedSystemImage : tab.systemImage)
                     .font(.system(size: SproutTheme.Size.tabIcon, weight: .semibold))
                     .symbolEffect(.bounce, value: isSelected && reduceMotion == false)
                     .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
-                    .scaleEffect(isSelected ? 1.08 : 1)
+                    .scaleEffect(isSelected ? 1.06 : 1)
                 Text(tab.title)
                     .font(SproutTheme.Typeface.micro())
                     .fontWeight(isSelected ? .semibold : .medium)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(isSelected ? SproutTheme.primary : SproutTheme.tabIdle)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 2)
+            .background {
+                if isSelected {
+                    Capsule()
+                        .fill(Color.white.opacity(0.55))
+                        .matchedGeometryEffect(id: "tabHighlight", in: highlight)
+                }
+            }
         }
         .buttonStyle(.plain)
-        .glassEffect(
-            isSelected
-                ? .regular.tint(SproutTheme.tabSelectedFill.opacity(0.55)).interactive()
-                : .regular.interactive(),
-            in: Capsule()
-        )
-        .glassEffectID(tab.rawValue, in: glassMotion)
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -70,12 +130,20 @@ struct SproutTabBar: View {
 
 #Preview {
     struct PreviewHost: View {
-        @State private var selection = SproutsMainTab.home
+        @State private var selection = SproutsMainTab.doctor
+        @State private var collapse: CGFloat = 0
 
         var body: some View {
             ZStack(alignment: .bottom) {
                 SproutTheme.background.ignoresSafeArea()
-                SproutTabBar(selection: $selection)
+                VStack {
+                    Slider(value: $collapse, in: 0...1)
+                        .padding()
+                    Spacer()
+                }
+                SproutTabBar(selection: $selection, collapse: collapse) {
+                    collapse = 0
+                }
             }
         }
     }
