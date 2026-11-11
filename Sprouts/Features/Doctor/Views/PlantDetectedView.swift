@@ -13,8 +13,8 @@ struct PlantDetectedView: View {
     @State private var didAskToAdd = false
 
     private let symptoms = [
-        "Brown spots", "Yellow leaves", "Wilting", "Powdery white",
-        "Soft stems", "Crispy edges"
+        "Brown spots", "Yellow leaves", "Wilting",
+        "Holes", "White powder", "Curling"
     ]
 
     init(
@@ -40,6 +40,9 @@ struct PlantDetectedView: View {
                             .font(PlantPotChrome.title(24))
                             .foregroundColor(PlantPotChrome.ink)
                         Spacer()
+                        if draft.isLoading == false, draft.errorMessage == nil {
+                            identifiedBadge
+                        }
                     }
 
                     if draft.isLoading {
@@ -52,20 +55,11 @@ struct PlantDetectedView: View {
                             .foregroundColor(PlantPotChrome.muted)
                     } else {
                         plantCard
-                        Text("What problems are you noticing?")
+                        Text("What are you noticing?")
                             .font(PlantPotChrome.heading(18))
                             .foregroundColor(PlantPotChrome.ink)
                         symptomGrid
-                        if selectedSymptoms.isEmpty == false {
-                            TextField("Anything else?", text: $notes, axis: .vertical)
-                                .lineLimit(3...5)
-                                .font(PlantPotChrome.body(15))
-                                .padding(14)
-                                .background(cardFill)
-                                .overlay(cardStroke)
-                                .onChange(of: notes) { _, _ in pushChange() }
-                                .transition(.opacity.combined(with: .move(edge: .bottom)))
-                        }
+                        notesField
                     }
                 }
                 .padding(20)
@@ -95,6 +89,11 @@ struct PlantDetectedView: View {
         }
         .background(PlantPotChrome.cream.ignoresSafeArea())
         .onAppear(perform: offerAddIfNeeded)
+        .onChange(of: draft.notes) { _, value in
+            if value != notes, isRecording || value.count > notes.count {
+                notes = value
+            }
+        }
         .alert("Add to My Garden?", isPresented: $showAddAlert) {
             Button("Add to Garden") { actions.onAddToGarden() }
             Button("Not now", role: .cancel) { actions.onSkipGardenAdd() }
@@ -103,16 +102,28 @@ struct PlantDetectedView: View {
         }
     }
 
+    private var identifiedBadge: some View {
+        Label("Identified", systemImage: "checkmark")
+            .font(PlantPotChrome.caption(11))
+            .foregroundColor(PlantPotChrome.forest)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(PlantPotChrome.sage.opacity(0.45)))
+    }
+
     private var plantCard: some View {
         HStack(spacing: 14) {
             photoThumb
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(nameLine)
-                    .font(PlantPotChrome.heading(17))
+                    .font(PlantPotChrome.heading(18))
                     .foregroundColor(PlantPotChrome.ink)
                 Text(confidenceLine)
                     .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.muted)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(PlantPotChrome.forest.opacity(0.85)))
             }
             Spacer()
         }
@@ -135,8 +146,8 @@ struct PlantDetectedView: View {
                     }
             }
         }
-        .frame(width: 64, height: 64)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(width: 72, height: 72)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var symptomGrid: some View {
@@ -175,6 +186,57 @@ struct PlantDetectedView: View {
         }
     }
 
+    private var notesField: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ZStack(alignment: .topLeading) {
+                if notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text("Dark patches on the lower leaves since the rain…")
+                        .font(PlantPotChrome.body(15))
+                        .foregroundColor(PlantPotChrome.muted.opacity(0.7))
+                        .padding(.top, 8)
+                        .padding(.leading, 4)
+                        .allowsHitTesting(false)
+                }
+                TextField("", text: $notes, axis: .vertical)
+                    .lineLimit(3...6)
+                    .font(PlantPotChrome.body(15))
+                    .foregroundColor(PlantPotChrome.ink)
+                    .onChange(of: notes) { _, _ in pushChange() }
+            }
+            .padding(14)
+            .frame(minHeight: 96, alignment: .topLeading)
+            .background(cardFill)
+            .overlay(cardStroke)
+
+            HStack {
+                if let voiceHint, voiceHint.isEmpty == false {
+                    Text(voiceHint)
+                        .font(PlantPotChrome.caption(11))
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+                Spacer()
+                Button(action: voiceNote) {
+                    Label(
+                        isRecording ? "Listening…" : "Voice note",
+                        systemImage: isRecording ? "waveform" : "mic.fill"
+                    )
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.forest)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule().fill(
+                            isRecording
+                                ? PlantPotChrome.sage.opacity(0.55)
+                                : PlantPotChrome.sage.opacity(0.35)
+                        )
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     private var nameLine: String {
         CareGardenPlantMatcher.displayName(from: draft.plantName) == "this plant"
             ? "Not sure yet"
@@ -207,6 +269,11 @@ struct PlantDetectedView: View {
         actions.onAnalyse()
     }
 
+    private func voiceNote() {
+        Haptics.tap()
+        actions.onVoiceNote?()
+    }
+
     private func pushChange() {
         var copy = draft
         let symptomText = selectedSymptoms.sorted().joined(separator: ", ")
@@ -221,7 +288,9 @@ struct PlantDetectedView: View {
     }
 
     private func offerAddIfNeeded() {
-        guard didAskToAdd == false, draft.rooms.isEmpty else { return }
+        guard didAskToAdd == false, draft.rooms.isEmpty else {
+            return
+        }
         if case .suggestAdd = draft.gardenLink {
             didAskToAdd = true
             showAddAlert = true

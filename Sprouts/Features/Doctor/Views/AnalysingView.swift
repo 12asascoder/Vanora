@@ -3,14 +3,17 @@ import SwiftUI
 struct AnalysingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var plantName: String?
+    var userNotes: String = ""
     var status: ScreenStatus
     var onCancel: () -> Void
     var onRetry: () -> Void
+    var onSeeDiagnosis: () -> Void = {}
 
     @State private var finishedCount = 0
 
     private let checks = [
-        "Scanning your plant photo",
+        "Reading your description",
+        "Looking at leaf patterns",
         "Matching known plant problems",
         "Writing a recovery plan"
     ]
@@ -18,6 +21,12 @@ struct AnalysingView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                Text("Analysing")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.forest)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(PlantPotChrome.sage.opacity(0.4)))
                 Spacer()
                 Button("Cancel", action: cancel)
                     .font(PlantPotChrome.heading(15))
@@ -25,6 +34,7 @@ struct AnalysingView: View {
                     .frame(minHeight: 44)
             }
             .padding(.horizontal, 20)
+            .padding(.top, 8)
 
             Spacer(minLength: 20)
 
@@ -45,17 +55,41 @@ struct AnalysingView: View {
             }
 
             Spacer()
+
+            if showsContinue {
+                VStack(spacing: 8) {
+                    PlantPotPrimaryButton(title: "See the diagnosis", action: seeDiagnosis)
+                    Text("Ready when you are")
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 28)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if status.isLoading {
+                Text("Button appears when analysis completes.")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
+                    .padding(.bottom, 28)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PlantPotChrome.cream.ignoresSafeArea())
-        .task { await runChecks() }
+        .animation(.easeInOut(duration: 0.3), value: showsContinue)
+        .task(id: status.isLoading) { await runChecks() }
+    }
+
+    private var showsContinue: Bool {
+        status.isLoading == false && status.errorMessage == nil && finishedCount >= checks.count
     }
 
     private var scanning: some View {
         VStack(spacing: 22) {
-            ProgressView()
-                .controlSize(.large)
-                .tint(PlantPotChrome.forest)
+            if status.isLoading {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(PlantPotChrome.forest)
+            }
 
             Text(title)
                 .font(PlantPotChrome.title(24))
@@ -73,6 +107,13 @@ struct AnalysingView: View {
                             .font(PlantPotChrome.body(15))
                             .foregroundColor(PlantPotChrome.ink)
                     }
+                }
+
+                if quote.isEmpty == false {
+                    Text("“\(quote)”")
+                        .font(PlantPotChrome.body(14).italic())
+                        .foregroundColor(PlantPotChrome.muted)
+                        .padding(.top, 4)
                 }
             }
             .padding(18)
@@ -94,6 +135,17 @@ struct AnalysingView: View {
         }
     }
 
+    private var quote: String {
+        let trimmed = userNotes.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty == false else {
+            return ""
+        }
+        if trimmed.count > 90 {
+            return String(trimmed.prefix(87)) + "…"
+        }
+        return trimmed
+    }
+
     private var title: String {
         if finishedCount >= checks.count {
             return "Almost ready"
@@ -113,15 +165,26 @@ struct AnalysingView: View {
         onCancel()
     }
 
+    private func seeDiagnosis() {
+        Haptics.tap()
+        onSeeDiagnosis()
+    }
+
     private func runChecks() async {
         finishedCount = 0
-        guard status.isLoading else { return }
+        if status.isLoading == false, status.errorMessage == nil {
+            finishedCount = checks.count
+            return
+        }
+        guard status.isLoading else {
+            return
+        }
         if reduceMotion {
             finishedCount = checks.count
             return
         }
         for index in checks.indices {
-            try? await Task.sleep(for: .milliseconds(700))
+            try? await Task.sleep(for: .milliseconds(650))
             withAnimation(.easeInOut(duration: 0.25)) {
                 finishedCount = index + 1
             }
@@ -132,6 +195,7 @@ struct AnalysingView: View {
 #Preview {
     AnalysingView(
         plantName: "Cherry tomato",
+        userNotes: "Dark patches on the lower leaves since the rain…",
         status: ScreenStatus(isLoading: true),
         onCancel: {},
         onRetry: {}

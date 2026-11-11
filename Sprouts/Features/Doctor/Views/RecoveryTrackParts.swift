@@ -1,89 +1,113 @@
 import SwiftUI
 
 struct RecoveryTrackHero: View {
-    @Environment(\.colorScheme) private var scheme
     var track: RecoveryTrack
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            Text(eyebrow)
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(PlantPotChrome.forest)
+                .textCase(.uppercase)
+                .tracking(0.7)
+
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Day \(track.day) of \(track.totalDays)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.muted(scheme))
-                    Text(track.plantName)
-                        .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(Theme.ink(scheme))
+                    Text(track.plantName.isEmpty ? "Your plant" : track.plantName)
+                        .font(PlantPotChrome.title(28))
+                        .foregroundColor(PlantPotChrome.ink)
                     levelChip
                 }
                 Spacer(minLength: 8)
                 RecoveryRing(done: track.todayDoneCount, total: max(track.todaysTasks.count, 1))
                     .frame(width: 78, height: 78)
             }
+
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("Whole plan")
-                        .font(.caption)
-                        .foregroundStyle(Theme.muted(scheme))
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(PlantPotChrome.muted)
                     Spacer()
                     Text("\(track.planPercent)%")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Theme.muted(scheme))
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(PlantPotChrome.muted)
                 }
                 ProgressView(value: Double(track.planPercent), total: 100)
-                    .tint(Theme.primary)
+                    .tint(PlantPotChrome.forest)
             }
         }
         .padding(18)
-        .background(Theme.card(scheme), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(cardFill)
+        .overlay(cardStroke)
+    }
+
+    private var eyebrow: String {
+        let issue = track.issue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let days = "\(track.totalDays)-day plan"
+        if issue.isEmpty {
+            return days
+        }
+        return "\(issue) · \(days)"
     }
 
     private var levelChip: some View {
         let worse = track.lastCondition == .worse
         return HStack(spacing: 6) {
             Circle()
-                .fill(worse ? Color.red : Theme.warningInk)
+                .fill(worse ? SproutTheme.danger : PlantPotChrome.needsCare)
                 .frame(width: 8, height: 8)
             Text(track.statusLabel)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(worse ? Color.red : Theme.warningInk)
+                .font(PlantPotChrome.caption(11))
+                .foregroundColor(worse ? SproutTheme.danger : PlantPotChrome.ink)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(
-            (worse ? Color.red.opacity(0.12) : Theme.warning),
-            in: Capsule()
+            Capsule().fill(
+                worse
+                    ? SproutTheme.danger.opacity(0.12)
+                    : PlantPotChrome.needsCare.opacity(0.28)
+            )
         )
+    }
+
+    private var cardFill: some View {
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
+    }
+
+    private var cardStroke: some View {
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
     }
 }
 
 struct RecoveryRing: View {
-    @Environment(\.colorScheme) private var scheme
     var done: Int
     var total: Int
 
     var body: some View {
         let fraction = total == 0 ? 0 : CGFloat(done) / CGFloat(total)
         return ZStack {
-            Circle().stroke(Theme.chip, lineWidth: 9)
+            Circle().stroke(PlantPotChrome.sage.opacity(0.35), lineWidth: 9)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(Theme.primary, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                .stroke(PlantPotChrome.forest, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
                 Text("\(done)")
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(Theme.ink(scheme))
+                    .font(PlantPotChrome.title(20))
+                    .foregroundColor(PlantPotChrome.ink)
                 Text("of \(total)")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.muted(scheme))
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(PlantPotChrome.muted)
             }
         }
     }
 }
 
 struct RecoveryDayRail: View {
-    @Environment(\.colorScheme) private var scheme
     var track: RecoveryTrack
 
     var body: some View {
@@ -102,7 +126,7 @@ struct RecoveryDayRail: View {
         let complete = day < track.day
         return ZStack {
             Circle()
-                .fill(complete ? Theme.primary : Theme.card(scheme))
+                .fill(complete ? PlantPotChrome.forest : PlantPotChrome.card)
                 .frame(width: 44, height: 44)
             Circle()
                 .stroke(stroke(current: current, complete: complete), lineWidth: current ? 2.4 : 1.4)
@@ -110,11 +134,11 @@ struct RecoveryDayRail: View {
             if complete {
                 Image(systemName: "checkmark")
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(Color.white)
+                    .foregroundColor(.white)
             } else {
                 Text("\(day)")
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(current ? Theme.primary : Theme.muted(scheme))
+                    .font(PlantPotChrome.heading(15))
+                    .foregroundColor(current ? PlantPotChrome.forest : PlantPotChrome.muted)
             }
         }
         .accessibilityLabel(complete ? "Day \(day) complete" : "Day \(day)")
@@ -123,29 +147,31 @@ struct RecoveryDayRail: View {
 
     private func stroke(current: Bool, complete: Bool) -> Color {
         if complete {
-            return Theme.primary
+            return PlantPotChrome.forest
         }
-        return current ? Theme.primary : Theme.primary.opacity(0.28)
+        return current ? PlantPotChrome.forest : PlantPotChrome.forest.opacity(0.28)
     }
 }
 
 struct RecoveryProtocolList: View {
-    @Environment(\.colorScheme) private var scheme
     var track: RecoveryTrack
     var onSelect: (RecoveryTask) -> Void
     var onUpdateCondition: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
+            planOverview
+
             HStack {
-                Text("Today's care")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(Theme.ink(scheme))
+                Text("Today’s care")
+                    .font(PlantPotChrome.heading(18))
+                    .foregroundColor(PlantPotChrome.ink)
                 Spacer()
                 Button("Update condition", action: onUpdateCondition)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.primary)
+                    .font(PlantPotChrome.heading(13))
+                    .foregroundColor(PlantPotChrome.forest)
             }
+
             VStack(spacing: 0) {
                 ForEach(Array(track.todaysTasks.enumerated()), id: \.element.id) { index, task in
                     if index > 0 {
@@ -159,8 +185,44 @@ struct RecoveryProtocolList: View {
                     .buttonStyle(.plain)
                 }
             }
-            .background(Theme.card(scheme), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(cardFill)
+            .overlay(cardStroke)
         }
+    }
+
+    private var planOverview: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("The plan")
+                .font(PlantPotChrome.heading(18))
+                .foregroundColor(PlantPotChrome.ink)
+            ForEach(RecoveryCopy.planPhases(for: track)) { phase in
+                HStack(alignment: .top, spacing: 12) {
+                    Text("\(phase.id)")
+                        .font(PlantPotChrome.heading(14))
+                        .foregroundColor(phase.id == 1 ? .white : PlantPotChrome.forest)
+                        .frame(width: 32, height: 32)
+                        .background(
+                            Circle().fill(
+                                phase.id == 1
+                                    ? PlantPotChrome.forest
+                                    : PlantPotChrome.sage.opacity(0.4)
+                            )
+                        )
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(phase.dayLabel) / \(phase.title)")
+                            .font(PlantPotChrome.heading(14))
+                            .foregroundColor(PlantPotChrome.ink)
+                        Text(phase.detail)
+                            .font(PlantPotChrome.body(13))
+                            .foregroundColor(PlantPotChrome.muted)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(cardFill)
+        .overlay(cardStroke)
     }
 
     private func isNext(_ task: RecoveryTask) -> Bool {
@@ -171,29 +233,39 @@ struct RecoveryProtocolList: View {
         HStack(spacing: 12) {
             Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
-                .foregroundStyle(task.isDone ? Theme.primary : Theme.muted(scheme).opacity(0.7))
+                .foregroundColor(task.isDone ? PlantPotChrome.forest : PlantPotChrome.muted.opacity(0.7))
             Text(task.title)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Theme.ink(scheme))
+                .font(PlantPotChrome.heading(15))
+                .foregroundColor(PlantPotChrome.ink)
                 .strikethrough(task.isDone)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if isNext {
                 Text("Next")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.white)
+                    .font(PlantPotChrome.caption(11))
+                    .foregroundColor(.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Theme.primary, in: Capsule())
+                    .background(Capsule().fill(PlantPotChrome.forest))
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Theme.muted(scheme))
+                .foregroundColor(PlantPotChrome.muted)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 16)
         .contentShape(Rectangle())
         .accessibilityLabel(task.title)
         .accessibilityHint(isNext ? "Next task" : "Open task")
+    }
+
+    private var cardFill: some View {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .fill(PlantPotChrome.card.opacity(0.96))
+    }
+
+    private var cardStroke: some View {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
     }
 }

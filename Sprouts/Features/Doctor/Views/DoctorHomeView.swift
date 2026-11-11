@@ -1,32 +1,36 @@
 import PhotosUI
 import SwiftUI
 
-private enum HistoryFilter: String, CaseIterable, Identifiable {
-    case all = "All"
-    case recovering = "Recovering"
-    case recovered = "Recovered"
-    case unsolved = "Unsolved"
-
-    var id: String { rawValue }
-}
-
 struct DoctorHomeView: View {
     @Bindable var store: AppStore
     @Bindable var router: AppRouter
     @Bindable var model: DoctorViewModel
 
     @State private var pickedPhoto: PhotosPickerItem?
-    @State private var historyFilter: HistoryFilter = .all
+    @State private var historyFilter: DoctorHistoryFilter = .all
     @State private var showFullHistory = false
 
     var body: some View {
         ZStack {
-            SetupGardenHeader(focus: ScenePoint(xUnits: 72, yUnits: 92), unit: 5.2)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-            PlantPotChrome.cream.opacity(0.7)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+            SetupGardenHeader(
+                focus: ScenePoint(xUnits: 58, yUnits: 88),
+                unit: 5.4,
+                plants: clinicPlants
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
+            LinearGradient(
+                colors: [
+                    PlantPotChrome.cream.opacity(0.15),
+                    PlantPotChrome.cream.opacity(0.82),
+                    PlantPotChrome.cream
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -58,22 +62,53 @@ struct DoctorHomeView: View {
         }
     }
 
+    private var clinicPlants: [GardenPlant] {
+        store.plants.prefix(3).map { plant in
+            GardenPlant(
+                id: plant.id.uuidString,
+                name: plant.name,
+                kind: .tomato,
+                health: .recovering,
+                spot: plant.room,
+                base: ScenePoint(xUnits: 55, yUnits: 78),
+                tagY: 62,
+                clinicDay: 1
+            )
+        }
+    }
+
     private var header: some View {
-        Text("Plant doctor")
-            .font(PlantPotChrome.title(28))
-            .foregroundColor(PlantPotChrome.ink)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Your plant clinic")
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(PlantPotChrome.forest)
+                .textCase(.uppercase)
+                .tracking(0.8)
+            Text("Plant doctor")
+                .font(PlantPotChrome.title(32))
+                .foregroundColor(PlantPotChrome.ink)
+        }
     }
 
     private var checkPlantCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Check a plant")
-                .font(PlantPotChrome.heading(18))
-                .foregroundColor(PlantPotChrome.ink)
-            Text("Snap a leaf, stem, or soil and we'll look for what needs care.")
-                .font(PlantPotChrome.body(14))
-                .foregroundColor(PlantPotChrome.muted)
+            HStack(spacing: 12) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(PlantPotChrome.forest)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(PlantPotChrome.sage.opacity(0.45)))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Check a plant")
+                        .font(PlantPotChrome.heading(18))
+                        .foregroundColor(PlantPotChrome.ink)
+                    Text("Snap a leaf, stem, or soil and we’ll look for what needs care.")
+                        .font(PlantPotChrome.body(14))
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+            }
             Button(action: diagnose) {
-                Label("Scan a plant", systemImage: "camera.fill")
+                Label("Open camera", systemImage: "camera.fill")
                     .font(PlantPotChrome.heading(15))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -97,12 +132,18 @@ struct DoctorHomeView: View {
     }
 
     private var activeRecoveries: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Active recoveries")
-                .font(PlantPotChrome.heading(18))
-                .foregroundColor(PlantPotChrome.ink)
+        let recovering = model.recent.filter { isRecovering($0) }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Active recoveries")
+                    .font(PlantPotChrome.heading(18))
+                    .foregroundColor(PlantPotChrome.ink)
+                Spacer()
+                Text("\(recovering.count) \(recovering.count == 1 ? "plant" : "plants")")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
+            }
 
-            let recovering = model.recent.filter { improving($0) || $0.track != nil }
             if recovering.isEmpty {
                 statusPanel {
                     Text("No recoveries yet")
@@ -138,7 +179,9 @@ struct DoctorHomeView: View {
                 .foregroundColor(PlantPotChrome.forest)
             }
 
-            ForEach(filteredHistory.prefix(3)) { item in
+            historyStats
+
+            ForEach(model.recent.prefix(3)) { item in
                 diagnosisRow(item)
                     .onTapGesture {
                         Task { await model.openRecent(item, store: store, router: router) }
@@ -153,47 +196,74 @@ struct DoctorHomeView: View {
         }
     }
 
-    private var filteredHistory: [DiagnosisSummary] {
-        switch historyFilter {
-        case .all:
-            return model.recent
-        case .recovering:
-            return model.recent.filter { improving($0) }
-        case .recovered:
-            return model.recent.filter {
-                $0.status.lowercased().contains("recover")
-                    && $0.status.lowercased().contains("improv") == false
-            }
-        case .unsolved:
-            return model.recent.filter { improving($0) == false && $0.track == nil }
+    private var historyStats: some View {
+        HStack(spacing: 10) {
+            statTile(value: "\(model.recent.count)", label: "Checks")
+            statTile(value: "\(recoveredCount)", label: "Recovered")
+            statTile(value: "\(recoveringCount)", label: "In recovery")
         }
     }
 
+    private var recoveringCount: Int {
+        model.recent.filter { isRecovering($0) }.count
+    }
+
+    private var recoveredCount: Int {
+        model.recent.filter { isRecovered($0) }.count
+    }
+
+    private func statTile(value: String, label: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(PlantPotChrome.title(22))
+                .foregroundColor(PlantPotChrome.ink)
+            Text(label)
+                .font(PlantPotChrome.caption(11))
+                .foregroundColor(PlantPotChrome.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .background(cardFill)
+        .overlay(cardStroke)
+    }
+
     private func recoveryRow(_ item: DiagnosisSummary) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        HStack(spacing: 12) {
+            Circle()
+                .fill(PlantPotChrome.sage.opacity(0.45))
+                .frame(width: 44, height: 44)
+                .overlay {
+                    Image(systemName: "leaf.fill")
+                        .foregroundColor(PlantPotChrome.forest)
+                }
+            VStack(alignment: .leading, spacing: 4) {
                 Text(item.plantName)
                     .font(PlantPotChrome.heading(15))
                     .foregroundColor(PlantPotChrome.ink)
-                Spacer()
-                Text(item.issue)
+                Text(recoverySubtitle(item))
                     .font(PlantPotChrome.caption(12))
                     .foregroundColor(PlantPotChrome.muted)
+                ProgressView(value: progress(for: item))
+                    .tint(PlantPotChrome.forest)
             }
-            ProgressView(value: progress(for: item))
-                .tint(PlantPotChrome.forest)
-                .animation(.easeInOut(duration: 0.25), value: progress(for: item))
         }
         .padding(14)
         .background(cardFill)
         .overlay(cardStroke)
     }
 
+    private func recoverySubtitle(_ item: DiagnosisSummary) -> String {
+        if let track = item.track {
+            return "\(item.issue) · Day \(track.day) of \(track.totalDays)"
+        }
+        return item.issue
+    }
+
     private func progress(for item: DiagnosisSummary) -> Double {
         if let track = item.track, track.totalDays > 0 {
             return Double(track.day) / Double(track.totalDays)
         }
-        return improving(item) ? 0.45 : 0.15
+        return isRecovering(item) ? 0.45 : 0.15
     }
 
     private func statusPanel<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -230,23 +300,41 @@ struct DoctorHomeView: View {
         .overlay(cardStroke)
     }
 
-    private func improving(_ item: DiagnosisSummary) -> Bool {
+    private func isRecovering(_ item: DiagnosisSummary) -> Bool {
+        if item.track != nil, isRecovered(item) == false {
+            return true
+        }
         let status = item.status.lowercased()
-        return status.contains("improv") || status.contains("recover") || status.contains("heal")
+        return status.contains("improv") || status.contains("recovering") || status.contains("heal")
+    }
+
+    private func isRecovered(_ item: DiagnosisSummary) -> Bool {
+        let status = item.status.lowercased()
+        if status.contains("recovered") || status.contains("complete") {
+            return true
+        }
+        guard let track = item.track else {
+            return false
+        }
+        return track.day >= track.totalDays && track.todayComplete
     }
 
     private func statusChip(_ item: DiagnosisSummary) -> some View {
-        let good = improving(item)
-        return Text(item.status.uppercased())
+        let recovered = isRecovered(item)
+        let recovering = isRecovering(item)
+        let label = recovered ? "Recovered" : (recovering ? "In recovery" : item.status)
+        return Text(label)
             .font(PlantPotChrome.caption(10))
-            .foregroundColor(good ? PlantPotChrome.forest : PlantPotChrome.ink)
+            .foregroundColor(PlantPotChrome.ink)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(
                 Capsule().fill(
-                    good
-                        ? PlantPotChrome.sage.opacity(0.45)
-                        : PlantPotChrome.needsCare.opacity(0.35)
+                    recovered
+                        ? PlantPotChrome.thriving.opacity(0.28)
+                        : recovering
+                            ? PlantPotChrome.sage.opacity(0.45)
+                            : PlantPotChrome.needsCare.opacity(0.35)
                 )
             )
     }
@@ -267,81 +355,11 @@ struct DoctorHomeView: View {
     }
 
     private func loadPicked(_ item: PhotosPickerItem?) async {
-        guard let item else { return }
+        guard let item else {
+            return
+        }
         if let data = try? await item.loadTransferable(type: Data.self) {
             model.usePhoto(data, store: store, router: router)
-        }
-    }
-}
-
-private struct DiagnosisHistorySheet: View {
-    var items: [DiagnosisSummary]
-    @Binding var filter: HistoryFilter
-    var onOpen: (DiagnosisSummary) -> Void
-
-    private var filtered: [DiagnosisSummary] {
-        switch filter {
-        case .all: items
-        case .recovering:
-            items.filter {
-                $0.status.lowercased().contains("improv")
-                    || $0.status.lowercased().contains("recover")
-            }
-        case .recovered:
-            items.filter { $0.status.lowercased().contains("recovered") }
-        case .unsolved:
-            items.filter { $0.track == nil }
-        }
-    }
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 12) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(HistoryFilter.allCases) { item in
-                            let selected = filter == item
-                            Button {
-                                withAnimation(.easeInOut(duration: 0.25)) {
-                                    filter = item
-                                }
-                            } label: {
-                                Text(item.rawValue)
-                                    .font(PlantPotChrome.caption(12))
-                                    .foregroundColor(selected ? .white : PlantPotChrome.ink)
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 8)
-                                    .background(
-                                        Capsule().fill(
-                                            selected ? PlantPotChrome.forest : PlantPotChrome.card
-                                        )
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                }
-
-                List(filtered) { item in
-                    Button {
-                        onOpen(item)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.plantName)
-                                .font(PlantPotChrome.heading(15))
-                                .foregroundColor(PlantPotChrome.ink)
-                            Text("\(item.issue) · \(item.status)")
-                                .font(PlantPotChrome.caption(12))
-                                .foregroundColor(PlantPotChrome.muted)
-                        }
-                    }
-                }
-                .listStyle(.plain)
-            }
-            .background(PlantPotChrome.cream.ignoresSafeArea())
-            .navigationTitle("Diagnosis history")
-            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

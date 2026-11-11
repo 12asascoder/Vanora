@@ -72,12 +72,14 @@ struct DoctorStack: View {
     private var analysingScreen: some View {
         AnalysingView(
             plantName: model.detectedName,
+            userNotes: model.notes,
             status: ScreenStatus(
                 isLoading: model.phase == .analysing,
                 errorMessage: model.phase == .failed ? model.failureMessage : nil
             ),
             onCancel: { model.cancelAnalysis(router: router) },
-            onRetry: { Task { await model.analyse(store: store, router: router) } }
+            onRetry: { Task { await model.analyse(store: store, router: router) } },
+            onSeeDiagnosis: { model.openDiagnosis(router: router) }
         )
     }
 

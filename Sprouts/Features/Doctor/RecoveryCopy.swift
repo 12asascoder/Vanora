@@ -1,5 +1,12 @@
 import Foundation
 
+struct RecoveryPlanPhase: Identifiable, Hashable {
+    var id: Int
+    var dayLabel: String
+    var title: String
+    var detail: String
+}
+
 enum RecoveryCopy {
     static func substeps(for task: RecoveryTask) -> [RecoverySubstep] {
         let bits = task.detail
@@ -18,14 +25,96 @@ enum RecoveryCopy {
         ]
     }
 
+    static func donts(for task: RecoveryTask) -> [String] {
+        let title = task.title.lowercased()
+        if title.contains("water") {
+            return [
+                "Don’t soak the soil late in the evening",
+                "Don’t wet the leaves when spots are active"
+            ]
+        }
+        if title.contains("air") || title.contains("thin") || title.contains("space") {
+            return [
+                "Don’t crowd neighbouring plants tightly",
+                "Don’t leave wet leaves overnight"
+            ]
+        }
+        if title.contains("photo") || title.contains("check") {
+            return [
+                "Don’t change the angle every time",
+                "Don’t shoot in harsh flash glare"
+            ]
+        }
+        if title.contains("cut") || title.contains("remove") || title.contains("clean") {
+            return [
+                "Don’t compost diseased leaves",
+                "Don’t reuse uncleaned tools on healthy plants"
+            ]
+        }
+        return [
+            "Don’t rush this step if the plant looks stressed",
+            "Don’t apply treatments in harsh midday sun"
+        ]
+    }
+
+    static func why(for task: RecoveryTask) -> String {
+        let detail = task.detail.trimmingCharacters(in: .whitespacesAndNewlines)
+        if detail.isEmpty == false {
+            return detail
+        }
+        return "Steady daily care keeps infection from spreading while new growth recovers."
+    }
+
+    static func recoveryEstimate(days: Int) -> String {
+        "About \(max(days, 1)) days to recover"
+    }
+
+    static func planPhases(for track: RecoveryTrack) -> [RecoveryPlanPhase] {
+        let total = max(track.totalDays, 1)
+        let earlyEnd = max(1, total / 3)
+        let midEnd = max(earlyEnd + 1, (total * 2) / 3)
+        let titles = Array(
+            Set(track.tasks.map(\.title).filter { $0.isEmpty == false })
+        ).sorted()
+        let first = titles.first ?? "Remove and clean"
+        let second = titles.dropFirst().first ?? "Protect and dry"
+        let third = titles.dropFirst(2).first ?? "Check new growth"
+        return [
+            RecoveryPlanPhase(
+                id: 1,
+                dayLabel: earlyEnd == 1 ? "Day 1 · now" : "Days 1–\(earlyEnd) · now",
+                title: first,
+                detail: "Cut away infection, clean tools, open up airflow."
+            ),
+            RecoveryPlanPhase(
+                id: 2,
+                dayLabel: midEnd <= earlyEnd + 1
+                    ? "Day \(min(earlyEnd + 1, total))"
+                    : "Days \(earlyEnd + 1)–\(midEnd)",
+                title: second,
+                detail: "Morning watering only, photo check-ins every few days."
+            ),
+            RecoveryPlanPhase(
+                id: 3,
+                dayLabel: midEnd >= total
+                    ? "Day \(total)"
+                    : "Days \(midEnd + 1)–\(total)",
+                title: third,
+                detail: "Look for clean new leaves before calling it recovered."
+            )
+        ]
+    }
+
     static func dayCompleteTitle(day: Int) -> String {
         "Day \(day) complete"
     }
 
     static func dayCompleteDetail(plant: String, day: Int, total: Int) -> String {
         let name = plant.isEmpty ? "Your plant" : plant
-        let unit = day == 1 ? "day" : "days"
-        return "\(name) is \(day) \(unit) into a \(total)-day recovery."
+        if day >= total {
+            return "\(name) has finished today’s care. Keep watching new growth."
+        }
+        return "\(name) is now resting in the plant clinic. Tomorrow: keep the next care steps going."
     }
 
     static func startCareTitle(done: Int, complete: Bool) -> String {

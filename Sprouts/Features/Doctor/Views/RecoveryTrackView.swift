@@ -50,30 +50,51 @@ struct RecoveryTrackView: View {
     }
 
     private var planScreen: some View {
-        SproutPinnedChrome {
-            SproutTopBar(title: "Recovery plan", backTitle: "Back", onBack: onBack)
-        } content: {
-            mainContent
-        } footer: {
+        VStack(spacing: 0) {
+            HStack {
+                SproutBackButton(action: onBack)
+                Text("Recovery plan")
+                    .font(PlantPotChrome.title(24))
+                    .foregroundColor(PlantPotChrome.ink)
+                Spacer()
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    mainContent
+                }
+                .padding(20)
+                .padding(.bottom, 120)
+            }
+
             if let track {
-                Button(planFooterTitle(track), action: startCare)
-                    .buttonStyle(SproutButtonStyle())
+                PlantPotPrimaryButton(title: planFooterTitle(track), action: startCare)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 20)
+                    .background(PlantPotChrome.cream.ignoresSafeArea(edges: .bottom))
             }
         }
+        .background(PlantPotChrome.cream.ignoresSafeArea())
     }
 
     @ViewBuilder
     private var mainContent: some View {
         if status.isLoading {
             ProgressView("Loading the plan")
+                .tint(PlantPotChrome.forest)
                 .frame(maxWidth: .infinity, minHeight: 180)
         } else if let message = status.errorMessage, track == nil {
-            SproutStateMessage(
-                title: "Plan not available",
-                message: message,
-                retryTitle: "Try again",
-                onRetry: onRetry
-            )
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Plan not available")
+                    .font(PlantPotChrome.title(24))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text(message)
+                    .font(PlantPotChrome.body(15))
+                    .foregroundColor(PlantPotChrome.muted)
+                PlantPotPrimaryButton(title: "Try again", action: onRetry)
+            }
         } else if let track {
             RecoveryTrackHero(track: track)
             RecoveryDayRail(track: track)
@@ -84,16 +105,18 @@ struct RecoveryTrackView: View {
             )
             if track.lastCondition == .worse {
                 Button("Re-diagnose this plant", action: onReDiagnose)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.primary)
+                    .font(PlantPotChrome.heading(14))
+                    .foregroundColor(PlantPotChrome.forest)
             }
         } else {
-            SproutStateMessage(
-                title: "No recovery plan yet",
-                message: "Daily tasks show up here after a diagnosis is saved.",
-                retryTitle: nil,
-                onRetry: nil
-            )
+            VStack(alignment: .leading, spacing: 10) {
+                Text("No recovery plan yet")
+                    .font(PlantPotChrome.title(24))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text("Daily tasks show up here after a diagnosis is saved.")
+                    .font(PlantPotChrome.body(15))
+                    .foregroundColor(PlantPotChrome.muted)
+            }
         }
     }
 
@@ -109,7 +132,13 @@ struct RecoveryTrackView: View {
     }
 
     private func planFooterTitle(_ track: RecoveryTrack) -> String {
-        RecoveryCopy.startCareTitle(done: track.todayDoneCount, complete: track.todayComplete)
+        if track.todayComplete {
+            return "Continue"
+        }
+        if track.todayDoneCount > 0 {
+            return "Continue today’s care"
+        }
+        return "Start step 1"
     }
 
     private func openTask(_ task: RecoveryTask) {
@@ -163,6 +192,7 @@ struct RecoveryTrackView: View {
         onFinishDay()
         showDayComplete = false
         activeTaskID = nil
+        onBack()
     }
 
     private func beginCondition() {

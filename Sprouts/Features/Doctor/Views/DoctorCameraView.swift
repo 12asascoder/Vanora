@@ -28,6 +28,7 @@ struct DoctorCameraView: View {
                 DoctorCameraPreview(session: camera.session)
                     .ignoresSafeArea(edges: [.top, .horizontal])
             }
+            frameGuide
             VStack {
                 topBar
                 Spacer()
@@ -63,6 +64,13 @@ struct DoctorCameraView: View {
             }
             .accessibilityLabel("Close camera")
             Spacer()
+            Text("Plant doctor")
+                .font(PlantPotChrome.caption(12))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(.black.opacity(0.35), in: Capsule())
+            Spacer()
             Button(action: flash) {
                 Image(systemName: "bolt.fill")
                     .font(.headline)
@@ -72,6 +80,28 @@ struct DoctorCameraView: View {
             }
             .accessibilityLabel("Toggle flash")
         }
+    }
+
+    private var frameGuide: some View {
+        VStack {
+            Spacer()
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(style: StrokeStyle(lineWidth: 2, dash: [10, 7]))
+                .foregroundStyle(Color.white.opacity(0.78))
+                .frame(width: 250, height: 290)
+                .overlay(alignment: .bottom) {
+                    Text("Fill the frame with the unwell leaf.")
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(.black.opacity(0.35), in: Capsule())
+                        .offset(y: 28)
+                }
+            Spacer()
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private var placeholder: some View {

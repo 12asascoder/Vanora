@@ -123,17 +123,29 @@ final class DoctorViewModel {
             failureMessage = "Please add a photo before we can diagnose."
             return
         }
+        // Keep the analysing checklist visible long enough to finish before continue.
+        let pause = Task {
+            try? await Task.sleep(for: .milliseconds(2_800))
+        }
         let result = checked(
             store.detector.diagnose(in: image, plantName: detectedName, notes: notes)
         )
+        await pause.value
         diagnosis = result
         if result.isUnsure == false {
             rememberDiagnosis(result)
             refreshLinkedName(from: result, store: store)
         }
         phase = .result
-        router.setDoctor([.detected, .diagnosis])
         Haptics.success()
+    }
+
+    func openDiagnosis(router: AppRouter) {
+        guard diagnosis != nil else {
+            return
+        }
+        router.setDoctor([.detected, .diagnosis])
+        Haptics.tap()
     }
 
     func startPlan(store: AppStore, router: AppRouter) async {
