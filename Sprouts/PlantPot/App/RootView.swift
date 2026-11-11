@@ -83,13 +83,12 @@ struct SproutsTabView: View {
                 }
             }
             if showsTabBar {
-                GardenTabBar(selection: $selection)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
+                SproutTabBar(selection: $selection)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: showsTabBar)
+        .animation(.easeInOut(duration: 0.22), value: selection)
         .fullScreenCover(item: setupBinding) { item in
             SetupFlowView(app: app, mode: item.mode) { showGarden in
                 setupMode = nil

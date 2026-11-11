@@ -36,58 +36,30 @@ enum SproutsMainTab: String, CaseIterable, Identifiable {
             return "drop"
         }
     }
+
+    /// Filled glyph used by the shared Sprout glass tab bar when selected.
+    var selectedSystemImage: String {
+        switch self {
+        case .home:
+            return "house.fill"
+        case .myGarden:
+            return "leaf.fill"
+        case .doctor:
+            return "stethoscope"
+        case .fertiliser:
+            return "drop.fill"
+        }
+    }
 }
 
 // MARK: - Tab bar
 
-/// Floating capsule tab bar from the designs. The selected tab gets a soft green pill.
+/// Plant Pot tab shell uses the pre-zip Sprout glass tab bar (same theme properties).
 struct GardenTabBar: View {
     @Binding var selection: SproutsMainTab
 
-    @Namespace private var pill
-
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(SproutsMainTab.allCases) { tab in
-                tabButton(tab)
-            }
-        }
-        .padding(5)
-        .background(Capsule().fill(.ultraThinMaterial))
-        .background(Capsule().fill(GardenPalette.surface.opacity(0.7)))
-        .overlay(Capsule().stroke(Color.white.opacity(0.6), lineWidth: 0.8))
-        .shadow(color: GardenPalette.shadow.opacity(0.16), radius: 11, y: 10)
-    }
-
-    private func tabButton(_ tab: SproutsMainTab) -> some View {
-        let isOn = tab == selection
-        return Button {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                selection = tab
-            }
-        } label: {
-            VStack(spacing: 3) {
-                Image(systemName: tab.systemImage)
-                    .font(.system(size: 19, weight: isOn ? .semibold : .regular))
-                    .symbolEffect(.bounce, value: isOn)
-                Text(tab.title)
-                    .font(.system(size: 10.5, weight: isOn ? .semibold : .medium))
-            }
-            .foregroundStyle(isOn ? GardenPalette.forest : GardenPalette.inkSecondary)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
-            .background {
-                if isOn {
-                    Capsule()
-                        .fill(GardenPalette.sageSoft)
-                        .matchedGeometryEffect(id: "pill", in: pill)
-                }
-            }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(tab.title)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        SproutTabBar(selection: $selection)
     }
 }
 
