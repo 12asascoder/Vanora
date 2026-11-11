@@ -39,7 +39,7 @@ struct FertiliserHomeView: View {
                 if store.activeBatches.isEmpty {
                     SetupNotice(
                         symbol: "leaf.arrow.triangle.circlepath",
-                        text: Text("No batches yet. ").bold() + Text("Pick a tested recipe below to start your first.")
+                        text: Text("\(Text("No batches yet. ").bold())Pick a tested recipe below to start your first.")
                     )
                     .padding(.horizontal, 20)
                 }

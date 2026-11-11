@@ -131,8 +131,8 @@ struct HomeView: View {
         } else if app.todaysTasks.isEmpty {
             SetupNotice(
                 symbol: "checkmark",
-                text: Text("All caught up. ").bold() + Text(
-                    "Nothing needs doing today. A leaf wipe would still be lovely."
+                text: Text(
+                    "\(Text("All caught up. ").bold())Nothing needs doing today. A leaf wipe would still be lovely."
                 ),
                 tone: .success
             )
@@ -148,7 +148,7 @@ struct HomeView: View {
             if app.todaysTasks.allSatisfy(app.isDone) {
                 SetupNotice(
                     symbol: "checkmark",
-                    text: Text("All caught up. ").bold() + Text("Your garden is happy."),
+                    text: Text("\(Text("All caught up. ").bold())Your garden is happy."),
                     tone: .success
                 )
                 .transition(.opacity)

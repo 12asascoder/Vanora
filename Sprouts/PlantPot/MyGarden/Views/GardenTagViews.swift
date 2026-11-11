@@ -111,12 +111,17 @@ struct GardenTagView: View {
 
 /// Rounded tag body with a small pointer centred underneath.
 struct GardenTagShape: Shape {
-    static let pointerHeight: CGFloat = 6
-    static let pointerWidth: CGFloat = 12
+    nonisolated static let pointerHeight: CGFloat = 6
+    nonisolated static let pointerWidth: CGFloat = 12
     var cornerRadius: CGFloat = 12
 
     nonisolated func path(in rect: CGRect) -> Path {
-        let body = CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height - Self.pointerHeight)
+        let body = CGRect(
+            x: rect.minX,
+            y: rect.minY,
+            width: rect.width,
+            height: rect.height - Self.pointerHeight
+        )
         let radius = min(cornerRadius, body.height / 2, body.width / 2)
         var path = Path()
         path.move(to: CGPoint(x: body.minX + radius, y: body.minY))

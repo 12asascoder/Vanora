@@ -4,7 +4,8 @@ import UIKit
 // MARK: - Palette
 
 /// Colours used by My Garden. Mirrors the Sprouts design tokens.
-enum GardenPalette {
+/// `nonisolated` so PhotosPicker / Sendable labels can read tokens under default MainActor isolation.
+nonisolated enum GardenPalette {
     static let canvas = Color(gardenHex: 0xFBF3E0)
     static let surface = Color(gardenHex: 0xFFFBF2)
     static let ink = Color(gardenHex: 0x3B2F22)
@@ -39,7 +40,7 @@ enum GardenPalette {
 
 extension Color {
     /// Creates a colour from a `0xRRGGBB` literal.
-    init(gardenHex value: UInt32, opacity: Double = 1) {
+    nonisolated init(gardenHex value: UInt32, opacity: Double = 1) {
         let red = Double((value >> 16) & 0xFF) / 255
         let green = Double((value >> 8) & 0xFF) / 255
         let blue = Double(value & 0xFF) / 255

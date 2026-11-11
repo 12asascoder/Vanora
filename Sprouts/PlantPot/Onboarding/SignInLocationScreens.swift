@@ -33,8 +33,8 @@ struct SignInView: View {
             if didFail {
                 SetupNotice(
                     symbol: "exclamationmark.triangle",
-                    text: Text("Sign in didn’t finish. ").bold() + Text(
-                        "Try again, or skip and sign in later from Settings."
+                    text: Text(
+                        "\(Text("Sign in didn’t finish. ").bold())Try again, or skip and sign in later from Settings."
                     ),
                     tone: .warning
                 )
@@ -149,8 +149,10 @@ struct LocationStepView: View {
                 .gardenEyebrow()
             title("Let’s check your sky")
             Text(
-                "Your local sun, rain and temperature help us time watering, warn about heatwaves "
-                    + "and suggest plants that suit your climate."
+                """
+                Your local sun, rain and temperature help us time watering, \
+                warn about heatwaves and suggest plants that suit your climate.
+                """
             )
                 .font(.system(size: 15))
                 .foregroundStyle(GardenPalette.inkSecondary)

@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+import MapKit
 
 /// A city resolved from the device location or typed by the user.
 struct ResolvedPlace: Equatable, Sendable {
@@ -34,27 +35,50 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
     /// Looks up a typed city name.
     func place(named query: String) async throws -> ResolvedPlace {
-        let marks = try await CLGeocoder().geocodeAddressString(query)
-        guard let mark = marks.first, let location = mark.location else {
+        guard let request = MKGeocodingRequest(addressString: query) else {
+            throw LocationError.unavailable
+        }
+        let items = try await request.mapItems
+        guard let item = items.first else {
+            throw LocationError.unavailable
+        }
+        let coordinate = item.location.coordinate
+        return ResolvedPlace(
+            city: cityName(from: item) ?? query,
+            region: regionName(from: item),
+            latitude: coordinate.latitude,
+            longitude: coordinate.longitude
+        )
+    }
+
+    private func place(for location: CLLocation) async throws -> ResolvedPlace {
+        guard let request = MKReverseGeocodingRequest(location: location) else {
+            throw LocationError.unavailable
+        }
+        let items = try await request.mapItems
+        guard let item = items.first else {
             throw LocationError.unavailable
         }
         return ResolvedPlace(
-            city: mark.locality ?? query,
-            region: mark.administrativeArea,
+            city: cityName(from: item) ?? "Your area",
+            region: regionName(from: item),
             latitude: location.coordinate.latitude,
             longitude: location.coordinate.longitude
         )
     }
 
-    private func place(for location: CLLocation) async throws -> ResolvedPlace {
-        let marks = try await CLGeocoder().reverseGeocodeLocation(location)
-        let mark = marks.first
-        return ResolvedPlace(
-            city: mark?.locality ?? mark?.subAdministrativeArea ?? "Your area",
-            region: mark?.administrativeArea,
-            latitude: location.coordinate.latitude,
-            longitude: location.coordinate.longitude
-        )
+    private func cityName(from item: MKMapItem) -> String? {
+        if let city = item.addressRepresentations?.cityName, city.isEmpty == false {
+            return city
+        }
+        if let name = item.name, name.isEmpty == false {
+            return name
+        }
+        return item.address?.shortAddress
+    }
+
+    private func regionName(from item: MKMapItem) -> String? {
+        item.addressRepresentations?.regionName
     }
 
     private func requestLocation() async throws -> CLLocation {

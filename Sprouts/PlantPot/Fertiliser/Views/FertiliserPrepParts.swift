@@ -143,7 +143,7 @@ struct PrepStepDetail: View {
                 fill: GardenPalette.critSoft,
                 ink: GardenPalette.critInk
             )
-            (Text("Why: ").bold() + Text(step.why))
+            Text("\(Text("Why: ").bold())\(step.why)")
                 .font(.system(size: 13))
                 .foregroundStyle(GardenPalette.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)

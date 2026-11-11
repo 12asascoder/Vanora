@@ -134,64 +134,16 @@ extension SetupGardenHeader where Extras == EmptyView {
 
 // MARK: - Logo
 
-/// The app mark: a white sprout on a green rounded square.
+/// The Plant Pot brand mark from `PlantLogo` in the asset catalog.
 struct LogoMark: View {
     var size: CGFloat = 44
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Color(gardenHex: 0x4E7F42), GardenPalette.forest],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-            SproutGlyph()
-                .fill(GardenPalette.surface)
-                .padding(size * 0.2)
-        }
-        .frame(width: size, height: size)
-        .shadow(color: GardenPalette.forest.opacity(0.3), radius: size * 0.12, y: size * 0.08)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Two leaves on a stem.
-struct SproutGlyph: Shape {
-    nonisolated func path(in rect: CGRect) -> Path {
-        let width = rect.width
-        let height = rect.height
-        var path = Path()
-        path.addRoundedRect(
-            in: CGRect(
-                x: rect.midX - width * 0.045,
-                y: rect.minY + height * 0.42,
-                width: width * 0.09,
-                height: height * 0.58
-            ),
-            cornerSize: CGSize(width: width * 0.045, height: width * 0.045)
-        )
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY + height * 0.5))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.minX + width * 0.05, y: rect.minY + height * 0.18),
-            control: CGPoint(x: rect.minX + width * 0.1, y: rect.minY + height * 0.55)
-        )
-        path.addQuadCurve(
-            to: CGPoint(x: rect.midX, y: rect.minY + height * 0.5),
-            control: CGPoint(x: rect.midX - width * 0.02, y: rect.minY + height * 0.12)
-        )
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY + height * 0.44))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.maxX - width * 0.02, y: rect.minY + height * 0.06),
-            control: CGPoint(x: rect.maxX - width * 0.02, y: rect.minY + height * 0.5)
-        )
-        path.addQuadCurve(
-            to: CGPoint(x: rect.midX, y: rect.minY + height * 0.44),
-            control: CGPoint(x: rect.midX + width * 0.04, y: rect.minY + height * 0.02)
-        )
-        return path
+        Image("PlantLogo")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 

@@ -105,8 +105,8 @@ enum PlantCatalog {
         all.filter(\.isSuggested)
             .map { plant in
                 var fit = plant.baseFit
-                fit += plant.goals.intersection(goals).isEmpty ? -8 : 3
-                fit += plant.spaces.intersection(spaces).isEmpty ? -12 : 0
+                fit += plant.goals.isDisjoint(with: goals) ? -8 : 3
+                fit += plant.spaces.isDisjoint(with: spaces) ? -12 : 0
                 if sun == .little && plant.careTags.contains("Full sun") {
                     fit -= 10
                 }

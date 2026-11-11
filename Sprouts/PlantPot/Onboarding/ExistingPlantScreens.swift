@@ -161,10 +161,12 @@ struct IdentifyView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 20)
             } else if session.matches.isEmpty {
+                let emptyLead = Text("We couldn’t recognise this plant. ").bold()
                 SetupNotice(
                     symbol: "exclamationmark.triangle",
-                    text: Text("We couldn’t recognise this plant. ").bold()
-                        + Text("Try a closer photo in daylight, or find it by name."),
+                    text: Text(
+                        "\(emptyLead)Try a closer photo in daylight, or find it by name."
+                    ),
                     tone: .warning
                 )
                 Button {
@@ -383,17 +385,15 @@ struct PlantSearchView: View {
 
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(GardenPalette.inkTertiary)
-            TextField("Search plant name", text: $query)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
+            Image(systemName: "magnifyingglass").foregroundStyle(GardenPalette.inkTertiary)
+            TextField("Search plant name", text: $query).autocorrectionDisabled().submitLabel(.search)
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(GardenPalette.surface))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(GardenPalette.forest, lineWidth: 2)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(GardenPalette.forest, lineWidth: 2)
         )
     }
 }

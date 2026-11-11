@@ -44,11 +44,6 @@ enum TourContent {
                 TourCamera(focus: ScenePoint(xUnits: 81, yUnits: 118), unit: 9.5)
             ],
             stageDelays: [2.6, 2.0]
-        ),
-        TourStop(
-            eyebrow: "Your garden is waiting", title: "Ready to grow your own garden?",
-            detail: "Tell us about your space and we’ll plant the first seeds together.",
-            cameras: [TourCamera(focus: ScenePoint(xUnits: 50, yUnits: 80), unit: 5.63)], stageDelays: []
         )
     ]
 }
@@ -90,13 +85,13 @@ struct FeatureTourView: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .frame(height: 330)
+                .frame(height: 360)
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
             VStack(spacing: 0) {
                 topBar
-                Spacer()
+                Spacer(minLength: 0)
                 caption
             }
         }
@@ -135,31 +130,24 @@ struct FeatureTourView: View {
 
     private var topBar: some View {
         HStack {
-            HStack(spacing: 6) {
-                ForEach(0..<4, id: \.self) { index in
-                    Capsule()
-                        .fill(index <= stopIndex ? GardenPalette.forest : GardenPalette.wood.opacity(0.22))
-                        .frame(height: 4)
+            GardenCircleButton(systemImage: "chevron.left", isFilled: false, label: "Back") {
+                if stopIndex == 0 {
+                    navigation.back()
+                } else {
+                    move(to: stopIndex - 1)
                 }
             }
-            .frame(width: 132)
-            .accessibilityLabel("Feature \(min(stopIndex + 1, 4)) of 4")
             Spacer()
             Button {
-                move(to: isLast ? 0 : TourContent.stops.count - 1)
+                navigation.push(.begin)
             } label: {
-                HStack(spacing: 5) {
-                    if isLast {
-                        Image(systemName: "arrow.counterclockwise")
-                    }
-                    Text(isLast ? "Replay" : "Skip")
-                }
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(GardenPalette.ink)
-                .padding(.horizontal, 14)
-                .frame(height: 36)
-                .background(Capsule().fill(GardenPalette.surface.opacity(0.92)))
-                .overlay(Capsule().strokeBorder(GardenPalette.borderStrong, lineWidth: 1))
+                Text("Skip")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(GardenPalette.ink)
+                    .padding(.horizontal, 14)
+                    .frame(height: 36)
+                    .background(Capsule().fill(GardenPalette.surface.opacity(0.92)))
+                    .overlay(Capsule().strokeBorder(GardenPalette.borderStrong, lineWidth: 1))
             }
             .buttonStyle(GardenPressStyle())
         }
@@ -168,48 +156,73 @@ struct FeatureTourView: View {
     }
 
     private var caption: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+            progressBars
+                .padding(.bottom, 16)
             Text(stop.eyebrow)
                 .gardenEyebrow()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 10)
             Text(stop.title)
                 .font(GardenFont.rounded(30))
                 .foregroundStyle(GardenPalette.ink)
+                .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
                 .fixedSize(horizontal: false, vertical: true)
             Text(stop.detail)
                 .font(.system(size: 15))
                 .foregroundStyle(GardenPalette.inkSecondary)
-                .frame(minHeight: 42, alignment: .top)
-            if stopIndex == 3 {
-                Label("Only tested recipes. Never random mixes.", systemImage: "checkmark.shield")
-                    .font(.system(size: 13))
-                    .foregroundStyle(GardenPalette.careInk)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(gardenHex: 0xF7E7BF)))
-            }
-            HStack(spacing: 10) {
-                if stopIndex > 0 && !isLast {
-                    GardenCircleButton(systemImage: "chevron.left", isFilled: false, label: "Previous") {
-                        move(to: stopIndex - 1)
-                    }
-                    .frame(width: 56, height: 56)
-                }
-                Button(isLast ? "Get started" : "Next") {
-                    if isLast {
-                        navigation.push(.begin)
-                    } else {
-                        move(to: stopIndex + 1)
-                    }
-                }
-                .buttonStyle(SetupButtonStyle())
-            }
-            .padding(.top, 8)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+                .padding(.top, 8)
+            recipeBadge
+                .padding(.top, 12)
+            nextButton
+                .padding(.top, 16)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
         .id(stopIndex)
         .transition(.opacity)
         .animation(.easeInOut(duration: 0.35), value: stopIndex)
+    }
+
+    private var progressBars: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<4, id: \.self) { index in
+                Capsule()
+                    .fill(index <= stopIndex ? GardenPalette.forest : GardenPalette.wood.opacity(0.22))
+                    .frame(height: 4)
+            }
+        }
+        .frame(width: 132, alignment: .leading)
+        .accessibilityLabel("Feature \(stopIndex + 1) of 4")
+    }
+
+    @ViewBuilder
+    private var recipeBadge: some View {
+        if isLast {
+            Label("Only tested recipes. Never random mixes.", systemImage: "checkmark.shield")
+                .font(.system(size: 13))
+                .foregroundStyle(GardenPalette.careInk)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(gardenHex: 0xF7E7BF)))
+        } else {
+            Color.clear.frame(height: 34)
+        }
+    }
+
+    @ViewBuilder
+    private var nextButton: some View {
+        if isLast {
+            Button("Next") {
+                navigation.push(.begin)
+            }
+            .buttonStyle(SetupButtonStyle())
+        } else {
+            Color.clear.frame(height: 56)
+        }
     }
 
     private func move(to index: Int) {
@@ -233,5 +246,13 @@ struct FeatureTourView: View {
                 stage += 1
             }
         }
+        guard !isLast else {
+            return
+        }
+        try? await Task.sleep(for: .seconds(1.1))
+        if Task.isCancelled {
+            return
+        }
+        move(to: stopIndex + 1)
     }
 }

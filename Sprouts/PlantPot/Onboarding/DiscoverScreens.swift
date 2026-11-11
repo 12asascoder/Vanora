@@ -217,15 +217,21 @@ struct SpacesView: View {
                     .buttonStyle(GardenPressStyle())
                 }
             }
-            (Text("How much direct sun? ").font(.system(size: 15, weight: .semibold))
-                + Text(app.sun.hint).font(.system(size: 13)).foregroundColor(GardenPalette.inkSecondary))
+            let sunTitle = Text("How much direct sun? ")
+                .font(.system(size: 15, weight: .semibold))
+            let sunHint = Text(app.sun.hint)
+                .font(.system(size: 13))
+                .foregroundColor(GardenPalette.inkSecondary)
+            Text("\(sunTitle)\(sunHint)")
                 .foregroundStyle(GardenPalette.ink)
             sunPicker
             if app.spaces.contains(.balcony) || app.spaces.contains(.terrace) {
+                let tipLead = Text("\(app.profile.city ?? "Local") tip: ").bold()
                 SetupNotice(
                     symbol: "sun.max",
-                    text: Text("\(app.profile.city ?? "Local") tip: ").bold()
-                        + Text("we’ll favour heat-tough plants for sunny spots.")
+                    text: Text(
+                        "\(tipLead)we’ll favour heat-tough plants for sunny spots."
+                    )
                 )
             }
         } actions: {

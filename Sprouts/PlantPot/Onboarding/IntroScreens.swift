@@ -39,20 +39,21 @@ private struct DecorSpot {
 
 // MARK: - Splash
 
-/// The garden fades in behind the logo. Tap to continue.
+/// PlantLogo splash; auto-continues into onboarding after the intro animation.
 struct SplashView: View {
     let onContinue: () -> Void
 
     @State private var hasAppeared = false
+    @State private var didContinue = false
 
     var body: some View {
         ZStack {
             SetupGardenHeader(focus: ScenePoint(xUnits: 50, yUnits: 75), unit: 5.63, plants: GardenPlant.decorative)
             RadialGradient(
                 gradient: Gradient(stops: [
-                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.97), location: 0.3),
-                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.82), location: 0.7),
-                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.6), location: 1)
+                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.88), location: 0.25),
+                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.55), location: 0.7),
+                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.35), location: 1)
                 ]),
                 center: UnitPoint(x: 0.5, y: 0.44),
                 startRadius: 0,
@@ -71,36 +72,28 @@ struct SplashView: View {
                     .opacity(hasAppeared ? 1 : 0)
             }
             .padding(.bottom, 40)
-            VStack {
-                Spacer()
-                Text("Tap to continue")
-                    .font(.system(size: 13))
-                    .foregroundStyle(GardenPalette.inkTertiary)
-                    .opacity(hasAppeared ? 1 : 0)
-                    .padding(.bottom, 24)
-            }
-            .safeAreaPadding(.bottom)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(GardenPalette.canvas)
         .ignoresSafeArea()
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onContinue)
         .toolbar(.hidden, for: .navigationBar)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("Plant Pot. Tap to continue")
-        .onAppear {
+        .accessibilityLabel("Plant Pot. Your little world of growing possibilities")
+        .task {
             withAnimation(.spring(response: 0.9, dampingFraction: 0.7).delay(0.2)) {
                 hasAppeared = true
             }
+            try? await Task.sleep(for: .milliseconds(2200))
+            guard !didContinue else { return }
+            didContinue = true
+            onContinue()
         }
     }
 }
 
 // MARK: - Get started
 
-/// The whole garden, with the gardener watering a bed.
+/// Full garden welcome with the PlantLogo mark and a Get started CTA.
 struct GetStartedView: View {
     let navigation: SetupNavigation
 
@@ -112,7 +105,11 @@ struct GetStartedView: View {
                 plants: GardenPlant.decorative,
                 showsGardener: false
             ) { viewport, time in
-                GardenGardenerView(viewport: viewport, time: time, origin: ScenePoint(xUnits: 58.7, yUnits: 77.6))
+                GardenGardenerView(
+                    viewport: viewport,
+                    time: time,
+                    origin: ScenePoint(xUnits: 58.7, yUnits: 77.6)
+                )
                 StationEffectCanvas(
                     viewport: viewport,
                     time: time,
@@ -133,7 +130,7 @@ struct GetStartedView: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                    .frame(height: 140)
+                .frame(height: 140)
             }
             .ignoresSafeArea(edges: .top)
             Spacer(minLength: 0)
@@ -141,8 +138,8 @@ struct GetStartedView: View {
         .background(GardenPalette.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 22) {
-                HStack(spacing: 10) {
-                    LogoMark(size: 44)
+                VStack(spacing: 10) {
+                    LogoMark(size: 56)
                     Wordmark(size: 34)
                 }
                 Button("Get started") {
