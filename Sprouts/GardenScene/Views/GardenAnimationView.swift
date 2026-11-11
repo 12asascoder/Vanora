@@ -75,16 +75,31 @@ struct GardenAnimationView: View {
             GardenPathView()
             CottageView()
 
-            ForEach(GardenLayout.pottedPlants) { plant in
-                PlantMarkerView(plantID: plant.id, unit: unit)
-                    .allowsHitTesting(allowsInteraction)
+            ForEach(visiblePottedPlants) { plant in
+                let live = store.plant(plant.id) != nil
+                PlantMarkerView(
+                    plantID: live ? plant.id : nil,
+                    plantSnapshot: live ? nil : plant,
+                    unit: unit,
+                    isInteractive: live && allowsInteraction
+                )
+                .allowsHitTesting(allowsInteraction && live)
             }
 
-            GardenBedsView(unit: unit)
+            GardenBedsView(unit: unit, useDemoWhenEmpty: allowsInteraction == false)
                 .allowsHitTesting(allowsInteraction)
+
+            // In-scene board only on interactive My Garden — not on decorative washes.
+            if store.isEmpty && allowsInteraction {
+                EmptyGardenBoard(unit: unit)
+                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                    .allowsHitTesting(false)
+            }
+
             FertilizerStationView()
             GardenForegroundView(unit: unit)
         }
+        .animation(.easeInOut(duration: 0.25), value: store.isEmpty)
         .contentShape(Rectangle())
         .onTapGesture {
             guard allowsInteraction else { return }
@@ -108,6 +123,14 @@ struct GardenAnimationView: View {
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.7), value: store.selectedID)
         }
+    }
+
+    private var visiblePottedPlants: [SceneGardenPlant] {
+        if store.pottedPlants.isEmpty == false { return store.pottedPlants }
+        if allowsInteraction == false && store.isEmpty {
+            return GardenLayout.pottedPlants
+        }
+        return []
     }
 
     // MARK: Legend

@@ -4,12 +4,24 @@ import SwiftUI
 /// beds correctly overlap back-row plants.
 struct GardenBedsView: View {
     let unit: CGFloat
+    /// When true and the store is empty, fall back to layout demo plants (decorative washes).
+    var useDemoWhenEmpty: Bool = false
+    @EnvironmentObject private var store: GardenStore
 
     var body: some View {
         ZStack {
             row([0, 1])
             row([2, 3])
         }
+    }
+
+    private func plantsInBed(_ id: String) -> [SceneGardenPlant] {
+        let live = store.plants(inBed: id)
+        if live.isEmpty == false { return live }
+        if useDemoWhenEmpty && store.isEmpty {
+            return GardenLayout.plants(inBed: id)
+        }
+        return []
     }
 
     private func row(_ indices: [Int]) -> some View {
@@ -20,8 +32,14 @@ struct GardenBedsView: View {
             .accessibilityHidden(true)
 
             ForEach(indices, id: \.self) { i in
-                ForEach(GardenLayout.plants(inBed: GardenLayout.beds[i].id)) { plant in
-                    PlantMarkerView(plantID: plant.id, unit: unit)
+                ForEach(plantsInBed(GardenLayout.beds[i].id)) { plant in
+                    let live = store.plant(plant.id) != nil
+                    PlantMarkerView(
+                        plantID: live ? plant.id : nil,
+                        plantSnapshot: live ? nil : plant,
+                        unit: unit,
+                        isInteractive: live
+                    )
                 }
             }
         }

@@ -37,6 +37,10 @@ struct MainTabView: View {
         .environmentObject(gardenStore)
         .environment(\.gardenAmbientPaused, ambientPaused)
         .background(PlantPotChrome.cream.ignoresSafeArea())
+        .onAppear { gardenStore.sync(from: store.plants) }
+        .onChange(of: store.plants) { _, plants in
+            gardenStore.sync(from: plants)
+        }
         .onChange(of: router.selectedTab) { _, _ in
             Haptics.tap()
         }

@@ -13,17 +13,27 @@ struct SelectedPlantKey: PreferenceKey {
 struct PlantMarkerView: View {
     @EnvironmentObject private var store: GardenStore
 
-    let plantID: String
-    let unit: CGFloat
+    var plantID: String?
+    /// Used for decorative demo plants that are not in `GardenStore`.
+    var plantSnapshot: SceneGardenPlant?
+    var unit: CGFloat
+    var isInteractive: Bool = true
 
     var body: some View {
-        if let plant = store.plant(plantID) {
+        if let plant = resolvedPlant {
             marker(for: plant)
         }
     }
 
+    private var resolvedPlant: SceneGardenPlant? {
+        if let plantID, let live = store.plant(plantID) {
+            return live
+        }
+        return plantSnapshot
+    }
+
     private func marker(for plant: SceneGardenPlant) -> some View {
-        let selected = store.selectedID == plant.id
+        let selected = isInteractive && store.selectedID == plant.id
         let size = GardenLayout.plantSize * plant.scale * unit
 
         return ZStack(alignment: .bottom) {
@@ -43,12 +53,18 @@ struct PlantMarkerView: View {
         .scaleEffect(selected ? 1.1 : 1, anchor: .bottom)
         .animation(.easeInOut(duration: 0.2), value: selected)
         .contentShape(Rectangle())
-        .onTapGesture { store.toggleSelection(plant.id) }
-        .anchorPreference(key: SelectedPlantKey.self, value: .bounds) { selected ? $0 : nil }
+        .onTapGesture {
+            guard isInteractive else { return }
+            store.toggleSelection(plant.id)
+        }
+        .anchorPreference(key: SelectedPlantKey.self, value: .bounds) {
+            selected ? $0 : nil
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(plant.accessibilityText)
         .accessibilityHint(selected ? "Double tap to deselect" : "Double tap to select")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityHidden(isInteractive == false)
         .position(x: plant.position.x * unit, y: plant.position.y * unit - size / 2 + size * 0.04)
     }
 }
