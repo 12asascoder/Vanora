@@ -244,3 +244,28 @@ struct StormSheet: View {
         }
     }
 }
+
+// MARK: - Previews
+
+#Preview("Home components") {
+    ScrollView {
+        VStack(spacing: 16) {
+            StreakCard(
+                streak: 4,
+                days: [
+                    StreakDay(letter: "M", isDone: true, isToday: false),
+                    StreakDay(letter: "T", isDone: true, isToday: false),
+                    StreakDay(letter: "W", isDone: true, isToday: false),
+                    StreakDay(letter: "T", isDone: false, isToday: true),
+                    StreakDay(letter: "F", isDone: false, isToday: false),
+                    StreakDay(letter: "S", isDone: false, isToday: false),
+                    StreakDay(letter: "S", isDone: false, isToday: false)
+                ],
+                subtitle: "Keep going — small daily care adds up."
+            )
+            HomeEmptyCard(onAddPlant: {})
+        }
+        .padding()
+    }
+    .background(GardenPalette.canvas)
+}

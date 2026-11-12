@@ -189,3 +189,18 @@ struct ReadingSheet: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+// MARK: - Previews
+#Preview("Help") {
+    struct Host: View {
+        @State private var path: [ProfileRoute] = []
+        var body: some View {
+            HelpView(path: $path)
+        }
+    }
+    return Host()
+}
+
+#Preview("Privacy policy") {
+    PolicySheet(page: .privacy)
+}

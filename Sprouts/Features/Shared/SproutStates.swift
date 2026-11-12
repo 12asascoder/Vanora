@@ -96,3 +96,24 @@ struct FilterChip: View {
         .buttonStyle(.plain)
     }
 }
+
+// MARK: - Previews
+#Preview("Sprout states") {
+    VStack(spacing: 24) {
+        EmptyStateView(
+            title: "No plants yet",
+            message: "Add your first plant to start care.",
+            systemImage: "leaf",
+            actionTitle: "Add plant",
+            action: {}
+        )
+        .frame(height: 220)
+        LoadingStateView()
+            .frame(height: 120)
+        ErrorStateView(message: "Couldn’t load garden.", retry: {})
+            .frame(height: 180)
+        FilterChip(title: "Thriving", selected: true, action: {})
+    }
+    .padding()
+    .background(PlantPotChrome.cream)
+}

@@ -123,3 +123,13 @@ struct RecoveryDemoArt: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Recovery demo art") {
+    VStack(spacing: 20) {
+        RecoveryDemoArt(kind: .inspect, pulsing: true)
+        RecoveryDemoArt(kind: .water, pulsing: false)
+    }
+    .padding()
+    .background(PlantPotChrome.cream)
+}

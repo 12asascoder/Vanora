@@ -79,3 +79,13 @@ struct PlantPotSecondaryButton: View {
         .accessibilityLabel(title)
     }
 }
+
+// MARK: - Previews
+#Preview("Plant Pot chrome") {
+    VStack(spacing: 16) {
+        PlantPotPrimaryButton(title: "Continue", action: {})
+        PlantPotSecondaryButton(title: "Not now", action: {})
+    }
+    .padding()
+    .background(PlantPotChrome.cream)
+}

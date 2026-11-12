@@ -103,3 +103,13 @@ struct RecoveryDaySheet: View {
         .background(Capsule().fill(PlantPotChrome.sage.opacity(0.35)))
     }
 }
+
+// MARK: - Previews
+#Preview("Recovery day") {
+    RecoveryDaySheet(
+        track: .preview,
+        onStartNext: {},
+        onRemind: {},
+        onUpdateCondition: {}
+    )
+}

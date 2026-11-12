@@ -223,3 +223,27 @@ struct PrepWaitCard: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Previews
+#Preview("Fertiliser prep parts") {
+    let recipe = FertiliserRecipe.kitchenCompost
+    return ScrollView {
+        VStack(spacing: 16) {
+            PrepStepTracker(steps: recipe.steps, current: 1, viewed: 1, onSelect: { _ in })
+            PrepStepDetail(step: recipe.steps[0], number: 1, total: recipe.steps.count, finishedNote: nil)
+            PrepRuleList(
+                title: "Do",
+                items: recipe.steps[0].dos,
+                symbol: "checkmark.circle.fill",
+                fill: GardenPalette.okSoft,
+                ink: GardenPalette.okInk
+            )
+            PrepWaitCard(
+                wait: recipe.steps.first(where: { $0.wait != nil })?.wait
+                    ?? RecipeWait(remaining: "3 days", progress: 0.4)
+            )
+        }
+        .padding()
+    }
+    .background(GardenPalette.canvas)
+}

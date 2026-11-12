@@ -172,3 +172,12 @@ struct DiagnosisSectionCard<Content: View>: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Diagnosis report") {
+    ScrollView {
+        DiagnosisReportView(diagnosis: .preview)
+            .padding()
+    }
+    .background(PlantPotChrome.cream)
+}

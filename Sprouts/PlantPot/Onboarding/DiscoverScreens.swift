@@ -272,3 +272,20 @@ struct SpacesView: View {
         app.save()
     }
 }
+
+// MARK: - Previews
+#Preview("Begin choice") {
+    BeginChoiceView(
+        app: AppModel(storageURL: nil),
+        session: SetupSession(),
+        navigation: .preview
+    )
+}
+
+#Preview("Goals") {
+    GoalsView(app: AppModel(storageURL: nil), navigation: .preview)
+}
+
+#Preview("Spaces") {
+    SpacesView(app: AppModel(storageURL: nil), navigation: .preview)
+}

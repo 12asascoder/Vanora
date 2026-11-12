@@ -222,3 +222,26 @@ struct SetupNavigation {
     let finish: (Bool) -> Void
     let addAnother: () -> Void
 }
+
+#if DEBUG
+extension SetupNavigation {
+    static var preview: SetupNavigation {
+        SetupNavigation(
+            push: { _ in },
+            back: {},
+            popTo: { _ in },
+            finish: { _ in },
+            addAnother: {}
+        )
+    }
+}
+#endif
+
+// MARK: - Previews
+#Preview("Setup onboarding") {
+    SetupFlowView(app: AppModel(storageURL: nil), mode: .onboarding, onFinish: { _ in })
+}
+
+#Preview("Setup add plant") {
+    SetupFlowView(app: .previewWithPlants(), mode: .addPlant, onFinish: { _ in })
+}

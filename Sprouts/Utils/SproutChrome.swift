@@ -264,3 +264,20 @@ struct SproutPinnedChrome<Header: View, Content: View, Footer: View>: View {
         .enablesInteractivePop()
     }
 }
+
+// MARK: - Previews
+#Preview("Sprout chrome") {
+    SproutScrollScreen {
+        SproutTopBar(title: "Garden", backTitle: "Back", onBack: {})
+        SproutCard {
+            Text("Card content")
+                .padding()
+        }
+        SproutStateMessage(
+            title: "Nothing here",
+            message: "Try again in a moment.",
+            retryTitle: "Retry",
+            onRetry: {}
+        )
+    }
+}

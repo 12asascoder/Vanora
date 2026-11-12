@@ -171,3 +171,9 @@ struct GardenFilterChipView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
+
+// MARK: - Previews
+#Preview("Garden header") {
+    GardenHeaderView(model: MyGardenViewModel(), onAddPlant: {})
+        .background(GardenPalette.skyTop)
+}

@@ -150,3 +150,14 @@ struct DiagnosisHistorySheet: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Diagnosis history") {
+    struct Host: View {
+        @State private var filter = DoctorHistoryFilter.all
+        var body: some View {
+            DiagnosisHistorySheet(items: [.preview], filter: $filter, onOpen: { _ in })
+        }
+    }
+    return Host()
+}

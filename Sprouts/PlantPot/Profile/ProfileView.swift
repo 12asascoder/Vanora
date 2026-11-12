@@ -342,3 +342,16 @@ struct ProfileToggleRow: View {
         .padding(.vertical, 12)
     }
 }
+
+// MARK: - Previews
+#Preview("Profile") {
+    struct Host: View {
+        @State private var path: [ProfileRoute] = []
+        var body: some View {
+            NavigationStack {
+                ProfileView(app: .previewWithPlants(), path: $path)
+            }
+        }
+    }
+    return Host()
+}

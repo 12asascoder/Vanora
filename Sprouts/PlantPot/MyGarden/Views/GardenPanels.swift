@@ -225,3 +225,20 @@ struct GardenLegendView: View {
         .accessibilityLabel("Legend: green is thriving, amber needs care, light green is recovering")
     }
 }
+
+// MARK: - Previews
+
+#Preview("Garden panels") {
+    ScrollView {
+        VStack(spacing: 16) {
+            GardenLegendView()
+            GardenEmptyStateCard(onSuggest: {}, onAdd: {})
+            if let plant = GardenPlant.samples.first {
+                GardenPlantRow(plant: plant)
+                GardenSelectionCard(plant: plant, onClose: {}, onPrimary: {}, onView: {})
+            }
+        }
+        .padding()
+    }
+    .background(GardenPalette.canvas)
+}

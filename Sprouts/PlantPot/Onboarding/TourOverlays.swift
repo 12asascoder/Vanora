@@ -159,3 +159,17 @@ struct ScanRings: View {
         .frame(width: diameter, height: diameter)
     }
 }
+
+// MARK: - Previews
+#Preview("Tour overlays") {
+    GeometryReader { proxy in
+        let viewport = GardenViewport(size: proxy.size)
+        ZStack {
+            GardenPalette.canvas
+            TourOverlays(stopIndex: 2, stage: 1, viewport: viewport, time: 1.2)
+            ScanRings(diameter: 120, time: 1.2)
+                .frame(width: 120, height: 120)
+        }
+    }
+    .frame(width: 390, height: 780)
+}

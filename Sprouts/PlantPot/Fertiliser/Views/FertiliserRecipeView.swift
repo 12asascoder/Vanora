@@ -174,3 +174,15 @@ struct RecipeStepList: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Fertiliser recipe") {
+    struct Host: View {
+        @State private var path: [FertiliserRoute] = []
+        @State private var store = FertiliserStore()
+        var body: some View {
+            FertiliserRecipeView(recipe: .kitchenCompost, store: store, path: $path)
+        }
+    }
+    return Host()
+}

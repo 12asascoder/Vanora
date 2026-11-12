@@ -198,3 +198,16 @@ struct MixBadgeWithPointer: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Fertiliser prep") {
+    struct Host: View {
+        @State private var path: [FertiliserRoute] = []
+        @State private var store = FertiliserStore()
+        var body: some View {
+            let batchID = store.activeBatches.first?.id ?? store.startBatch(of: .kitchenCompost)
+            return FertiliserPrepView(store: store, batchID: batchID, path: $path)
+        }
+    }
+    return Host()
+}

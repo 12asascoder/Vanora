@@ -78,3 +78,17 @@ struct GardenTabPlaceholder: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Garden tab bar") {
+    struct Host: View {
+        @State private var selection = SproutsMainTab.myGarden
+        var body: some View {
+            ZStack(alignment: .bottom) {
+                GardenTabPlaceholder(tab: selection)
+                GardenTabBar(selection: $selection)
+            }
+        }
+    }
+    return Host()
+}

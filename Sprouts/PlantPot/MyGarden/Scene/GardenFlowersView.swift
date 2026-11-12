@@ -82,3 +82,15 @@ struct GardenFlowersView: View {
         bloom.fill(GardenShapes.disc(.zero, diameter: head * 0.36), with: .color(GardenPalette.sunlight))
     }
 }
+
+// MARK: - Previews
+#Preview("Garden flowers") {
+    GeometryReader { proxy in
+        let viewport = GardenViewport(size: proxy.size)
+        ZStack {
+            GardenPalette.canvas
+            GardenFlowersView(viewport: viewport, time: 1.5)
+        }
+    }
+    .frame(width: 390, height: 780)
+}

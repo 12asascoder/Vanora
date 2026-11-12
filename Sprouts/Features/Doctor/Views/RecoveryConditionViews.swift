@@ -236,3 +236,21 @@ struct RecoveryConditionResult: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Condition picker") {
+    RecoveryConditionPicker(onPick: { _, _ in }, onClose: {})
+}
+
+#Preview("Condition result") {
+    RecoveryConditionResult(
+        plantName: "Cherry tomato",
+        previous: .moderate,
+        current: .strong,
+        condition: .better,
+        day: 2,
+        gainedPoints: 8,
+        onContinue: {},
+        onReDiagnose: {}
+    )
+}

@@ -105,3 +105,16 @@ struct SproutScreenHeader: View {
         .padding(.top, SproutTheme.Space.compact)
     }
 }
+
+// MARK: - Previews
+#Preview("Sprout buttons") {
+    VStack(spacing: 16) {
+        SproutPrimaryButton(title: "Continue", action: {})
+        SproutSecondaryButton(title: "Skip", action: {})
+        SproutSaveButton(action: {})
+        SproutCircleIconButton(systemName: "plus", accessibilityName: "Add", action: {})
+        SproutScreenHeader(title: "Doctor", onBack: {})
+    }
+    .padding()
+    .background(PlantPotChrome.cream)
+}

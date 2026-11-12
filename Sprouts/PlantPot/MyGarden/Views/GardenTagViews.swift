@@ -207,3 +207,15 @@ struct GardenStatusPill: View {
         .fixedSize()
     }
 }
+
+// MARK: - Previews
+#Preview("Garden tags") {
+    VStack(spacing: 16) {
+        GardenStatusPill(health: .thriving)
+        GardenStatusPill(health: .needsCare)
+        GardenStatusPill(health: .recovering)
+        GardenStatusDot(health: .thriving, pulses: true)
+    }
+    .padding()
+    .background(GardenPalette.canvas)
+}

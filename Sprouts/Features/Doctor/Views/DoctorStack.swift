@@ -147,3 +147,8 @@ struct DoctorStack: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Doctor stack") {
+    DoctorStack(app: .previewWithPlants(), store: .preview, router: AppRouter())
+}

@@ -177,3 +177,8 @@ struct PlantDetectedView: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Plant detected") {
+    PlantDetectedView(draft: .preview, actions: .preview)
+}

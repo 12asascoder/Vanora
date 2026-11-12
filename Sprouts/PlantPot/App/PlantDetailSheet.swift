@@ -123,3 +123,9 @@ struct PlantDetailSheet: View {
         .padding(.vertical, 12)
     }
 }
+
+// MARK: - Previews
+#Preview("Plant detail") {
+    let app = AppModel.previewWithPlants()
+    return PlantDetailSheet(app: app, plantID: app.plants[0].id)
+}

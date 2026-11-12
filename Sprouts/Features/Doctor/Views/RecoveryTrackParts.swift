@@ -269,3 +269,17 @@ struct RecoveryProtocolList: View {
             .stroke(PlantPotChrome.forest.opacity(0.08), lineWidth: 1)
     }
 }
+
+// MARK: - Previews
+#Preview("Recovery track parts") {
+    ScrollView {
+        VStack(spacing: 16) {
+            RecoveryTrackHero(track: .preview)
+            RecoveryRing(done: 1, total: 3)
+            RecoveryDayRail(track: .preview)
+            RecoveryProtocolList(track: .preview, onSelect: { _ in }, onUpdateCondition: {})
+        }
+        .padding()
+    }
+    .background(PlantPotChrome.cream)
+}

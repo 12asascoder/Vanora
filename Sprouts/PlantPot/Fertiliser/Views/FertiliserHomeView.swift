@@ -301,3 +301,15 @@ struct FertiliserExploreRecipeCard: View {
         .accessibilityHint("Opens the recipe. Start begins a batch.")
     }
 }
+
+// MARK: - Previews
+#Preview("Fertiliser home") {
+    struct Host: View {
+        @State private var path: [FertiliserRoute] = []
+        @State private var store = FertiliserStore()
+        var body: some View {
+            FertiliserHomeView(store: store, path: $path)
+        }
+    }
+    return Host()
+}

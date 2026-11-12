@@ -351,3 +351,12 @@ struct LocationWeatherTiles: View {
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(GardenPalette.sunken))
     }
 }
+
+// MARK: - Previews
+#Preview("Sign in") {
+    SignInView(app: AppModel(storageURL: nil), navigation: .preview)
+}
+
+#Preview("Location") {
+    LocationStepView(app: AppModel(storageURL: nil), navigation: .preview)
+}

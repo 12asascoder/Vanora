@@ -128,3 +128,25 @@ struct GardenGardenerView: View {
             .allowsHitTesting(false)
     }
 }
+
+// MARK: - Previews
+#Preview("Plant sprite") {
+    GeometryReader { proxy in
+        let viewport = GardenViewport(size: proxy.size)
+        ZStack(alignment: .topLeading) {
+            GardenPalette.canvas
+            if let plant = GardenPlant.samples.first {
+                GardenPlantSprite(
+                    plant: plant,
+                    viewport: viewport,
+                    time: 0,
+                    order: 0,
+                    isSelected: true,
+                    hasAppeared: true
+                ) {}
+            }
+            GardenGardenerView(viewport: viewport, time: 0)
+        }
+    }
+    .frame(width: 390, height: 780)
+}

@@ -195,3 +195,23 @@ extension View {
         modifier(DoctorHomeCardModifier())
     }
 }
+
+// MARK: - Previews
+#Preview("Doctor home parts") {
+    struct Host: View {
+        @State private var photo: PhotosPickerItem?
+        var body: some View {
+            ScrollView {
+                VStack(spacing: 16) {
+                    DoctorHomeCheckCard(pickedPhoto: $photo, onDiagnose: {})
+                    DoctorHomeRecoveryRow(item: .preview)
+                    DoctorHomeDiagnosisRow(item: .preview)
+                    DoctorHomeStatTile(value: "3", label: "Checks")
+                }
+                .padding()
+            }
+            .background(PlantPotChrome.cream)
+        }
+    }
+    return Host()
+}

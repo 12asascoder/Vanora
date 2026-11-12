@@ -306,3 +306,16 @@ struct GardenFlowLayout: Layout {
         return frames
     }
 }
+
+// MARK: - Previews
+#Preview("Fertiliser components") {
+    VStack(spacing: 16) {
+        RecipeArtView(art: FertiliserRecipe.kitchenCompost.art)
+            .frame(height: 160)
+        RecipeBackdrop(tint: 0xE7D3B5)
+            .frame(height: 80)
+        MixBadge(progress: 0.45, label: "Mixing · 45%")
+    }
+    .padding()
+    .background(GardenPalette.canvas)
+}

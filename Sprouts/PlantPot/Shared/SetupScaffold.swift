@@ -159,3 +159,15 @@ struct Wordmark: View {
             .foregroundStyle(GardenPalette.forest)
     }
 }
+
+// MARK: - Previews
+#Preview("Setup scaffold") {
+    SetupScaffold(onBack: {}, step: 2, contentTop: 80) {
+        Wordmark()
+        Text("Preview content")
+            .foregroundStyle(GardenPalette.ink)
+    } actions: {
+        Button("Continue") {}
+            .buttonStyle(SetupButtonStyle())
+    }
+}

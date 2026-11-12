@@ -304,3 +304,25 @@ struct CornerBrackets: Shape {
         return path
     }
 }
+
+// MARK: - Previews
+
+#Preview("Setup components") {
+    ScrollView {
+        VStack(alignment: .leading, spacing: 14) {
+            SetupStepDots(current: 3)
+            OptionTick(isOn: true)
+            ChoiceRow(artName: "plant-tomato-healthy", title: "Tomato", subtitle: "Balcony", isOn: true)
+            PlaceTile(
+                symbol: "door.left.hand.open",
+                colors: (fill: 0xE8F2DF, ink: 0x3E6B45),
+                title: "Balcony",
+                subtitle: "Bright and breezy",
+                isOn: true
+            )
+            SetupNotice(symbol: "leaf.fill", text: Text("Water when the top soil feels dry."))
+        }
+        .padding()
+    }
+    .background(GardenPalette.canvas)
+}

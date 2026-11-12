@@ -329,3 +329,16 @@ struct GardenBeamShape: Shape {
         return path
     }
 }
+
+// MARK: - Previews
+#Preview("Garden scene") {
+    GeometryReader { proxy in
+        let viewport = GardenViewport(size: proxy.size)
+        ZStack {
+            GardenSkyBackdrop()
+            GardenSceneView(viewport: viewport, plants: GardenPlant.samples)
+        }
+    }
+    .frame(width: 390, height: 844)
+    .ignoresSafeArea()
+}

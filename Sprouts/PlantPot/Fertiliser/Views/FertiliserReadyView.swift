@@ -160,3 +160,14 @@ struct ReadySparkles: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Fertiliser ready") {
+    struct Host: View {
+        @State private var path: [FertiliserRoute] = []
+        var body: some View {
+            FertiliserReadyView(recipe: .kitchenCompost, path: $path)
+        }
+    }
+    return Host()
+}

@@ -397,3 +397,16 @@ struct PlantSearchView: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Meet plants") {
+    MeetPlantsView(session: SetupSession(), navigation: .preview)
+}
+
+#Preview("Identify") {
+    IdentifyView(session: SetupSession(), navigation: .preview)
+}
+
+#Preview("Plant search") {
+    PlantSearchView(session: SetupSession(), navigation: .preview)
+}

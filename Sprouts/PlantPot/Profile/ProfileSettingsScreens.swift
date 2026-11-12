@@ -263,3 +263,34 @@ struct SettingsView: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Wishlist") {
+    struct Host: View {
+        @State private var path: [ProfileRoute] = []
+        var body: some View {
+            WishlistView(app: .previewWithPlants(), path: $path, onAddPlant: { _ in })
+        }
+    }
+    return Host()
+}
+
+#Preview("Reminders") {
+    struct Host: View {
+        @State private var path: [ProfileRoute] = []
+        var body: some View {
+            RemindersView(app: .previewWithPlants(), path: $path)
+        }
+    }
+    return Host()
+}
+
+#Preview("Settings") {
+    struct Host: View {
+        @State private var path: [ProfileRoute] = []
+        var body: some View {
+            SettingsView(app: .previewWithPlants(), path: $path)
+        }
+    }
+    return Host()
+}

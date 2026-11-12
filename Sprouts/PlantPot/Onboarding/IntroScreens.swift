@@ -249,3 +249,16 @@ struct GardenGateSign: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Splash") {
+    SplashView(onContinue: {})
+}
+
+#Preview("Get started") {
+    GetStartedView(navigation: .preview)
+}
+
+#Preview("Name") {
+    NameView(app: AppModel(storageURL: nil), navigation: .preview)
+}

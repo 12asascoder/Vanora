@@ -204,3 +204,8 @@ struct PlantCameraView: View {
         .padding(.horizontal, 6)
     }
 }
+
+// MARK: - Previews
+#Preview("Plant camera") {
+    PlantCameraView(session: SetupSession(), navigation: .preview)
+}

@@ -178,3 +178,15 @@ struct FertiliserDeckCard: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Fertiliser explore") {
+    struct Host: View {
+        @State private var path: [FertiliserRoute] = []
+        @State private var store = FertiliserStore()
+        var body: some View {
+            FertiliserExploreView(store: store, path: $path)
+        }
+    }
+    return Host()
+}

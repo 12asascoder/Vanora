@@ -306,3 +306,24 @@ struct AccountView: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Location spaces") {
+    struct Host: View {
+        @State private var path: [ProfileRoute] = []
+        var body: some View {
+            LocationSpacesView(app: .previewWithPlants(), path: $path)
+        }
+    }
+    return Host()
+}
+
+#Preview("Account") {
+    struct Host: View {
+        @State private var path: [ProfileRoute] = []
+        var body: some View {
+            AccountView(app: .previewWithPlants(), path: $path)
+        }
+    }
+    return Host()
+}

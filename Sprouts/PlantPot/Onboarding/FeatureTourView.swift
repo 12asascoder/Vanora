@@ -274,3 +274,8 @@ struct FeatureTourView: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Feature tour") {
+    FeatureTourView(navigation: .preview)
+}

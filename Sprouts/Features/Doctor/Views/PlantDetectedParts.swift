@@ -184,3 +184,33 @@ extension View {
         modifier(PlantDetectedCardModifier())
     }
 }
+
+// MARK: - Previews
+#Preview("Plant detected parts") {
+    struct Host: View {
+        @State private var selected: Set<String> = ["Brown spots"]
+        @State private var notes = "Dark patches since the rain."
+        var body: some View {
+            ScrollView {
+                VStack(spacing: 16) {
+                    PlantDetectedIdentityCard(draft: .preview)
+                    PlantDetectedSymptomGrid(
+                        symptoms: ["Brown spots", "Yellow leaves", "Wilting"],
+                        selectedSymptoms: $selected,
+                        onChange: {}
+                    )
+                    PlantDetectedNotesField(
+                        notes: $notes,
+                        isRecording: false,
+                        voiceHint: nil,
+                        onNotesChange: {},
+                        onVoiceNote: {}
+                    )
+                }
+                .padding()
+            }
+            .background(PlantPotChrome.cream)
+        }
+    }
+    return Host()
+}

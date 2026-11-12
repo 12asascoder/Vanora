@@ -154,3 +154,8 @@ struct MyGardenView: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("My Garden") {
+    MyGardenView()
+}

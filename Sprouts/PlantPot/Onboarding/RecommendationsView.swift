@@ -241,3 +241,8 @@ struct FitRing: View {
         .accessibilityLabel("\(percent) percent suitable")
     }
 }
+
+// MARK: - Previews
+#Preview("Recommendations") {
+    RecommendationsView(app: .previewWithPlants(), navigation: .preview)
+}

@@ -63,3 +63,8 @@ struct DoctorHostView: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Doctor host") {
+    DoctorHostView(app: .previewWithPlants(), router: AppRouter())
+}

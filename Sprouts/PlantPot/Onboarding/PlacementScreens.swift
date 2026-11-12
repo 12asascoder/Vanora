@@ -217,3 +217,22 @@ struct AddedView: View {
         return date.formatted(.dateTime.weekday(.wide))
     }
 }
+
+// MARK: - Previews
+#Preview("Placement") {
+    let session = SetupSession()
+    session.candidate = PlantCatalog.all.first
+    return PlacementView(
+        app: AppModel(storageURL: nil),
+        session: session,
+        navigation: .preview,
+        canGoBack: true
+    )
+}
+
+#Preview("Added") {
+    let app = AppModel.previewWithPlants()
+    let session = SetupSession()
+    session.lastAdded = app.plants.first
+    return AddedView(app: app, session: session, navigation: .preview)
+}

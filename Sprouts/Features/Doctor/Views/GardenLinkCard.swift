@@ -120,3 +120,16 @@ struct GardenLinkCard: View {
         .accessibilityLabel("Change garden plant")
     }
 }
+
+// MARK: - Previews
+#Preview("Garden link") {
+    GardenLinkCard(
+        link: .suggestAdd("Cherry tomato"),
+        plants: MockPlantData.starterGarden(),
+        onAdd: {},
+        onSkip: {},
+        onSelect: { _ in }
+    )
+    .padding()
+    .background(PlantPotChrome.cream)
+}

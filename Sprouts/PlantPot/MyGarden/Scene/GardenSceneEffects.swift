@@ -195,3 +195,16 @@ struct GardenClinicLife: View {
         )
     }
 }
+
+// MARK: - Previews
+#Preview("Garden effects") {
+    GeometryReader { proxy in
+        let viewport = GardenViewport(size: proxy.size)
+        ZStack {
+            GardenPalette.canvas
+            GardenStationLife(viewport: viewport, time: 2)
+            GardenClinicLife(viewport: viewport, time: 2, hasPatient: true)
+        }
+    }
+    .frame(width: 390, height: 780)
+}

@@ -230,3 +230,13 @@ struct HomePlantCard: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Previews
+#Preview("Home") {
+    HomeView(
+        app: .previewWithPlants(),
+        onAddPlant: {},
+        onOpenProfile: {},
+        onOpenGarden: {}
+    )
+}

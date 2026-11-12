@@ -184,3 +184,14 @@ struct RecoveryStepDemoView: View {
         }
     }
 }
+
+// MARK: - Previews
+#Preview("Recovery step demo") {
+    RecoveryStepDemoView(
+        track: .preview,
+        task: RecoveryTrack.preview.tasks[0],
+        stepIndex: 0,
+        onClose: {},
+        onMarkDone: {}
+    )
+}
