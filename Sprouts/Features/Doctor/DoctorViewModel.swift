@@ -257,3 +257,4 @@ final class DoctorViewModel {
         Haptics.tap()
     }
 }
+

@@ -11,26 +11,33 @@ struct MeetPlantsView: View {
     @State private var pickedItem: PhotosPickerItem?
 
     var body: some View {
-        SetupScaffold(onBack: navigation.back, headerHeight: 200, contentTop: 166) {
-            SetupGardenHeader(focus: ScenePoint(xUnits: 34, yUnits: 52), unit: 6.2)
-        } content: {
-            Text("Add plants I already have")
-                .gardenEyebrow()
-            Text("Let’s meet your plants")
-                .font(GardenFont.rounded(28))
-                .foregroundStyle(GardenPalette.ink)
-            Text("Snap a photo and we’ll recognise it, or find it by name.")
-                .font(.system(size: 15))
-                .foregroundStyle(GardenPalette.inkSecondary)
-            photoCard
-            findByNameRow
-            Text("You can add more plants or fix a match anytime.")
-                .font(.system(size: 13))
-                .foregroundStyle(GardenPalette.inkSecondary)
-                .frame(maxWidth: .infinity)
-        } actions: {
-            EmptyView()
-        }
+        SetupScaffold(
+            onBack: navigation.back,
+            headerHeight: 200,
+            contentTop: 166,
+            header: {
+                SetupGardenHeader(focus: ScenePoint(xUnits: 34, yUnits: 52), unit: 6.2)
+            },
+            content: {
+                Text("Add plants I already have")
+                    .gardenEyebrow()
+                Text("Let’s meet your plants")
+                    .font(GardenFont.rounded(28))
+                    .foregroundStyle(GardenPalette.ink)
+                Text("Snap a photo and we’ll recognise it, or find it by name.")
+                    .font(.system(size: 15))
+                    .foregroundStyle(GardenPalette.inkSecondary)
+                photoCard
+                findByNameRow
+                Text("You can add more plants or fix a match anytime.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(GardenPalette.inkSecondary)
+                    .frame(maxWidth: .infinity)
+            },
+            actions: {
+                EmptyView()
+            }
+        )
         .onChange(of: pickedItem) { _, item in
             loadPhoto(item)
         }
@@ -147,53 +154,58 @@ struct IdentifyView: View {
     }
 
     var body: some View {
-        SetupScaffold(onBack: navigation.back, step: 2) {
-            IdentifyPhotoCard(photo: session.photo, isScanning: !hasFinished, badge: badgeText)
-            if !hasFinished {
-                VStack(spacing: 6) {
-                    Text("Recognising your plant…")
-                        .font(GardenFont.rounded(19))
-                        .foregroundStyle(GardenPalette.ink)
-                    Text("Comparing leaf shape, colour and pattern.")
-                        .font(.system(size: 15))
-                        .foregroundStyle(GardenPalette.inkSecondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 20)
-            } else if session.matches.isEmpty {
-                let emptyLead = Text("We couldn’t recognise this plant. ").bold()
-                SetupNotice(
-                    symbol: "exclamationmark.triangle",
-                    text: Text(
-                        "\(emptyLead)Try a closer photo in daylight, or find it by name."
-                    ),
-                    tone: .warning
-                )
-                Button {
-                    navigation.back()
-                } label: {
-                    Label("Retake photo", systemImage: "camera")
-                }
-                .buttonStyle(SetupButtonStyle(kind: .secondary))
-            } else {
-                matchList
-            }
-        } actions: {
-            if hasFinished {
-                if let selected {
-                    Button("Add \(selected.plant.name)") {
-                        session.reset(for: selected.plant, confidence: selected.confidence)
-                        navigation.push(.placement)
+        SetupScaffold(
+            onBack: navigation.back,
+            step: 2,
+            content: {
+                IdentifyPhotoCard(photo: session.photo, isScanning: !hasFinished, badge: badgeText)
+                if !hasFinished {
+                    VStack(spacing: 6) {
+                        Text("Recognising your plant…")
+                            .font(GardenFont.rounded(19))
+                            .foregroundStyle(GardenPalette.ink)
+                        Text("Comparing leaf shape, colour and pattern.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(GardenPalette.inkSecondary)
                     }
-                    .buttonStyle(SetupButtonStyle())
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+                } else if session.matches.isEmpty {
+                    let emptyLead = Text("We couldn’t recognise this plant. ").bold()
+                    SetupNotice(
+                        symbol: "exclamationmark.triangle",
+                        text: Text(
+                            "\(emptyLead)Try a closer photo in daylight, or find it by name."
+                        ),
+                        tone: .warning
+                    )
+                    Button {
+                        navigation.back()
+                    } label: {
+                        Label("Retake photo", systemImage: "camera")
+                    }
+                    .buttonStyle(SetupButtonStyle(kind: .secondary))
                 } else {
-                    Button("Find it by name") {
-                        navigation.push(.search)
+                    matchList
+                }
+            },
+            actions: {
+                if hasFinished {
+                    if let selected {
+                        Button("Add \(selected.plant.name)") {
+                            session.reset(for: selected.plant, confidence: selected.confidence)
+                            navigation.push(.placement)
+                        }
+                        .buttonStyle(SetupButtonStyle())
+                    } else {
+                        Button("Find it by name") {
+                            navigation.push(.search)
+                        }
+                        .buttonStyle(SetupButtonStyle())
                     }
-                    .buttonStyle(SetupButtonStyle())
                 }
             }
-        }
+        )
         .task {
             await identify()
         }
@@ -321,92 +333,12 @@ struct IdentifyPhotoCard: View {
     }
 }
 
-// MARK: - Find by name
-
-/// "Which plant is it?" Search the catalogue.
-struct PlantSearchView: View {
-    let session: SetupSession
-    let navigation: SetupNavigation
-
-    @State private var query = ""
-    @State private var selectedID: String?
-
-    private var results: [CatalogPlant] { PlantCatalog.search(query) }
-    private var selected: CatalogPlant? { results.first { $0.id == selectedID } }
-
-    var body: some View {
-        SetupScaffold(onBack: navigation.back, step: 2) {
-            Text("Find it by name")
-                .gardenEyebrow()
-            Text("Which plant is it?")
-                .font(GardenFont.rounded(28))
-                .foregroundStyle(GardenPalette.ink)
-            searchField
-            Text(query.isEmpty ? "Popular plants" : "\(results.count) \(results.count == 1 ? "result" : "results")")
-                .gardenEyebrow()
-                .padding(.top, 4)
-            resultsList
-            if results.isEmpty {
-                SetupNotice(
-                    symbol: "magnifyingglass",
-                    text: Text(
-                        "No plants match “\(query)”. Check the spelling, or take a photo and we’ll recognise it."
-                    )
-                )
-            }
-        } actions: {
-            Button(selected.map { "Add \($0.name)" } ?? "Choose a plant") {
-                guard let selected else {
-                    return
-                }
-                session.reset(for: selected)
-                navigation.push(.placement)
-            }
-            .buttonStyle(SetupButtonStyle())
-            .disabled(selected == nil)
-        }
-    }
-
-    private var resultsList: some View {
-        ForEach(results) { plant in
-            Button {
-                selectedID = plant.id
-            } label: {
-                ChoiceRow(
-                    artName: plant.artName,
-                    title: plant.name,
-                    subtitle: plant.careLine,
-                    isOn: plant.id == selectedID
-                )
-            }
-            .buttonStyle(GardenPressStyle())
-        }
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(GardenPalette.inkTertiary)
-            TextField("Search plant name", text: $query).autocorrectionDisabled().submitLabel(.search)
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 52)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(GardenPalette.surface))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(GardenPalette.forest, lineWidth: 2)
-        )
-    }
-}
-
 // MARK: - Previews
+
 #Preview("Meet plants") {
     MeetPlantsView(session: SetupSession(), navigation: .preview)
 }
 
 #Preview("Identify") {
     IdentifyView(session: SetupSession(), navigation: .preview)
-}
-
-#Preview("Plant search") {
-    PlantSearchView(session: SetupSession(), navigation: .preview)
 }

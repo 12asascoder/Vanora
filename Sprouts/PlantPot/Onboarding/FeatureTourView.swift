@@ -39,7 +39,8 @@ enum TourContent {
             id: 2,
             eyebrow: "Plant clinic · 3 of 4", title: "Every plant deserves a second chance.",
             detail: "Snap a photo. AI spots what’s wrong, then guides treatment and recovery day by day.",
-            cameras: [TourCamera(focus: ScenePoint(xUnits: 23, yUnits: 140), unit: 12)],
+            // Framed for the garden band above the caption (not full-screen), matching Doctor home.
+            cameras: [TourCamera(focus: ScenePoint(xUnits: 23, yUnits: 136), unit: 9.2)],
             stageDelays: [1.6, 2.0, 2.0]
         ),
         TourStop(
@@ -47,9 +48,9 @@ enum TourContent {
             eyebrow: "Plant food · 4 of 4", title: "Turn everyday waste into plant care.",
             detail: "Tested recipes from banana peels, eggshells and dry leaves, with step-by-step guidance.",
             cameras: [
-                TourCamera(focus: ScenePoint(xUnits: 80, yUnits: 146), unit: 9.5),
-                TourCamera(focus: ScenePoint(xUnits: 80, yUnits: 146), unit: 9.5),
-                TourCamera(focus: ScenePoint(xUnits: 81, yUnits: 118), unit: 9.5)
+                TourCamera(focus: ScenePoint(xUnits: 78, yUnits: 136), unit: 9.0),
+                TourCamera(focus: ScenePoint(xUnits: 78, yUnits: 136), unit: 9.0),
+                TourCamera(focus: ScenePoint(xUnits: 81, yUnits: 118), unit: 8.6)
             ],
             stageDelays: [2.6, 2.0]
         )
@@ -69,30 +70,42 @@ struct FeatureTourView: View {
     private var isLast: Bool { selection == TourContent.stops.count - 1 }
     private var camera: TourCamera { stop.cameras[min(stage, stop.cameras.count - 1)] }
 
+    /// Height of the swipeable caption under the garden. Kept in sync with `pageCaption`.
+    private var captionHeight: CGFloat { isLast ? 340 : 260 }
+
     var body: some View {
-        ZStack {
-            SetupGardenHeader(
-                focus: camera.focus,
-                unit: camera.unit,
-                plants: tourPlants,
-                showsGardener: false
-            ) { viewport, time in
-                TourOverlays(stopIndex: selection, stage: stage, viewport: viewport, time: time)
-            }
-            .ignoresSafeArea()
-            .animation(.easeInOut(duration: 1.1), value: camera)
+        GeometryReader { proxy in
+            // Camera focus is relative to this band only. Using the full screen put the
+            // clinic / fertiliser corner under the cream caption, so those stops looked empty.
+            let gardenHeight = max(proxy.size.height - captionHeight + 28, 280)
+            ZStack(alignment: .top) {
+                SetupGardenHeader(
+                    focus: camera.focus,
+                    unit: camera.unit,
+                    plants: tourPlants,
+                    showsGardener: false
+                ) { viewport, time in
+                    TourOverlays(stopIndex: selection, stage: stage, viewport: viewport, time: time)
+                }
+                .frame(width: proxy.size.width, height: gardenHeight)
+                .clipped()
+                .animation(.easeInOut(duration: 1.1), value: camera)
 
-            vignette
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+                vignette(gardenHeight: gardenHeight)
+                    .frame(width: proxy.size.width, height: gardenHeight)
+                    .allowsHitTesting(false)
 
-            VStack(spacing: 0) {
-                topBar
-                Spacer(minLength: 0)
-                pageCaption
+                VStack(spacing: 0) {
+                    topBar
+                    Spacer(minLength: 0)
+                    pageCaption
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
             }
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .background(GardenPalette.canvas)
+        .ignoresSafeArea()
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: selection) { _, _ in
             stage = 0
@@ -102,21 +115,21 @@ struct FeatureTourView: View {
         }
     }
 
-    private var vignette: some View {
+    private func vignette(gardenHeight: CGFloat) -> some View {
         VStack(spacing: 0) {
             LinearGradient(colors: [GardenPalette.skyTop.opacity(0.9), .clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: 130)
-            Spacer()
+                .frame(height: 110)
+            Spacer(minLength: 0)
             LinearGradient(
                 gradient: Gradient(stops: [
                     Gradient.Stop(color: GardenPalette.canvas.opacity(0), location: 0),
-                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.92), location: 0.28),
-                    Gradient.Stop(color: GardenPalette.canvas, location: 0.48)
+                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.85), location: 0.55),
+                    Gradient.Stop(color: GardenPalette.canvas, location: 1)
                 ]),
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 420)
+            .frame(height: min(120, gardenHeight * 0.22))
         }
     }
 
@@ -129,7 +142,7 @@ struct FeatureTourView: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .frame(height: isLast ? 340 : 260)
+        .frame(height: captionHeight)
         .animation(.easeInOut(duration: 0.25), value: isLast)
     }
 

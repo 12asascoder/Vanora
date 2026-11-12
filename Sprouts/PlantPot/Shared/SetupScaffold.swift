@@ -84,13 +84,15 @@ extension SetupScaffold where Header == EmptyView {
         @ViewBuilder content: @escaping () -> Content,
         @ViewBuilder actions: @escaping () -> Actions
     ) {
-        self.init(onBack: onBack, step: step, headerHeight: 0, contentTop: contentTop) {
-            EmptyView()
-        } content: {
-            content()
-        } actions: {
-            actions()
-        }
+        self.init(
+            onBack: onBack,
+            step: step,
+            headerHeight: 0,
+            contentTop: contentTop,
+            header: { EmptyView() },
+            content: { content() },
+            actions: { actions() }
+        )
     }
 }
 
@@ -161,13 +163,20 @@ struct Wordmark: View {
 }
 
 // MARK: - Previews
+
 #Preview("Setup scaffold") {
-    SetupScaffold(onBack: {}, step: 2, contentTop: 80) {
-        Wordmark()
-        Text("Preview content")
-            .foregroundStyle(GardenPalette.ink)
-    } actions: {
-        Button("Continue") {}
-            .buttonStyle(SetupButtonStyle())
-    }
+    SetupScaffold(
+        onBack: {},
+        step: 2,
+        contentTop: 80,
+        content: {
+            Wordmark()
+            Text("Preview content")
+                .foregroundStyle(GardenPalette.ink)
+        },
+        actions: {
+            Button("Continue") {}
+                .buttonStyle(SetupButtonStyle())
+        }
+    )
 }
