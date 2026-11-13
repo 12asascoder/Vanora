@@ -5,6 +5,10 @@ import UIKit
 struct PlantMatch: Identifiable, Hashable, Sendable {
     let plant: CatalogPlant
     let confidence: Int
+    var lookalikeRisk = false
+    var band: IdentifyBand {
+        IdentifyConfidence.band(for: Double(confidence) / 100)
+    }
 
     var id: String { plant.id }
 }

@@ -71,13 +71,50 @@ struct PlantDetailSheet: View {
     }
 
     private func careFacts(_ plant: GardenPlant) -> some View {
-        ProfileCard {
-            detailRow("Spot", value: plant.spot, symbol: "mappin")
-            ProfileDivider()
-            detailRow("Watering", value: "Every \(plant.waterEveryDays) days", symbol: "drop")
-            ProfileDivider()
-            detailRow("Next", value: plant.nextCare, symbol: "calendar")
+        let insight = WateringInsightEngine.recommend(
+            waterEveryDays: plant.waterEveryDays,
+            isOutdoors: plant.isOutdoors,
+            temperatureC: app.weather?.temperature,
+            rainTomorrow: app.weather?.rainTomorrow ?? false
+        )
+        return VStack(alignment: .leading, spacing: 12) {
+            ProfileCard {
+                detailRow("Spot", value: plant.spot, symbol: "mappin")
+                ProfileDivider()
+                detailRow("Watering", value: "Every \(plant.waterEveryDays) days", symbol: "drop")
+                ProfileDivider()
+                detailRow("Next", value: plant.nextCare, symbol: "calendar")
+            }
+            wateringCard(insight)
         }
+    }
+
+    private func wateringCard(_ insight: WateringInsight) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Watering suggestion")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(GardenPalette.ink)
+            Text("\(insight.amountMl) ml · about every \(Int(insight.intervalDays.rounded())) days")
+                .font(.system(size: 14))
+                .foregroundStyle(GardenPalette.inkSecondary)
+            Text("Confidence \(Int((insight.confidence * 100).rounded()))%")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(GardenPalette.inkTertiary)
+            ForEach(insight.why.prefix(3), id: \.self) { line in
+                Text("· \(line)")
+                    .font(.system(size: 12))
+                    .foregroundStyle(GardenPalette.inkSecondary)
+            }
+            Text("Sources: \(insight.sources.joined(separator: ", "))")
+                .font(.system(size: 11))
+                .foregroundStyle(GardenPalette.inkTertiary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(GardenPalette.surface))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(GardenPalette.border, lineWidth: 1)
+        )
     }
 
     @ViewBuilder

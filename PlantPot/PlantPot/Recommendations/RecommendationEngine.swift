@@ -81,6 +81,9 @@ struct RankedPlant: Identifiable, Hashable, Sendable {
     let score: Double
     let reason: String
     let relaxed: Bool
+    var confidence: Double = 0.55
+    var warnings: [String] = []
+    var sources: [String] = ["plantpot-seed"]
 
     var id: String { plant.id }
 }
@@ -175,11 +178,26 @@ enum RecommendationEngine {
                 + space * weights.space
                 + climate * weights.climate
                 + difficulty * weights.difficulty
+            var warnings: [String] = []
+            if plant.toxicToPets {
+                warnings.append("Toxic to pets if ingested.")
+            }
+            if (plant.purposes["air"] ?? 0) > 0.4 {
+                warnings.append("Air-quality benefit is modest; not a substitute for ventilation.")
+            }
+            var confidence = min(0.55, 0.35 + total * 0.35)
+            if relaxed {
+                confidence *= 0.85
+                warnings.append("Relaxed match — confirm light and space fit.")
+            }
             return RankedPlant(
                 plant: plant,
                 score: (total * 100).rounded() / 100,
                 reason: reason(for: plant, profile: profile, purpose: purpose, light: light),
-                relaxed: relaxed
+                relaxed: relaxed,
+                confidence: (confidence * 1000).rounded() / 1000,
+                warnings: warnings,
+                sources: ["plantpot-seed"]
             )
         }
         .sorted {

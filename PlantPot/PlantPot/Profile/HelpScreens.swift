@@ -57,6 +57,23 @@ struct HelpView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(GardenPalette.border, lineWidth: 1)
             )
+            Text("Data sources")
+                .gardenEyebrow()
+                .padding(.top, 8)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Pl@ntNet — image identification (attribution required).")
+                Text("Open-Meteo — weather data (CC BY 4.0).")
+                Text("Plant Pot seed — offline household catalogue; confidence capped until gold-set verification.")
+                Text("NASA Clean Air Study — air claims are modest and evidence-graded only.")
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(GardenPalette.inkSecondary)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(GardenPalette.surface))
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(GardenPalette.border, lineWidth: 1)
+            )
         }
         .sheet(item: $openGuide) { guide in
             ReadingSheet(title: guide.title, paragraphs: guide.paragraphs)

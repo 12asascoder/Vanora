@@ -110,7 +110,10 @@ enum PlantCatalog {
             return Recommendation(
                 plant: plant,
                 fit: min(98, max(40, fit)),
-                reason: ranked.reason
+                reason: ranked.reason,
+                confidence: ranked.confidence,
+                warnings: ranked.warnings,
+                sources: ranked.sources
             )
         }
     }
@@ -140,6 +143,9 @@ struct Recommendation: Identifiable, Hashable, Sendable {
     let plant: CatalogPlant
     let fit: Int
     var reason: String = ""
+    var confidence: Double = 0.55
+    var warnings: [String] = []
+    var sources: [String] = ["plantpot-seed"]
 
     var id: String { plant.id }
 }

@@ -28,6 +28,9 @@ class RankedPlant:
     score: float
     reason: str
     relaxed: bool
+    confidence: float = 0.55
+    warnings: tuple[str, ...] = ()
+    sources: tuple[str, ...] = ("plantpot-seed",)
 
 
 class RecommendationEngine:
@@ -35,6 +38,16 @@ class RecommendationEngine:
         payload = seed or load_seed()
         self.weights = payload.get("weights", {})
         self.plants: list[dict[str, Any]] = list(payload.get("plants", []))
+        try:
+            from app.domain.plants import load_config
+
+            rec = load_config().get("recommend", {})
+            for key in ("purpose", "light", "space", "climate", "difficulty"):
+                if key in rec:
+                    self.weights[key] = rec[key]
+            self.seed_cap = float(rec.get("seed_confidence_cap", 0.55))
+        except Exception:
+            self.seed_cap = 0.55
 
     def get_recommendations(self, profile: RecommendationProfile) -> list[RankedPlant]:
         if not self.plants:
@@ -50,7 +63,11 @@ class RecommendationEngine:
     ) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         for plant in plants:
+            # Hard safety filter — never recommend toxic plants when pets=true.
             if profile.has_pets and plant.get("toxicToPets"):
+                continue
+            invasive = plant.get("invasiveRegions") or plant.get("invasive_regions") or []
+            if profile.climate_zone and profile.climate_zone in set(invasive):
                 continue
             if profile.max_size_cm is not None and float(plant.get("matureSizeCm", 0)) > profile.max_size_cm:
                 continue
@@ -83,12 +100,26 @@ class RecommendationEngine:
                 + climate * float(self.weights.get("climate", 0.1))
                 + difficulty * float(self.weights.get("difficulty", 0.1))
             )
+            warnings: list[str] = []
+            if plant.get("toxicToPets"):
+                warnings.append("Toxic to pets if ingested.")
+            if "air" in (plant.get("purposes") or {}) and float((plant.get("purposes") or {}).get("air", 0)) > 0.4:
+                warnings.append(
+                    "Air-quality benefit is modest; houseplants do not replace ventilation."
+                )
+            confidence = min(self.seed_cap, 0.35 + total * 0.35)
+            if relaxed:
+                confidence *= 0.85
+                warnings.append("Relaxed match — confirm light and space fit.")
             ranked.append(
                 RankedPlant(
                     plant=plant,
                     score=round(total, 2),
                     reason=self._reason(plant, profile, purpose, light),
                     relaxed=relaxed,
+                    confidence=round(confidence, 3),
+                    warnings=tuple(warnings),
+                    sources=("plantpot-seed",),
                 )
             )
         ranked.sort(key=lambda item: (-item.score, item.plant.get("commonName", "")))

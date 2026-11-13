@@ -28,6 +28,9 @@ class RecommendItem(BaseModel):
     reason: str
     relaxed: bool
     care_summary: str
+    confidence: float = 0.55
+    warnings: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
 
 
 class RecommendResponse(BaseModel):
@@ -58,6 +61,9 @@ def recommend_plants(body: RecommendRequest) -> RecommendResponse:
             reason=item.reason,
             relaxed=item.relaxed,
             care_summary=str(item.plant.get("careSummary", "")),
+            confidence=item.confidence,
+            warnings=list(item.warnings),
+            sources=list(item.sources),
         )
         for item in ranked
     ]

@@ -1,0 +1,65 @@
+{
+  "identify": {
+    "high_confidence": 0.75,
+    "medium_confidence": 0.45,
+    "low_abstain_below": 0.45,
+    "agreement_boost": 0.12,
+    "disagreement_penalty": 0.15,
+    "max_candidates": 5,
+    "require_confirm_lookalike": true,
+    "blur_laplacian_min": 40.0,
+    "brightness_min": 0.12,
+    "brightness_max": 0.92
+  },
+  "recommend": {
+    "purpose": 0.35,
+    "light": 0.25,
+    "space": 0.2,
+    "climate": 0.1,
+    "difficulty": 0.1,
+    "seed_confidence_cap": 0.55,
+    "verified_confidence_floor": 0.7
+  },
+  "watering": {
+    "baseline_ml_by_size": { "small": 120, "medium": 250, "large": 450 },
+    "heat_above_c": 30,
+    "heat_interval_factor": 0.85,
+    "cold_below_c": 16,
+    "cold_interval_factor": 1.15,
+    "rain_skip_mm": 5.0,
+    "max_adaptive_shift": 0.2,
+    "finger_test_prompt": true
+  },
+  "ttl_seconds": {
+    "weather": 3600,
+    "climate_cell": 86400,
+    "identify_cache": 604800,
+    "care_profile": 2592000
+  },
+  "attributions": [
+    {
+      "source_id": "plantnet",
+      "name": "Pl@ntNet",
+      "credit": "The image-based plant species identification service used is based on the Pl@ntNet recognition API (https://my.plantnet.org/).",
+      "license": "API terms + CC BY-SA for images"
+    },
+    {
+      "source_id": "open-meteo",
+      "name": "Open-Meteo",
+      "credit": "Weather data by Open-Meteo.com (CC BY 4.0).",
+      "license": "CC BY 4.0"
+    },
+    {
+      "source_id": "plantpot-seed",
+      "name": "Plant Pot household seed",
+      "credit": "Offline household plant catalogue curated for Plant Pot. Confidence capped until gold-set verification.",
+      "license": "App data"
+    },
+    {
+      "source_id": "nasa-clean-air",
+      "name": "NASA Clean Air Study",
+      "credit": "Air-quality purpose scores are modest and evidence-graded; chamber studies do not prove whole-room purification.",
+      "license": "Public research citation"
+    }
+  ]
+}

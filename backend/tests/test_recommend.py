@@ -69,3 +69,18 @@ def test_reasons_are_human_readable():
     ranked = engine.get_recommendations(profile)
     assert ranked
     assert len(ranked[0].reason) > 8
+
+
+def test_pets_hard_filter_zero_tolerance():
+    engine = RecommendationEngine(SEED)
+    profile = RecommendationProfile(
+        goals={"air", "decor", "easy"},
+        spaces={"indoor", "balcony"},
+        sun_hours=3,
+        has_pets=True,
+        limit=50,
+    )
+    ranked = engine.get_recommendations(profile)
+    assert all(item.plant.get("toxicToPets") is False for item in ranked)
+    assert all(item.confidence <= 0.55 for item in ranked)
+    assert all(item.sources for item in ranked)

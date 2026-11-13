@@ -186,17 +186,27 @@ struct IdentifyView: View {
                     }
                     .buttonStyle(SetupButtonStyle(kind: .secondary))
                 } else {
+                    IdentifyConfirmBanner(matches: session.matches)
                     matchList
                 }
             },
             actions: {
                 if hasFinished {
-                    if let selected {
+                    if let selected,
+                       IdentifyConfidence.shouldAbstain(Double(selected.confidence) / 100) == false {
                         Button("Add \(selected.plant.name)") {
                             session.reset(for: selected.plant, confidence: selected.confidence)
                             navigation.push(.placement)
                         }
                         .buttonStyle(SetupButtonStyle())
+                    } else if selected != nil {
+                        Button("Find it by name") {
+                            navigation.push(.search)
+                        }
+                        .buttonStyle(SetupButtonStyle())
+                        Text("Confidence is too low to auto-add. Search by name instead.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(GardenPalette.careInk)
                     } else {
                         Button("Find it by name") {
                             navigation.push(.search)

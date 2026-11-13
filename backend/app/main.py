@@ -5,8 +5,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.doctor import router as doctor_router
 from app.api.identify import router as identify_router
+from app.api.location import router as location_router
+from app.api.meta import router as meta_router
 from app.api.recommend import router as recommend_router
 from app.api.tasks import router as tasks_router
+from app.api.water import router as water_router
 from app.ml.inference import load_disease_model
 
 
@@ -17,11 +20,11 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Plant Pot Doctor API",
-    version="1.1.0",
+    title="Plant Pot API",
+    version="1.2.0",
     description=(
-        "Diagnose plants with a PlantVillage MobileNetV3 model, return sourced cure "
-        "steps, and follow a protocol-day recovery plan."
+        "Plant Pot doctor, identification, watering, recommendations, tasks, and climate helpers. "
+        "Recommendations include confidence, explanations, and sources."
     ),
     lifespan=lifespan,
 )
@@ -35,6 +38,9 @@ app.include_router(doctor_router)
 app.include_router(identify_router)
 app.include_router(recommend_router)
 app.include_router(tasks_router)
+app.include_router(water_router)
+app.include_router(location_router)
+app.include_router(meta_router)
 
 
 @app.get("/")
