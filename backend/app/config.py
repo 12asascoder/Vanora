@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     plantnet_api_key: str = ""
     perenual_api_key: str = ""
     trefle_api_key: str = ""
-    ingest_user_agent: str = "SproutCareBot/1.0 (+https://github.com/sprout)"
+    ingest_user_agent: str = "PlantPotCareBot/1.0 (+https://github.com/plantpot)"
     ingest_secret: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

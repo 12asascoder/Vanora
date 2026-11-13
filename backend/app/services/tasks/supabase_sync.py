@@ -6,7 +6,7 @@ from typing import Any
 from app.config import settings
 from app.services.tasks.store import supabase_ready
 
-log = logging.getLogger("sprout.tasks")
+log = logging.getLogger("plantpot.tasks")
 _client = None
 
 

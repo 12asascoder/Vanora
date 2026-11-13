@@ -245,7 +245,7 @@ def match_species(store: Any, name: str, scientific: str) -> dict[str, Any] | No
         "humidity_preference": "medium",
         "fertilise_interval_days": 30,
         "leans_to_light": False,
-        "source_name": "Sprout default until ingestion",
+        "source_name": "Plant Pot default until ingestion",
         "source_url": "",
         "scraped_at": NOW,
         "confidence": 0.35,

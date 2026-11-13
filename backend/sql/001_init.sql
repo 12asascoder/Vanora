@@ -1,4 +1,4 @@
--- Sprout Plant Doctor schema for Supabase (Postgres)
+-- Plant Pot Doctor schema for Supabase (Postgres)
 -- Run in the SQL editor. Enable Row Level Security on every table.
 
 create table if not exists public.profiles (

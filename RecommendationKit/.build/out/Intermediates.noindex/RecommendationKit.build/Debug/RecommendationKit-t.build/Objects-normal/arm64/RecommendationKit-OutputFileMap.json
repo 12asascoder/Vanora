@@ -1,0 +1,19 @@
+{
+  "" : {
+    "diagnostics" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/RecommendationKit-primary.dia",
+    "emit-module-dependencies" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/RecommendationKit-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/RecommendationKit-primary-emit-module.dia",
+    "pch" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/RecommendationKit-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/RecommendationKit-primary.swiftdeps"
+  },
+  "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/Sources/RecommendationKit/Engine.swift" : {
+    "const-values" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine.swiftconstvalues",
+    "dependencies" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine.d",
+    "diagnostics" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine.dia",
+    "index-unit-output-path" : "/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine.o",
+    "llvm-bc" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine.bc",
+    "object" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine.o",
+    "swift-dependencies" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine.swiftdeps",
+    "swiftmodule" : "/Users/user12/Documents/Programs/DOCTOR APP FOR PLANTA /RecommendationKit/.build/out/Intermediates.noindex/RecommendationKit.build/Debug/RecommendationKit-t.build/Objects-normal/arm64/Engine~partial.swiftmodule"
+  }
+}

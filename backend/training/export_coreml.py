@@ -21,7 +21,7 @@ from torchvision import models
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 MODELS = ROOT / "data" / "models"
-IOS_MODELS = REPO / "Sprouts" / "Resources" / "Models"
+IOS_MODELS = REPO / "PlantPot" / "Resources" / "Models"
 
 SPECIES_WEIGHTS = MODELS / "species.pt"
 DISEASE_WEIGHTS = MODELS / "disease.pt"
@@ -116,7 +116,7 @@ def main() -> None:
     else:
         print("disease.pt missing; PlantDiseaseClassifier was not updated.", file=sys.stderr)
 
-    leftover = REPO / "Sprouts" / "PlantDetector.mlpackage"
+    leftover = REPO / "PlantPot" / "PlantDetector.mlpackage"
     if leftover.exists():
         shutil.rmtree(leftover)
 

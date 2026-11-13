@@ -1,4 +1,4 @@
--- Sprout plant task engine. Run in the Supabase SQL editor after 001_init.sql.
+-- Plant Pot plant task engine. Run in the Supabase SQL editor after 001_init.sql.
 -- Row Level Security is on every table. species_care_profile is readable by all.
 
 do $$ begin

@@ -9,7 +9,7 @@ from app.services.tasks.store import store, supabase_ready
 from ingestion.care.merge import merge_facts
 from ingestion.care.sources import collect, extension_page
 
-log = logging.getLogger("sprout.ingest")
+log = logging.getLogger("plantpot.ingest")
 
 EXTENSION_PAGES = {
     "epipremnum-aureum": (

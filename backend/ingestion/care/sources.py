@@ -9,7 +9,7 @@ from ingestion.care.http import get_json, get_text
 from ingestion.care.normalise import facts_from_text
 from ingestion.care.robots import allowed
 
-log = logging.getLogger("sprout.ingest")
+log = logging.getLogger("plantpot.ingest")
 AGENT = settings.ingest_user_agent
 
 

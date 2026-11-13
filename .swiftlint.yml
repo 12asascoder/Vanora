@@ -60,10 +60,10 @@ type_body_length:
   error: 350
 
 excluded:
-  - Sprouts/Assets.xcassets
-  - Sprouts/Features/Fertilizer/Sprouts
+  - PlantPot/Assets.xcassets
+  - PlantPot/Features/Fertilizer/Sprouts
   # Reference garden scene uses short Canvas variable names by design.
-  - Sprouts/GardenScene
+  - PlantPot/GardenScene
 
 disabled_rules:
   - todo

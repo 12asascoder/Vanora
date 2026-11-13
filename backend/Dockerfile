@@ -1,4 +1,4 @@
-# Sprout Plant Doctor API — Render (Docker).
+# Plant Pot Doctor API — Render (Docker).
 # Python 3.12 + CPU torch. disease.pt is gitignored; fetch via MODEL_URL at boot
 # or bake it into the image when building with a local data/models/ present.
 FROM python:3.12-slim-bookworm

@@ -1,0 +1,4 @@
+module RecommendationKit {
+header "RecommendationKit-Swift.h"
+export *
+}

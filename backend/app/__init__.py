@@ -1,1 +1,1 @@
-"""Sprout Plant Doctor API."""
+"""Plant Pot Doctor API."""

@@ -1,6 +1,6 @@
-# Plant Pot (Sprouts)
+# Plant Pot (PlantPot)
 
-iOS plant-care app plus the **Sprout Plant Doctor API**. Open `Sprouts.xcodeproj` in Xcode. The display name is **Plant Pot**.
+iOS plant-care app plus the **Plant Pot Doctor API**. Open `PlantPot.xcodeproj` in Xcode. The display name is **Plant Pot**.
 
 Plant detection and diagnosis on the phone run **on-device** with Core ML (`PlantDetector` + `PlantDiseaseClassifier`). The backend is still required for `/health`, recovery/history APIs, daily tasks, and optional PlantNet identify.
 
@@ -105,8 +105,8 @@ curl http://127.0.0.1:8000/health
 Expected:
 
 ```json
-{"service":"sprout-doctor","docs":"/docs"}
-{"status":"ok","service":"sprout-doctor","model_loaded":true,"model_classes":38}
+{"service":"plantpot-doctor","docs":"/docs"}
+{"status":"ok","service":"plantpot-doctor","model_loaded":true,"model_classes":38}
 ```
 
 Interactive docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
@@ -132,8 +132,8 @@ Then start `app.main` again. Do not run both servers.
 
 ### Open and run
 
-1. Open `Sprouts.xcodeproj` (not a folder of Swift files).
-2. Scheme: **Sprouts**.
+1. Open `PlantPot.xcodeproj` (not a folder of Swift files).
+2. Scheme: **PlantPot**.
 3. Pick an iPhone simulator or a signed-in device.
 4. Run (⌘R).
 
@@ -158,7 +158,7 @@ Release builds require `https` (Render provides this) unless the host is loopbac
 
 ### On-device models
 
-Bundled under `Sprouts/Resources/Models/`:
+Bundled under `PlantPot/Resources/Models/`:
 
 - `PlantDetector.mlmodel`
 - `PlantDiseaseClassifier.mlmodel`
@@ -248,7 +248,7 @@ In `Info.plist` set both to the Render HTTPS URL (no trailing slash):
 - `API_BASE_URL` → `https://YOUR-SERVICE.onrender.com`
 - `DOCTOR_API_URL` → `https://YOUR-SERVICE.onrender.com`
 
-Simulator still uses `http://127.0.0.1:8000` unless you change `SproutConfig`. Physical devices need the Render `https` URL (LAN IP is only for local uvicorn).
+Simulator still uses `http://127.0.0.1:8000` unless you change `PlantPotConfig`. Physical devices need the Render `https` URL (LAN IP is only for local uvicorn).
 
 ---
 
@@ -323,5 +323,5 @@ Set `MODEL_URL` to an HTTPS link for `disease.pt` (file is gitignored). Optional
 **Render deploy: OOM / killed while loading torch**  
 Bump off the Free plan; Starter (or higher) is the practical minimum for this image.
 
-**`Sprouts.xcodeproj` does not exist**  
+**`PlantPot.xcodeproj` does not exist**  
 You are inside `backend/`. `cd` one directory up (quoted path) and open the project from there.

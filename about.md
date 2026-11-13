@@ -2,7 +2,7 @@
 
 This file is the product bible for a Plant Habor website. It describes **every user-facing part of the iOS app**, plus the companion Plant Doctor API, the on-device models, the plant catalog, the fertiliser recipes, the visual system, and the privacy surface. Use it as the single source of truth for copy, pages, screenshots, and feature lists.
 
-Internal Xcode name: **Sprouts**. Store / display name: **Plant Habor**. Version **1.0**. Bundle ID `scrouts.scrouts`. iOS **27**.
+Internal Xcode name: **PlantPot**. Store / display name: **Plant Habor**. Version **1.0**. Bundle ID `scrouts.scrouts`. iOS **27**.
 
 ---
 
@@ -68,7 +68,7 @@ Grow spaces:
 ### Name and mascot
 - Wordmark: **Plant Habor** (rounded, bold, 34pt on welcome).
 - Mascot: plant logo asset (`PlantLogo`) in a cream ring. Used on splash, welcome, and onboarding.
-- Accessibility label for the logo: **Sprout**.
+- Accessibility label for the logo: **Plant Pot**.
 - Launch screen: `LaunchBackground` colour + `LaunchLogo` image.
 
 ### Voice
@@ -692,7 +692,7 @@ Anonymous mode: **Skip for now** still completes onboarding. Doctor API accepts 
 
 ---
 
-## 18. Companion backend (Sprout Plant Doctor API 1.1.0)
+## 18. Companion backend (Plant Pot Doctor API 1.1.0)
 
 Run with `uvicorn app.main:app` on port **8000**. Docs at `/docs`.
 
@@ -702,7 +702,7 @@ The iOS **simulator** always uses `http://127.0.0.1:8000`. A **physical iPhone**
 
 | Method | Path | Role |
 | --- | --- | --- |
-| GET | `/` | `{ service: sprout-doctor }` |
+| GET | `/` | `{ service: plantpot-doctor }` |
 | GET | `/health` | Model loaded, 38 classes |
 | POST | `/v1/doctor/detect` | Photo → species + box |
 | POST | `/v1/doctor/diagnose` | Photo + notes → issue, steps |
@@ -769,7 +769,7 @@ Welcome · Features carousel (3) · Location · Proceed choice · Recommended pl
 | App | SwiftUI, Swift 6, SwiftData, Vision + Core ML |
 | Auth | Sign in with Apple, optional Supabase JWT |
 | On-device ML | PlantDetector + PlantDiseaseClassifier (PlantVillage MobileNetV3 Small, 38 classes) |
-| Tasks API | FastAPI **Sprout Plant Doctor API 1.1.0**, PyTorch `disease.pt` |
+| Tasks API | FastAPI **Plant Pot Doctor API 1.1.0**, PyTorch `disease.pt` |
 | Weather | Open-Meteo |
 | Optional ID | Pl@ntNet |
 | Optional DB | Supabase Postgres (`001_init.sql`, `002_task_engine.sql`) |

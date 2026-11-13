@@ -1,4 +1,4 @@
-"""Download the image sets used to train and test Sprouts.
+"""Download the image sets used to train and test Plant Pot.
 
 PlantNet-300K has three Zenodo versions under concept DOI 10.5281/zenodo.4726652:
   v1.0  record 4726653  (~31.7 GB)

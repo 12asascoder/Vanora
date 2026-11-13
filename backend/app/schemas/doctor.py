@@ -91,6 +91,6 @@ class HistoryItem(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str = "ok"
-    service: str = "sprout-doctor"
+    service: str = "plantpot-doctor"
     model_loaded: bool = False
     model_classes: int = 0

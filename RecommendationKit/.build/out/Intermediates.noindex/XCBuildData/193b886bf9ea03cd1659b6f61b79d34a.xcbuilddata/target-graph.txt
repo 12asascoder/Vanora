@@ -1,0 +1,11 @@
+Target dependency graph (4 targets)
+Target 'AllIncludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'RecommendationKitTests-product' in project 'RecommendationKit'
+➜ Dependency on target 'RecommendationKitTests-product' in project 'RecommendationKit' via transitive dependency through 'RecommendationKitTests-test-runner'
+➜ Explicit dependency on target 'RecommendationKit-product' in project 'RecommendationKit'
+➜ Explicit dependency on target 'RecommendationKit' in project 'RecommendationKit'
+Target 'RecommendationKit-product' in project 'RecommendationKit'
+➜ Explicit dependency on target 'RecommendationKit' in project 'RecommendationKit'
+Target 'RecommendationKitTests-product' in project 'RecommendationKit'
+➜ Explicit dependency on target 'RecommendationKit' in project 'RecommendationKit'
+Target 'RecommendationKit' in project 'RecommendationKit' (no dependencies)

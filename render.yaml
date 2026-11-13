@@ -1,4 +1,4 @@
-# Render Blueprint — Sprout Plant Doctor API
+# Render Blueprint — Plant Pot Doctor API
 # https://render.com/docs/blueprint-spec
 #
 # disease.pt is gitignored. Set MODEL_URL (and optional MODEL_TEMPERATURE_URL)
@@ -6,7 +6,7 @@
 
 services:
   - type: web
-    name: sprout-doctor
+    name: plantpot-doctor
     runtime: docker
     rootDir: backend
     plan: starter

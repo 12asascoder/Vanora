@@ -53,7 +53,7 @@ def build(labels: list[str], dest: Path) -> None:
 
 
 def main() -> None:
-    root = Path(__file__).resolve().parents[2] / "Sprouts" / "Resources" / "Models"
+    root = Path(__file__).resolve().parents[2] / "PlantPot" / "Resources" / "Models"
     build(SPECIES, root / "PlantDetector.mlpackage")
     build(DISEASES, root / "PlantDiseaseClassifier.mlpackage")
 

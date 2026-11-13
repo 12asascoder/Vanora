@@ -23,7 +23,7 @@ LICENCE_MARKERS = (
 
 
 def fetch(url: str) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": "SproutsResearch"})
+    request = urllib.request.Request(url, headers={"User-Agent": "PlantPotResearch"})
     context = None
     try:
         import certifi

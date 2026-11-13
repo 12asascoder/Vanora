@@ -164,7 +164,7 @@ def schedule_recovery_tasks(steps: list[dict], total_days: int) -> list[dict]:
                     "are slowing. Recovery is measured across days, not one fix."
                 ),
                 "is_done": False,
-                "source_name": fallback.get("source_name", "Sprouts recovery protocol"),
+                "source_name": fallback.get("source_name", "Plant Pot recovery protocol"),
                 "source_url": fallback.get(
                     "source_url", "https://agritech.tnau.ac.in"
                 ),
@@ -412,10 +412,10 @@ async def v1_identify(
                 "common_name": host,
                 "scientific_name": "",
                 "confidence": float(score),
-                "source": "sprouts_model",
+                "source": "plantpot_model",
             }
         )
-    return {"hits": hits, "source": "sprouts_model"}
+    return {"hits": hits, "source": "plantpot_model"}
 
 
 @app.post("/v1/doctor/diagnose")
