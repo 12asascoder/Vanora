@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Tabs
 
 /// The four main tabs of Plant Pot.
-enum PlantPotMainTab: String, CaseIterable, Identifiable {
+enum PlantPotMainTab: String, CaseIterable, Identifiable, Hashable {
     case home
     case myGarden
     case doctor
@@ -36,31 +36,6 @@ enum PlantPotMainTab: String, CaseIterable, Identifiable {
             return "drop"
         }
     }
-
-    /// Filled glyph used by the shared Plant Pot glass tab bar when selected.
-    var selectedSystemImage: String {
-        switch self {
-        case .home:
-            return "house.fill"
-        case .myGarden:
-            return "leaf.fill"
-        case .doctor:
-            return "stethoscope"
-        case .fertiliser:
-            return "drop.fill"
-        }
-    }
-}
-
-// MARK: - Tab bar
-
-/// Plant Pot tab shell uses the shared Plant Pot glass tab bar (same theme properties).
-struct GardenTabBar: View {
-    @Binding var selection: PlantPotMainTab
-
-    var body: some View {
-        PlantPotTabBar(selection: $selection)
-    }
 }
 
 // MARK: - Placeholder
@@ -80,14 +55,18 @@ struct GardenTabPlaceholder: View {
 }
 
 // MARK: - Previews
-#Preview("Garden tab bar") {
+#Preview("Native tabs") {
     struct Host: View {
         @State private var selection = PlantPotMainTab.myGarden
         var body: some View {
-            ZStack(alignment: .bottom) {
-                GardenTabPlaceholder(tab: selection)
-                GardenTabBar(selection: $selection)
+            TabView(selection: $selection) {
+                ForEach(PlantPotMainTab.allCases) { tab in
+                    Tab(tab.title, systemImage: tab.systemImage, value: tab) {
+                        GardenTabPlaceholder(tab: tab)
+                    }
+                }
             }
+            .tint(GardenPalette.forest)
         }
     }
     return Host()

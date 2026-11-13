@@ -41,7 +41,7 @@ struct RootView: View {
 
 // MARK: - Tabs
 
-/// Home, My Garden, Doctor and Fertiliser, sharing one app model.
+/// Home, My Garden, Doctor and Fertiliser via SwiftUI's native `TabView`.
 struct PlantPotTabView: View {
     let app: AppModel
 
@@ -51,84 +51,46 @@ struct PlantPotTabView: View {
     @State private var doctorRouter = AppRouter()
     @State private var setupMode: SetupMode?
     @State private var detailPlantID: String?
-    @State private var tabBarCollapse: CGFloat = 0
-    /// After tapping the compact pill, keep the full bar until scroll returns near the top.
-    @State private var holdTabBarExpanded = false
 
     init(app: AppModel, initialTab: PlantPotMainTab = .home) {
         self.app = app
         _selection = State(initialValue: initialTab)
     }
 
-    /// Tab bar only on root tab screens — never on Doctor camera / recovery pushes.
-    private var showsTabBar: Bool {
-        switch selection {
-        case .home:
-            return homePath.isEmpty
-        case .fertiliser:
-            return fertiliserPath.isEmpty
-        case .doctor:
-            return doctorRouter.doctorPath.isEmpty
-        case .myGarden:
-            return true
-        }
-    }
-
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Group {
-                switch selection {
-                case .home:
-                    homeTab
-                case .myGarden:
-                    MyGardenView(model: app.garden, actions: gardenActions)
-                case .fertiliser:
-                    FertiliserFlowView(store: app.fertiliser, path: $fertiliserPath)
-                case .doctor:
-                    DoctorHostView(app: app, router: doctorRouter)
-                }
-            }
-            .coordinateSpace(name: "plantPotTabBarScroll")
-            .environment(\.plantPotTabBarScrollSpace, "plantPotTabBarScroll")
-            .onPreferenceChange(PlantPotTabBarCollapseKey.self) { value in
-                guard showsTabBar else {
-                    return
-                }
-                if holdTabBarExpanded {
-                    if value < 0.08 {
-                        holdTabBarExpanded = false
-                        tabBarCollapse = value
-                    }
-                    return
-                }
-                tabBarCollapse = value
+        TabView(selection: $selection) {
+            Tab(PlantPotMainTab.home.title, systemImage: PlantPotMainTab.home.systemImage, value: PlantPotMainTab.home) {
+                homeTab
             }
 
-            if showsTabBar {
-                PlantPotTabBar(
-                    selection: $selection,
-                    collapse: tabBarCollapse,
-                    onExpandRequest: {
-                        holdTabBarExpanded = true
-                        tabBarCollapse = 0
-                    }
-                )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+            Tab(
+                PlantPotMainTab.myGarden.title,
+                systemImage: PlantPotMainTab.myGarden.systemImage,
+                value: PlantPotMainTab.myGarden
+            ) {
+                MyGardenView(model: app.garden, actions: gardenActions, bottomClearance: 16)
+            }
+
+            Tab(
+                PlantPotMainTab.doctor.title,
+                systemImage: PlantPotMainTab.doctor.systemImage,
+                value: PlantPotMainTab.doctor
+            ) {
+                DoctorHostView(app: app, router: doctorRouter)
+            }
+
+            Tab(
+                PlantPotMainTab.fertiliser.title,
+                systemImage: PlantPotMainTab.fertiliser.systemImage,
+                value: PlantPotMainTab.fertiliser
+            ) {
+                FertiliserFlowView(store: app.fertiliser, path: $fertiliserPath)
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: showsTabBar)
-        .animation(.easeInOut(duration: 0.22), value: selection)
-        .onChange(of: selection) { _, _ in
-            tabBarCollapse = 0
-            holdTabBarExpanded = false
-            if selection != .doctor {
+        .tint(GardenPalette.forest)
+        .onChange(of: selection) { _, newValue in
+            if newValue != .doctor {
                 doctorRouter.popDoctorToRoot()
-            }
-        }
-        .onChange(of: showsTabBar) { _, visible in
-            if visible == false {
-                tabBarCollapse = 0
-                holdTabBarExpanded = false
             }
         }
         .fullScreenCover(item: setupBinding) { item in

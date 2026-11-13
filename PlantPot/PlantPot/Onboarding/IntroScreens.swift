@@ -154,24 +154,19 @@ struct NameView: View {
     let navigation: SetupNavigation
 
     @State private var name = ""
-    @State private var gender: GardenerGender = .female
+    /// Debounced copy shown on the gate so typing stays responsive.
+    @State private var gateName = ""
+    @State private var gateUpdateTask: Task<Void, Never>?
     @FocusState private var isFocused: Bool
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         SetupScaffold(onBack: navigation.back, step: 1, headerHeight: 400, contentTop: 360) {
-            SetupGardenHeader(
-                focus: ScenePoint(xUnits: 38, yUnits: 53),
-                unit: 8.4,
-                showsGardener: false
-            ) { viewport, time in
-                GardenGateSign(text: "\(trimmed.isEmpty ? "Your" : trimmed)’s garden", viewport: viewport)
-                GardenGardenerView(
-                    viewport: viewport,
-                    time: time,
-                    asset: gender.artName,
-                    origin: ScenePoint(xUnits: 52, yUnits: 58)
+            SetupGardenHeader(focus: ScenePoint(xUnits: 38, yUnits: 53), unit: 8.4) { viewport, _ in
+                GardenGateSign(
+                    text: "\(gateName.isEmpty ? "Your" : gateName)’s garden",
+                    viewport: viewport
                 )
             }
         } content: {
@@ -198,34 +193,9 @@ struct NameView: View {
                         .strokeBorder(GardenPalette.forest, lineWidth: 2)
                 )
                 .accessibilityLabel("Your first name")
-            Text("Your gardener")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(GardenPalette.inkSecondary)
-            HStack(spacing: 10) {
-                ForEach(GardenerGender.allCases) { option in
-                    let isOn = gender == option
-                    Button {
-                        gender = option
-                    } label: {
-                        Text(option.title)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(isOn ? GardenPalette.surface : GardenPalette.ink)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 48)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(isOn ? GardenPalette.forest : GardenPalette.surface)
-                            )
-                            .overlay {
-                                let border = isOn ? GardenPalette.forest : GardenPalette.borderStrong
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(border, lineWidth: 1)
-                            }
-                    }
-                    .buttonStyle(GardenPressStyle())
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                .onChange(of: name) { _, newValue in
+                    scheduleGateUpdate(newValue)
                 }
-            }
             Text("You can change this anytime in Settings.")
                 .font(.system(size: 13))
                 .foregroundStyle(GardenPalette.inkSecondary)
@@ -236,8 +206,20 @@ struct NameView: View {
         }
         .onAppear {
             name = app.profile.name
-            gender = app.profile.gardenerGender
+            gateName = name.trimmingCharacters(in: .whitespacesAndNewlines)
             isFocused = true
+        }
+        .onDisappear {
+            gateUpdateTask?.cancel()
+        }
+    }
+
+    private func scheduleGateUpdate(_ value: String) {
+        gateUpdateTask?.cancel()
+        gateUpdateTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            gateName = value.trimmingCharacters(in: .whitespacesAndNewlines)
         }
     }
 
@@ -245,8 +227,9 @@ struct NameView: View {
         guard !trimmed.isEmpty else {
             return
         }
+        gateUpdateTask?.cancel()
+        gateName = trimmed
         app.updateName(trimmed)
-        app.updateGardenerGender(gender)
         navigation.push(.signIn)
     }
 }

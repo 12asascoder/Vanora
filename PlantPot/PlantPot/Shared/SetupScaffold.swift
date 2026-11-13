@@ -60,7 +60,7 @@ struct SetupScaffold<Header: View, Content: View, Actions: View>: View {
     private var topBar: some View {
         HStack {
             if let onBack {
-                GardenCircleButton(systemImage: "chevron.left", isFilled: false, label: "Back", action: onBack)
+                PlantPotBackButton(action: onBack)
             } else {
                 Color.clear.frame(width: 44, height: 44)
             }

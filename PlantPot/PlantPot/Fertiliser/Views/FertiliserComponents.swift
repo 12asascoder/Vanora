@@ -109,7 +109,7 @@ struct FertiliserTopBar<Center: View, Trailing: View>: View {
 
     var body: some View {
         HStack {
-            GardenCircleButton(systemImage: "chevron.left", isFilled: false, label: "Back", action: onBack)
+            PlantPotBackButton(action: onBack)
             Spacer(minLength: 8)
             center()
             Spacer(minLength: 8)

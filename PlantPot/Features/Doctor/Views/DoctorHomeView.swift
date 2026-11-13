@@ -22,8 +22,7 @@ struct DoctorHomeView: View {
                     sheetContent
                         .fertiliserSheet()
                 }
-                .reportsTabBarCollapse(threshold: 64)
-                .padding(.bottom, 110)
+                .padding(.bottom, 28)
             }
             .scrollIndicators(.hidden)
         }

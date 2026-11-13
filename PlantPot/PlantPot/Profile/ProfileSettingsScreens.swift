@@ -99,15 +99,13 @@ struct RemindersView: View {
                     isOn: $app.reminders.dailyEnabled
                 )
                 ProfileDivider()
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 14) {
-                        ProfileIcon(symbol: "clock")
-                        Text("Reminder time")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(GardenPalette.ink)
-                    }
-                    timeChips
-                        .padding(.leading, 50)
+                HStack(spacing: 14) {
+                    ProfileIcon(symbol: "clock")
+                    Text("Reminder time")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(GardenPalette.ink)
+                    Spacer(minLength: 8)
+                    timePicker
                 }
                 .padding(14)
                 .opacity(app.reminders.dailyEnabled ? 1 : 0.4)
@@ -117,7 +115,10 @@ struct RemindersView: View {
                 .gardenEyebrow()
                 .padding(.top, 8)
             topicsCard
-            SetupNotice(symbol: "sun.max", text: Text("Watering reminders skip rainy days automatically."))
+            SetupNotice(
+                symbol: "sun.max",
+                text: Text("Watering reminders adapt to temperature and weather automatically.")
+            )
         }
         .onChange(of: app.reminders) { _, _ in
             app.save()
@@ -125,21 +126,31 @@ struct RemindersView: View {
         }
     }
 
-    private var timeChips: some View {
-        HStack(spacing: 8) {
-            ForEach(ReminderSettings.hourChoices, id: \.self) { hour in
-                let isOn = app.reminders.hour == hour
-                Button(ReminderSettings.label(forHour: hour)) {
-                    app.reminders.hour = hour
-                }
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(isOn ? GardenPalette.surface : GardenPalette.ink)
-                .padding(.horizontal, 12)
-                .frame(height: 36)
-                .background(Capsule().fill(isOn ? GardenPalette.forest : GardenPalette.surface))
-                .overlay(Capsule().strokeBorder(isOn ? GardenPalette.forest : GardenPalette.borderStrong, lineWidth: 1))
+    private var reminderTime: Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.date(
+                    bySettingHour: app.reminders.hour,
+                    minute: 0,
+                    second: 0,
+                    of: .now
+                ) ?? .now
+            },
+            set: { date in
+                app.reminders.hour = Calendar.current.component(.hour, from: date)
             }
-        }
+        )
+    }
+
+    private var timePicker: some View {
+        DatePicker(
+            "Reminder time",
+            selection: reminderTime,
+            displayedComponents: .hourAndMinute
+        )
+        .labelsHidden()
+        .datePickerStyle(.compact)
+        .tint(GardenPalette.forest)
     }
 
     @ViewBuilder
@@ -186,7 +197,6 @@ struct SettingsView: View {
     @Binding var path: [ProfileRoute]
 
     @State private var name = ""
-    @State private var gender: GardenerGender = .female
     @State private var preferences = CarePreferences()
     @State private var didSave = false
 
@@ -230,7 +240,6 @@ struct SettingsView: View {
         }
         .onAppear {
             name = app.profile.name
-            gender = app.profile.gardenerGender
             preferences = app.preferences
         }
     }
@@ -238,7 +247,6 @@ struct SettingsView: View {
     private func save() {
         app.preferences = preferences
         app.updateName(name)
-        app.updateGardenerGender(gender)
         withAnimation {
             didSave = true
         }
@@ -259,15 +267,6 @@ struct SettingsView: View {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(GardenPalette.borderStrong, lineWidth: 1)
                 )
-            Text("Your gardener")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(GardenPalette.ink)
-            Picker("Gardener", selection: $gender) {
-                ForEach(GardenerGender.allCases) { option in
-                    Text(option.title).tag(option)
-                }
-            }
-            .pickerStyle(.segmented)
             Text("Shown on Home, your garden gate and Profile.")
                 .font(.system(size: 12))
                 .foregroundStyle(GardenPalette.inkSecondary)

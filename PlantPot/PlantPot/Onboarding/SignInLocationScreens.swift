@@ -18,6 +18,9 @@ struct SignInView: View {
             Text("Save your garden, \(app.profile.displayName)")
                 .font(GardenFont.rounded(28))
                 .foregroundStyle(GardenPalette.ink)
+            Text("Sign in with Apple to keep your plants safe across devices.")
+                .font(.system(size: 15))
+                .foregroundStyle(GardenPalette.inkSecondary)
             perk(
                 symbol: "leaf",
                 title: "Your plants, backed up",
@@ -40,7 +43,7 @@ struct SignInView: View {
             }
         } actions: {
             signInButtons
-            Text("Skipping keeps everything on this iPhone.")
+            Text("You can skip for now — your garden stays on this iPhone.")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(GardenPalette.inkTertiary)
         }
@@ -94,10 +97,9 @@ struct SignInView: View {
             .buttonStyle(SetupButtonStyle())
         } else {
             GardenAppleSignInButton(onRequest: configure, onCompletion: complete)
-            Button("Skip for now") {
+            PlantPotSkipButton(title: "Skip for now") {
                 navigation.push(.location)
             }
-            .buttonStyle(SetupButtonStyle(kind: .tertiary))
         }
     }
 }

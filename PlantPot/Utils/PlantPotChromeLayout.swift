@@ -122,15 +122,8 @@ struct PlantPotTopBar: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.left")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.ink(scheme))
-                    .frame(width: 42, height: 42)
-                    .background(Theme.card(scheme), in: Circle())
-                    .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
-            }
-            .accessibilityLabel(backTitle)
+            PlantPotBackButton(action: onBack)
+                .accessibilityLabel(backTitle)
             Text(title)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(Theme.ink(scheme))

@@ -13,6 +13,7 @@ struct DoctorStack: View {
                     destination(route)
                         .toolbar(.hidden, for: .navigationBar)
                         .toolbarBackground(.hidden, for: .navigationBar)
+                        .toolbarVisibility(.hidden, for: .tabBar)
                         .enablesInteractivePop()
                 }
         }

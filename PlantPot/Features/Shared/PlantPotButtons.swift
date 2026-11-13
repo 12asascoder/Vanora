@@ -56,16 +56,35 @@ struct PlantPotBackButton: View {
             Haptics.tap()
             action()
         }, label: {
-            Image(systemName: "chevron.left")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(PlantPotChrome.ink)
+            Image(systemName: "chevron.backward")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(GardenPalette.ink)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(PlantPotChrome.card.opacity(0.96)))
-                .overlay(Circle().stroke(PlantPotChrome.forest.opacity(0.12), lineWidth: 1))
-                .shadow(color: PlantPotChrome.ink.opacity(0.08), radius: 6, y: 2)
+                .contentShape(Circle())
         })
         .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: Circle())
         .accessibilityLabel("Back")
+    }
+}
+
+/// Native Liquid Glass skip control for onboarding toolbars.
+struct PlantPotSkipButton: View {
+    var title: String = "Skip"
+    var action: () -> Void
+
+    var body: some View {
+        Button(title, action: {
+            Haptics.tap()
+            action()
+        })
+        .font(.system(size: 17, weight: .semibold))
+        .foregroundStyle(GardenPalette.ink)
+        .padding(.horizontal, 16)
+        .frame(height: 44)
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: Capsule())
+        .accessibilityLabel(title)
     }
 }
 

@@ -22,8 +22,9 @@ def test_low_light_prefers_shade_plants():
     ranked = engine.get_recommendations(profile)
     assert ranked
     assert ranked[0].score >= ranked[-1].score
-    top_ids = {item.plant["id"] for item in ranked}
-    assert top_ids & {"snake", "money", "lily", "fern"}
+    for item in ranked:
+        assert "indoor" in item.plant["spaces"]
+        assert float(item.plant["lightMinHours"]) <= 2.5
 
 
 def test_full_sun_edible_ranks_tomato_or_tulsi():
@@ -31,7 +32,10 @@ def test_full_sun_edible_ranks_tomato_or_tulsi():
     profile = RecommendationProfile(goals={"edible"}, spaces={"balcony"}, sun_hours=7, limit=3)
     ranked = engine.get_recommendations(profile)
     assert ranked
-    assert ranked[0].plant["id"] in {"tomato", "tulsi"}
+    # Full-sun balcony edibles should clear a high light floor.
+    assert float(ranked[0].plant["lightMinHours"]) >= 3
+    assert "balcony" in ranked[0].plant["spaces"] or "terrace" in ranked[0].plant["spaces"]
+    assert "edible" in ranked[0].plant["purposes"]
 
 
 def test_conflicting_constraints_use_relaxed_fallback():

@@ -6,8 +6,8 @@ import SwiftUI
 struct FertiliserHomeView: View {
     let store: FertiliserStore
     @Binding var path: [FertiliserRoute]
-    /// Space kept free at the bottom for the tab bar.
-    var bottomClearance: CGFloat = 110
+    /// Extra space below scroll content (native tab bar already insets the safe area).
+    var bottomClearance: CGFloat = 28
 
     var body: some View {
         GeometryReader { proxy in
@@ -63,7 +63,6 @@ struct FertiliserHomeView: View {
             }
             .padding(.top, 28)
             .padding(.bottom, bottomClearance)
-            .reportsTabBarCollapse(threshold: 64)
         }
         .fertiliserSheet()
     }

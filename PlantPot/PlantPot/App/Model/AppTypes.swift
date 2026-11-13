@@ -111,7 +111,7 @@ enum PlantPlacement: String, CaseIterable, Identifiable, Codable, Sendable {
         case .terrace:
             return "On a terrace: give afternoon shade and water about every 3 days."
         case .outdoor:
-            return "Outdoors: rain counts. We’ll skip reminders on rainy days."
+            return "Outdoors: we’ll adapt reminders to temperature and weather."
         case .custom:
             return "We’ll start with every 5 days and learn from your check-ins."
         }

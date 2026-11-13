@@ -71,7 +71,7 @@ struct FeatureTourView: View {
     private var camera: TourCamera { stop.cameras[min(stage, stop.cameras.count - 1)] }
 
     /// Height of the swipeable caption under the garden. Kept in sync with `pageCaption`.
-    private var captionHeight: CGFloat { isLast ? 340 : 260 }
+    private var captionHeight: CGFloat { isLast ? 300 : 260 }
 
     var body: some View {
         GeometryReader { proxy in
@@ -166,8 +166,6 @@ struct FeatureTourView: View {
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .padding(.top, 6)
             if last {
-                recipeBadge
-                    .padding(.top, 12)
                 nextButton
                     .padding(.top, 16)
             }
@@ -209,7 +207,7 @@ struct FeatureTourView: View {
 
     private var topBar: some View {
         HStack {
-            GardenCircleButton(systemImage: "chevron.left", isFilled: false, label: "Back") {
+            PlantPotBackButton {
                 if selection == 0 {
                     navigation.back()
                 } else {
@@ -219,18 +217,9 @@ struct FeatureTourView: View {
                 }
             }
             Spacer()
-            Button {
+            PlantPotSkipButton {
                 navigation.push(.begin)
-            } label: {
-                Text("Skip")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(GardenPalette.ink)
-                    .padding(.horizontal, 14)
-                    .frame(height: 36)
-                    .background(Capsule().fill(GardenPalette.surface.opacity(0.92)))
-                    .overlay(Capsule().strokeBorder(GardenPalette.borderStrong, lineWidth: 1))
             }
-            .buttonStyle(GardenPressStyle())
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -246,16 +235,6 @@ struct FeatureTourView: View {
         }
         .frame(width: 132, alignment: .leading)
         .accessibilityLabel("Feature \(selection + 1) of \(TourContent.stops.count)")
-    }
-
-    private var recipeBadge: some View {
-        Label("Only tested recipes. Never random mixes.", systemImage: "checkmark.shield")
-            .font(.system(size: 13))
-            .foregroundStyle(GardenPalette.careInk)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(gardenHex: 0xF7E7BF)))
     }
 
     private var nextButton: some View {
