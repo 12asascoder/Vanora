@@ -212,7 +212,7 @@ private let jeevamruthaRecord = RecipeRecord(
     teaser: "Dung, urine, jaggery, gram flour, soil",
     gives: "Microbial soil drench",
     summary: "ICAR and TNAU’s dung–jaggery–pulse flour ferment, scaled to a 10-litre bucket.",
-    difficulty: "Intermediate",
+    difficulty: "Average",
     prepTime: "20 min plus daily stirring",
     readyIn: "7 days",
     output: "About 10 litres",

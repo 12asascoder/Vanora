@@ -11,7 +11,7 @@ private let vermiRecord = RecipeRecord(
     teaser: "Red wigglers, scraps, bedding",
     gives: "Vermicompost (castings)",
     summary: "A ventilated bin with moist bedding and composting worms fed with chopped scraps.",
-    difficulty: "Intermediate",
+    difficulty: "Average",
     prepTime: "1 hour",
     readyIn: "3–6 months",
     output: "Several kilograms of castings per bin",

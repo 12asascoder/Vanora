@@ -11,7 +11,7 @@ private let pipeCompostRecord = RecipeRecord(
     teaser: "PVC pipe, scraps, dry leaves",
     gives: "Compost in the bed",
     summary: "A perforated pipe sunk into a bed: fill with scraps and browns, then compost in place.",
-    difficulty: "Intermediate",
+    difficulty: "Average",
     prepTime: "1 hour",
     readyIn: "2–3 months",
     output: "Compost in a small area of the garden bed",

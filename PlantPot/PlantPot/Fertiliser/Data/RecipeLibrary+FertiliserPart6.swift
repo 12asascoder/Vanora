@@ -11,7 +11,7 @@ private let potManureRecord = RecipeRecord(
     teaser: "Dung, urine, jaggery, clay pot",
     gives: "Liquid soil feed",
     summary: "TNAU’s buried clay-pot ferment of dung, urine and jaggery at one-fifth scale, diluted 1 to 14.",
-    difficulty: "Intermediate",
+    difficulty: "Average",
     prepTime: "30 min",
     readyIn: "7 days",
     output: "About 2 litres before diluting",

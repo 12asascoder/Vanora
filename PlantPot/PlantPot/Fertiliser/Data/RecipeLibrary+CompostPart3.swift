@@ -9,7 +9,7 @@ private let hotCompostRecord = RecipeRecord(
     typeLabel: "Garden compost",
     name: "Hot compost pile",
     teaser: "Greens, browns, 1 m pile, thermometer",
-    gives: "Fast, weed-free compost",
+    gives: "Fast,weed-free",
     summary: "A cubic-metre pile of balanced greens and browns, turned when it cools, that heats to 55–60 °C.",
     difficulty: "Advanced",
     prepTime: "2–3 hours to build",
