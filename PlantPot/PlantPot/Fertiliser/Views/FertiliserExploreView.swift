@@ -104,10 +104,21 @@ struct FertiliserExploreView: View {
         .frame(height: 490)
     }
 
+    /// At most 11 dots around the visible card, so a long list still fits on screen.
+    private var indicatorRecipes: ArraySlice<FertiliserRecipe> {
+        let limit = 11
+        guard recipes.count > limit else {
+            return recipes[...]
+        }
+        let visible = recipes.firstIndex { $0.id == visibleID } ?? 0
+        let start = min(max(0, visible - limit / 2), recipes.count - limit)
+        return recipes[start..<(start + limit)]
+    }
+
     private var pageIndicator: some View {
         VStack(spacing: 10) {
             HStack(spacing: 6) {
-                ForEach(recipes) { recipe in
+                ForEach(indicatorRecipes) { recipe in
                     Capsule()
                         .fill(recipe.id == visibleID ? GardenPalette.forest : GardenPalette.wood.opacity(0.35))
                         .frame(width: recipe.id == visibleID ? 22 : 8, height: 8)
@@ -180,13 +191,15 @@ struct FertiliserDeckCard: View {
 }
 
 // MARK: - Previews
-#Preview("Fertiliser explore") {
-    struct Host: View {
-        @State private var path: [FertiliserRoute] = []
-        @State private var store = FertiliserStore()
-        var body: some View {
-            FertiliserExploreView(store: store, path: $path)
-        }
+
+#Preview("Explore") {
+    @Previewable @State var path: [FertiliserRoute] = [.explore]
+    NavigationStack {
+        FertiliserExploreView(store: FertiliserStore(), path: $path)
     }
-    return Host()
+}
+
+#Preview("Deck card") {
+    FertiliserDeckCard(recipe: PreviewFixtures.recipe, onOpen: {})
+        .padding()
 }

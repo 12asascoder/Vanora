@@ -8,6 +8,10 @@ struct PlantDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmsRemoval = false
     @State private var wateredJustNow = false
+    /// Tall enough for header + care rows + watering suggestion + actions without clipping.
+    private static let fittedDetent = PresentationDetent.fraction(0.92)
+
+    @State private var detent: PresentationDetent = Self.fittedDetent
 
     private var plant: GardenPlant? { app.plants.first { $0.id == plantID } }
 
@@ -20,14 +24,20 @@ struct PlantDetailSheet: View {
                     Color.clear.onAppear { dismiss() }
                 }
             }
-            .background(GardenPalette.canvas)
+            .scrollContentBackground(.hidden)
+            .background(.clear)
+            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, Self.fittedDetent, .large], selection: $detent)
+        .presentationDragIndicator(.visible)
+        .presentationContentInteraction(.scrolls)
+        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .presentationCornerRadius(28)
     }
 
     private func content(_ plant: GardenPlant) -> some View {
@@ -41,7 +51,9 @@ struct PlantDetailSheet: View {
                 }
                 .buttonStyle(SetupButtonStyle(kind: .destructive, height: 48))
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 36)
         }
         .confirmationDialog("Remove \(plant.name)?", isPresented: $confirmsRemoval, titleVisibility: .visible) {
             Button("Remove", role: .destructive) {

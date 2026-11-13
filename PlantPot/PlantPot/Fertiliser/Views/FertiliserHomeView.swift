@@ -6,8 +6,8 @@ import SwiftUI
 struct FertiliserHomeView: View {
     let store: FertiliserStore
     @Binding var path: [FertiliserRoute]
-    /// Extra space below scroll content (native tab bar already insets the safe area).
-    var bottomClearance: CGFloat = 28
+    /// Space kept free at the bottom for the tab bar.
+    var bottomClearance: CGFloat = 110
 
     var body: some View {
         GeometryReader { proxy in
@@ -302,13 +302,34 @@ struct FertiliserExploreRecipeCard: View {
 }
 
 // MARK: - Previews
+
 #Preview("Fertiliser home") {
-    struct Host: View {
-        @State private var path: [FertiliserRoute] = []
-        @State private var store = FertiliserStore()
-        var body: some View {
-            FertiliserHomeView(store: store, path: $path)
-        }
+    @Previewable @State var path: [FertiliserRoute] = []
+    NavigationStack {
+        FertiliserHomeView(store: FertiliserStore(), path: $path)
     }
-    return Host()
+}
+
+#Preview("Hero") {
+    FertiliserHomeHero(width: 390, batchCount: 2)
+}
+
+#Preview("Batch card") {
+    FertiliserBatchCard(
+        recipe: PreviewFixtures.recipe,
+        note: "Steeping · ready in 3 days",
+        isDue: false,
+        progress: 0.6
+    )
+    .padding()
+}
+
+#Preview("Progress bar") {
+    FertiliserProgressBar(progress: 0.7)
+        .padding()
+}
+
+#Preview("Explore recipe card") {
+    FertiliserExploreRecipeCard(recipe: PreviewFixtures.recipe, onOpen: {}, onStart: {})
+        .padding()
 }

@@ -107,6 +107,7 @@ struct PlantPotTabView: View {
         }
         .sheet(item: detailBinding) { item in
             PlantDetailSheet(app: app, plantID: item.id)
+                .presentationBackground(.ultraThinMaterial)
         }
         .onChange(of: fertiliserPath) { _, _ in
             app.syncGarden()
@@ -119,7 +120,12 @@ struct PlantPotTabView: View {
                 app: app,
                 onAddPlant: { setupMode = .addPlant },
                 onOpenProfile: { homePath.append(.profile) },
-                onOpenGarden: { selection = .myGarden }
+                onOpenGarden: { selection = .myGarden },
+                onOpenPlant: { plant in
+                    app.garden.select(plant)
+                    selection = .myGarden
+                    detailPlantID = plant.id
+                }
             )
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ProfileRoute.self) { route in

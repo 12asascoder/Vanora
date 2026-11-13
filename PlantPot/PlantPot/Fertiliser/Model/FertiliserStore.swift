@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Tested recipes and the batches in progress. Only recipes from `FertiliserRecipe.all` can be made.
+/// Researched recipes and the batches in progress. Only recipes from `FertiliserRecipe.all` can be made.
 @Observable
 final class FertiliserStore {
     let recipes: [FertiliserRecipe]
@@ -104,12 +104,12 @@ final class FertiliserStore {
     private static func sampleBatches() -> [FertiliserBatch] {
         [
             FertiliserBatch(
-                recipeID: FertiliserRecipe.kitchenCompost.id,
+                recipeID: "compost",
                 currentStep: 4,
                 finishedAt: finishedDates(count: 4, everyDays: 7)
             ),
             FertiliserBatch(
-                recipeID: FertiliserRecipe.wormBinCompost.id,
+                recipeID: "vermi",
                 currentStep: 3,
                 finishedAt: finishedDates(count: 3, everyDays: 5)
             )

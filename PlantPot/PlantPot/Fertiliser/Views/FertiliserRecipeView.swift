@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Recipe
 
-/// Everything to know before starting: notes, what you'll need and every step up front.
+/// Everything to know before starting: notes, what you'll need, every step up front, safety and sources.
 struct FertiliserRecipeView: View {
     let recipe: FertiliserRecipe
     let store: FertiliserStore
@@ -69,6 +69,11 @@ struct FertiliserRecipeView: View {
                 section(title: "Before you start") {
                     RecipeNotesCard(notes: recipe.notes)
                 }
+                if !recipe.details.isEmpty {
+                    section(title: "Is it right for you?") {
+                        RecipeNotesCard(notes: recipe.details)
+                    }
+                }
                 section(title: "You’ll need") {
                     GardenFlowLayout(spacing: 8) {
                         ForEach(recipe.needs, id: \.self) { item in
@@ -82,15 +87,35 @@ struct FertiliserRecipeView: View {
                         }
                     }
                 }
+                if !recipe.amounts.isEmpty {
+                    section(title: "Exact amounts") {
+                        RecipeNotesCard(notes: recipe.amounts)
+                    }
+                }
                 section(title: "Steps") {
                     RecipeStepList(steps: recipe.steps)
                 }
+                researchSections
             }
             .padding(.horizontal, 24)
             .padding(.top, 28)
             .padding(.bottom, 32)
         }
         .fertiliserSheet()
+    }
+
+    /// Safety and the sources behind the recipe, shown after the steps.
+    @ViewBuilder private var researchSections: some View {
+        if !recipe.safety.isEmpty {
+            section(title: "Safety") {
+                RecipeNotesCard(notes: recipe.safety)
+            }
+        }
+        if !recipe.sources.isEmpty {
+            section(title: "Evidence and sources") {
+                RecipeSourcesCard(evidence: recipe.evidence, sources: recipe.sources)
+            }
+        }
     }
 
     private func section<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
@@ -148,6 +173,53 @@ struct RecipeNotesCard: View {
     }
 }
 
+/// How firmly the research backs a recipe, and each cited publication with what it supports.
+struct RecipeSourcesCard: View {
+    let evidence: String
+    let sources: [RecipeSourceLine]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if !evidence.isEmpty {
+                Text(evidence)
+                    .font(.system(size: 15))
+                    .foregroundStyle(GardenPalette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(sources, id: \.self) { source in
+                VStack(alignment: .leading, spacing: 4) {
+                    if let url = source.url {
+                        Link(source.title, destination: url)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(GardenPalette.forest)
+                            .multilineTextAlignment(.leading)
+                    } else {
+                        Text(source.title)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(GardenPalette.ink)
+                    }
+                    Text(source.organisation)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(GardenPalette.inkSecondary)
+                    Text("Supports: \(source.supports)")
+                        .font(.system(size: 13))
+                        .foregroundStyle(GardenPalette.inkTertiary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(GardenPalette.surface))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(GardenPalette.borderStrong, lineWidth: 1)
+        )
+    }
+}
+
 /// Every step listed up front, numbered, with how long each takes.
 struct RecipeStepList: View {
     let steps: [RecipeStep]
@@ -176,13 +248,29 @@ struct RecipeStepList: View {
 }
 
 // MARK: - Previews
-#Preview("Fertiliser recipe") {
-    struct Host: View {
-        @State private var path: [FertiliserRoute] = []
-        @State private var store = FertiliserStore()
-        var body: some View {
-            FertiliserRecipeView(recipe: .kitchenCompost, store: store, path: $path)
-        }
+
+#Preview("Recipe") {
+    @Previewable @State var path: [FertiliserRoute] = []
+    NavigationStack {
+        FertiliserRecipeView(recipe: PreviewFixtures.recipe, store: FertiliserStore(), path: $path)
     }
-    return Host()
+}
+
+#Preview("Notes card") {
+    RecipeNotesCard(notes: PreviewFixtures.recipe.notes)
+        .padding()
+}
+
+#Preview("Step list") {
+    ScrollView {
+        RecipeStepList(steps: PreviewFixtures.recipe.steps)
+            .padding()
+    }
+}
+
+#Preview("Sources card") {
+    ScrollView {
+        RecipeSourcesCard(evidence: PreviewFixtures.recipe.evidence, sources: PreviewFixtures.recipe.sources)
+            .padding()
+    }
 }

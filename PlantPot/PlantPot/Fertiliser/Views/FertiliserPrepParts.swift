@@ -225,25 +225,38 @@ struct PrepWaitCard: View {
 }
 
 // MARK: - Previews
-#Preview("Fertiliser prep parts") {
-    let recipe = FertiliserRecipe.kitchenCompost
-    return ScrollView {
-        VStack(spacing: 16) {
-            PrepStepTracker(steps: recipe.steps, current: 1, viewed: 1, onSelect: { _ in })
-            PrepStepDetail(step: recipe.steps[0], number: 1, total: recipe.steps.count, finishedNote: nil)
-            PrepRuleList(
-                title: "Do",
-                items: recipe.steps[0].dos,
-                symbol: "checkmark.circle.fill",
-                fill: GardenPalette.okSoft,
-                ink: GardenPalette.okInk
-            )
-            PrepWaitCard(
-                wait: recipe.steps.first(where: { $0.wait != nil })?.wait
-                    ?? RecipeWait(remaining: "3 days", progress: 0.4)
-            )
-        }
+
+#Preview("Step tracker") {
+    PrepStepTracker(steps: PreviewFixtures.recipe.steps, current: 2, viewed: 2, onSelect: { _ in })
+        .padding()
+}
+
+#Preview("Step detail") {
+    ScrollView {
+        PrepStepDetail(
+            step: PreviewFixtures.recipe.steps[0],
+            number: 1,
+            total: PreviewFixtures.recipe.steps.count,
+            finishedNote: nil
+        )
         .padding()
     }
-    .background(GardenPalette.canvas)
+}
+
+#Preview("Rule list") {
+    PrepRuleList(
+        title: "Do",
+        items: ["Use peels from organic bananas", "Chop them small"],
+        symbol: "checkmark",
+        fill: GardenPalette.okSoft,
+        ink: GardenPalette.okInk
+    )
+    .padding()
+}
+
+#Preview("Wait card") {
+    if let wait = PreviewFixtures.waitingStep.wait {
+        PrepWaitCard(wait: wait)
+            .padding()
+    }
 }

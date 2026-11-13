@@ -6,6 +6,8 @@ struct HomeView: View {
     let onAddPlant: () -> Void
     let onOpenProfile: () -> Void
     let onOpenGarden: () -> Void
+    /// Opens My Garden and the detail sheet for this plant.
+    var onOpenPlant: (GardenPlant) -> Void = { _ in }
 
     @State private var showsStorm = false
     @State private var completions = 0
@@ -168,15 +170,17 @@ struct HomeView: View {
                     .foregroundStyle(GardenPalette.forest)
             }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
+                HStack(spacing: 14) {
                     ForEach(app.plants) { plant in
-                        Button(action: onOpenGarden) {
+                        Button {
+                            onOpenPlant(plant)
+                        } label: {
                             HomePlantCard(plant: plant)
                         }
                         .buttonStyle(GardenPressStyle())
                     }
                 }
-                .padding(.vertical, 2)
+                .padding(.vertical, 4)
             }
         }
         .padding(.top, 6)
@@ -202,31 +206,119 @@ struct HomeView: View {
 
 // MARK: - Plant card
 
-/// A plant in the Home row.
+/// Media-style plant card: plant hero up top, care copy on a short bottom scrim.
 struct HomePlantCard: View {
     let plant: GardenPlant
 
+    private let cardWidth: CGFloat = 172
+    /// ~14% shorter than the first pass so the row stays compact.
+    private let cardHeight: CGFloat = 196
+    private let corner: CGFloat = 24
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GardenPlantThumbnail(artName: plant.artName, side: 94)
-            Text(plant.name)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(GardenPalette.ink)
-                .lineLimit(1)
-            HStack(spacing: 5) {
-                Circle().fill(plant.health.tint).frame(width: 8, height: 8)
-                Text(plant.health.title)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(GardenPalette.inkSecondary)
-            }
+        ZStack(alignment: .bottomLeading) {
+            atmosphere
+            plantHero
+            bottomScrim
+            bottomCopy
+            topAction
         }
-        .frame(width: 94)
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(GardenPalette.surface))
+        .frame(width: cardWidth, height: cardHeight)
+        .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(GardenPalette.border, lineWidth: 1)
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .strokeBorder(GardenPalette.border.opacity(0.55), lineWidth: 1)
         )
+        .shadow(color: Color.black.opacity(0.08), radius: 8, y: 4)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(plant.name), \(plant.health.title), \(plant.careSummary)")
+    }
+
+    private var atmosphere: some View {
+        LinearGradient(
+            colors: [
+                GardenPalette.sageSoft.opacity(0.95),
+                GardenPalette.thumbTop,
+                GardenPalette.thumbBottom
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    private var plantHero: some View {
+        Image(plant.artName)
+            .resizable()
+            .scaledToFit()
+            .frame(width: cardWidth * 0.92, height: cardHeight * 0.62)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .padding(.top, 18)
+            .allowsHitTesting(false)
+    }
+
+    private var bottomScrim: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            LinearGradient(
+                colors: [
+                    Color.black.opacity(0),
+                    Color.black.opacity(0.55),
+                    Color.black.opacity(0.78)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 98)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var bottomCopy: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(plant.name)
+                .font(GardenFont.rounded(18, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            Text(plant.careSummary)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white.opacity(0.86))
+                .lineLimit(1)
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(plant.health.tint)
+                    .frame(width: 8, height: 8)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 1))
+                Text(plant.health.title)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.92))
+            }
+            .padding(.top, 2)
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var topAction: some View {
+        VStack {
+            HStack {
+                Spacer()
+                ZStack {
+                    Circle()
+                        .fill(Color.black.opacity(0.28))
+                        .frame(width: 28, height: 28)
+                    Circle()
+                        .strokeBorder(Color.white.opacity(0.85), lineWidth: 1.2)
+                        .frame(width: 28, height: 28)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                .padding(10)
+            }
+            Spacer()
+        }
+        .allowsHitTesting(false)
     }
 }
 

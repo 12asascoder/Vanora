@@ -162,12 +162,16 @@ struct ReadySparkles: View {
 }
 
 // MARK: - Previews
-#Preview("Fertiliser ready") {
-    struct Host: View {
-        @State private var path: [FertiliserRoute] = []
-        var body: some View {
-            FertiliserReadyView(recipe: .kitchenCompost, path: $path)
-        }
+
+#Preview("Ready") {
+    @Previewable @State var path: [FertiliserRoute] = []
+    NavigationStack {
+        FertiliserReadyView(recipe: PreviewFixtures.recipe, path: $path)
     }
-    return Host()
+}
+
+#Preview("Sparkles") {
+    ReadySparkles(isActive: true)
+        .frame(width: 240, height: 240)
+        .background(GardenPalette.canvas)
 }

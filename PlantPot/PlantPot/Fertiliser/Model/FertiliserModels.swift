@@ -95,7 +95,7 @@ struct RecipeUsage: Hashable, Sendable {
 
 // MARK: - Recipe
 
-/// A tested recipe. Every recipe uses a fixed, known list of ingredients.
+/// A researched recipe. Every recipe uses a fixed, known list of ingredients and cites its sources.
 struct FertiliserRecipe: Identifiable, Hashable, Sendable {
     let id: String
     var category: RecipeCategory
@@ -113,31 +113,24 @@ struct FertiliserRecipe: Identifiable, Hashable, Sendable {
     var steps: [RecipeStep]
     var readyNote: String
     var usage: [RecipeUsage]
+    /// Short ingredient line for home explore cards.
+    var teaser = ""
+    /// What the recipe is, what it suits and what it doesn’t.
+    var details: [String] = []
+    /// Every ingredient with its exact amount.
+    var amounts: [String] = []
+    /// Precautions and warning signs.
+    var safety: [String] = []
+    /// How firmly the sources back the recipe.
+    var evidence = ""
+    /// The publications the recipe is based on.
+    var sources: [RecipeSourceLine] = []
 
     var summary: String { "\(readyIn) · \(steps.count) steps · \(effort)" }
 
     /// Short ingredient line for home explore cards.
     var cardTeaser: String {
-        switch id {
-        case "compost":
-            return "Veg peels, tea leaves, eggshells"
-        case "leaf":
-            return "Dry leaves, bag, a little water"
-        case "vermi":
-            return "Red wigglers, scraps, bedding"
-        case "vermiwash":
-            return "Worm bin, tray, clean water"
-        case "banana":
-            return "Banana peels, jar, water"
-        case "eggshell":
-            return "Clean shells, tray, jar"
-        case "rice":
-            return "Rice rinse water, bottle"
-        case "onion":
-            return "Onion peels, jar, water"
-        default:
-            return needs.prefix(3).joined(separator: ", ")
-        }
+        teaser.isEmpty ? needs.prefix(3).joined(separator: ", ") : teaser
     }
 
     /// Difficulty chip on home explore cards.
@@ -151,6 +144,15 @@ struct FertiliserRecipe: Identifiable, Hashable, Sendable {
             return effort
         }
     }
+}
+
+/// A cited publication, as listed on the recipe screen.
+struct RecipeSourceLine: Hashable, Sendable {
+    var title: String
+    var organisation: String
+    var url: URL?
+    /// The parts of the recipe this source backs.
+    var supports: String
 }
 
 // MARK: - Batch

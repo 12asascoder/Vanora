@@ -97,36 +97,45 @@ struct SignInView: View {
             .buttonStyle(SetupButtonStyle())
         } else {
             GardenAppleSignInButton(onRequest: configure, onCompletion: complete)
-            PlantPotSkipButton(title: "Skip for now") {
+            Button("Skip for now") {
                 navigation.push(.location)
             }
+            .buttonStyle(SetupButtonStyle(kind: .secondary))
         }
     }
 }
 
-/// Forest-green Apple sign-in control that matches `SetupButtonStyle` primary buttons.
+/// Full-width primary that matches `SetupButtonStyle`, with Sign in with Apple as the hit target.
 private struct GardenAppleSignInButton: View {
     let onRequest: (ASAuthorizationAppleIDRequest) -> Void
     let onCompletion: (Result<ASAuthorization, Error>) -> Void
 
+    private let corner: CGFloat = 18
+    private let height: CGFloat = 56
+
     var body: some View {
         ZStack {
+            SignInWithAppleButton(.continue, onRequest: onRequest, onCompletion: onCompletion)
+                .signInWithAppleButtonStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .opacity(0.018)
+
             Label("Continue with Apple", systemImage: "apple.logo")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(GardenPalette.surface)
                 .frame(maxWidth: .infinity)
-                .frame(height: 56)
+                .frame(height: height)
                 .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: corner, style: .continuous)
                         .fill(GardenPalette.forest)
                 )
                 .allowsHitTesting(false)
-            SignInWithAppleButton(.continue, onRequest: onRequest, onCompletion: onCompletion)
-                .opacity(0.02)
         }
-        .frame(height: 56)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("Continue with Apple")

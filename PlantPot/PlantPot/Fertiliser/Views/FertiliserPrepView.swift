@@ -200,14 +200,22 @@ struct MixBadgeWithPointer: View {
 }
 
 // MARK: - Previews
-#Preview("Fertiliser prep") {
-    struct Host: View {
-        @State private var path: [FertiliserRoute] = []
-        @State private var store = FertiliserStore()
-        var body: some View {
-            let batchID = store.activeBatches.first?.id ?? store.startBatch(of: .kitchenCompost)
-            return FertiliserPrepView(store: store, batchID: batchID, path: $path)
+
+#Preview("Preparation") {
+    @Previewable @State var store = FertiliserStore()
+    @Previewable @State var path: [FertiliserRoute] = []
+    NavigationStack {
+        if let batch = store.activeBatches.first {
+            FertiliserPrepView(store: store, batchID: batch.id, path: $path)
         }
     }
-    return Host()
+}
+
+#Preview("Hero") {
+    PrepHero(recipe: PreviewFixtures.recipe, step: PreviewFixtures.recipe.steps[0], progress: 0.4)
+}
+
+#Preview("Badge with pointer") {
+    MixBadgeWithPointer(progress: 0.4)
+        .padding()
 }

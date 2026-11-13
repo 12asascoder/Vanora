@@ -109,7 +109,7 @@ struct FertiliserTopBar<Center: View, Trailing: View>: View {
 
     var body: some View {
         HStack {
-            PlantPotBackButton(action: onBack)
+            GardenCircleButton(systemImage: "chevron.left", isFilled: false, label: "Back", action: onBack)
             Spacer(minLength: 8)
             center()
             Spacer(minLength: 8)
@@ -308,14 +308,41 @@ struct GardenFlowLayout: Layout {
 }
 
 // MARK: - Previews
-#Preview("Fertiliser components") {
-    VStack(spacing: 16) {
-        RecipeArtView(art: FertiliserRecipe.kitchenCompost.art)
-            .frame(height: 160)
-        RecipeBackdrop(tint: 0xE7D3B5)
-            .frame(height: 80)
-        MixBadge(progress: 0.45, label: "Mixing · 45%")
+
+#Preview("Recipe art") {
+    RecipeArtView(art: PreviewFixtures.recipe.art)
+        .frame(width: 240, height: 200)
+}
+
+#Preview("Jar") {
+    RecipeJarView(asset: "jar-banana", label: "Banana tea", width: 120)
+        .padding()
+}
+
+#Preview("Backdrop") {
+    RecipeBackdrop(tint: PreviewFixtures.recipe.tint)
+        .frame(height: 200)
+}
+
+#Preview("Top bar") {
+    FertiliserTopBar(
+        onBack: {},
+        center: { Text("Banana peel tea") },
+        trailing: { GardenCircleButton(systemImage: "heart", isFilled: false, label: "Save", action: {}) }
+    )
+}
+
+#Preview("Action bar") {
+    VStack {
+        Spacer()
+        FertiliserActionBar {
+            Button("Start making", action: {})
+                .buttonStyle(FertiliserPrimaryButtonStyle())
+        }
     }
-    .padding()
-    .background(GardenPalette.canvas)
+}
+
+#Preview("Mix badge") {
+    MixBadge(progress: 0.6, label: "2 batches")
+        .padding()
 }

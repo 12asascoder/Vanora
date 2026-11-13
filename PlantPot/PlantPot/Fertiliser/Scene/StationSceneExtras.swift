@@ -242,21 +242,3 @@ struct StationEffectCanvas: View {
         }
     }
 }
-
-// MARK: - Previews
-#Preview("Station extras") {
-    GeometryReader { proxy in
-        let viewport = GardenViewport(size: proxy.size)
-        ZStack {
-            GardenPalette.canvas
-            StationStepExtras(viewport: viewport, time: 1.5, effect: .stir, spot: .bin)
-            TossedScraps(
-                viewport: viewport,
-                time: 1.5,
-                origin: ScenePoint(xUnits: 70, yUnits: 120),
-                includesCarrot: true
-            )
-        }
-    }
-    .frame(width: 390, height: 780)
-}

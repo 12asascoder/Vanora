@@ -1,6 +1,8 @@
 import SwiftUI
 
 /// The Fertiliser tab: home, explore, recipe, guided preparation and batch ready.
+///
+/// `path` is owned by the tab shell so it can hide the tab bar on pushed screens.
 struct FertiliserFlowView: View {
     let store: FertiliserStore
     @Binding var path: [FertiliserRoute]
@@ -10,7 +12,6 @@ struct FertiliserFlowView: View {
             FertiliserHomeView(store: store, path: $path)
                 .navigationDestination(for: FertiliserRoute.self) { route in
                     destination(for: route)
-                        .toolbarVisibility(.hidden, for: .tabBar)
                 }
         }
     }
