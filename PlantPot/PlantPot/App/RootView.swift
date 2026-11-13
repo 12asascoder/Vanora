@@ -59,7 +59,11 @@ struct PlantPotTabView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab(PlantPotMainTab.home.title, systemImage: PlantPotMainTab.home.systemImage, value: PlantPotMainTab.home) {
+            Tab(
+                PlantPotMainTab.home.title,
+                systemImage: PlantPotMainTab.home.systemImage,
+                value: PlantPotMainTab.home
+            ) {
                 homeTab
             }
 
