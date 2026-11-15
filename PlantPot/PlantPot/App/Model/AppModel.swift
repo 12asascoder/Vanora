@@ -162,7 +162,8 @@ final class AppModel {
         guard let latitude = profile.latitude, let longitude = profile.longitude else {
             return
         }
-        if !force, let weather, weather.updated.timeIntervalSinceNow > -3600 {
+        // Re-fetch when the cache is old, or when it lacks a WMO code (needed for garden atmosphere).
+        if !force, let weather, weather.updated.timeIntervalSinceNow > -3600, weather.weatherCode != nil {
             return
         }
         if let fresh = try? await WeatherService.snapshot(latitude: latitude, longitude: longitude) {

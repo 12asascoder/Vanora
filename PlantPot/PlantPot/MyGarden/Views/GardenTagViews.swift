@@ -6,12 +6,18 @@ import SwiftUI
 struct GardenTagLayer: View {
     let viewport: GardenViewport
     let model: MyGardenViewModel
+    /// Plants currently drawn in this scene (outdoor vs indoor).
+    var plants: [GardenPlant]?
     let onSelect: (GardenPlant) -> Void
+
+    private var taggedPlants: [GardenPlant] {
+        plants ?? model.plants
+    }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            ForEach(model.plants) { plant in
+            ForEach(taggedPlants) { plant in
                 if model.showsTag(for: plant) {
                     let tip = tipPoint(for: ScenePoint(xUnits: plant.base.xUnits, yUnits: plant.tagY))
                     tagButton(for: plant)
@@ -32,9 +38,9 @@ struct GardenTagLayer: View {
             }
         }
         .frame(width: viewport.size.width, height: viewport.size.height, alignment: .topLeading)
-        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: model.filter)
-        .animation(.spring(response: 0.4, dampingFraction: 0.75), value: model.selectedPlantID)
-        .animation(.easeInOut(duration: 0.25), value: model.viewMode)
+        .animation(GardenAnim.snappy, value: model.filter)
+        .animation(GardenAnim.snappy, value: model.selectedPlantID)
+        .animation(GardenAnim.soft, value: model.viewMode)
     }
 
     private func tagButton(for plant: GardenPlant) -> some View {

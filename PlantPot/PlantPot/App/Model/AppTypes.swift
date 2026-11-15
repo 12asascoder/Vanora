@@ -311,6 +311,8 @@ struct WeatherSnapshot: Codable, Equatable, Sendable {
     var sunHours: Double
     var rainTomorrow: Bool
     var stormTonight: Bool
+    /// Open-Meteo WMO code for the current hour. Nil on older cached snapshots.
+    var weatherCode: Int?
     var updated = Date.now
 }
 

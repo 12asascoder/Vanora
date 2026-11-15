@@ -2,9 +2,10 @@ import SwiftUI
 
 // MARK: - Header
 
-/// Greeting, the add button, the Garden/List switch and the health filters.
+/// Greeting, weather chip, the add button, the Garden/List switch and the health filters.
 struct GardenHeaderView: View {
     let model: MyGardenViewModel
+    var weather: WeatherSnapshot?
     let onAddPlant: () -> Void
 
     var body: some View {
@@ -18,20 +19,28 @@ struct GardenHeaderView: View {
         .background(alignment: .top) {
             LinearGradient(
                 gradient: Gradient(stops: [
-                    Gradient.Stop(color: GardenPalette.skyTop.opacity(0.96), location: 0),
-                    Gradient.Stop(color: GardenPalette.skyTop.opacity(0.96), location: 0.55),
-                    Gradient.Stop(color: GardenPalette.skyTop.opacity(0), location: 1)
+                    Gradient.Stop(color: headerSky.opacity(0.96), location: 0),
+                    Gradient.Stop(color: headerSky.opacity(0.96), location: 0.55),
+                    Gradient.Stop(color: headerSky.opacity(0), location: 1)
                 ]),
                 startPoint: .top,
                 endPoint: .bottom
             )
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(false)
+            .animation(GardenAnim.weather, value: weather?.gardenMood)
         }
     }
 
+    private var headerSky: Color {
+        guard let weather else {
+            return GardenPalette.skyTop
+        }
+        return GardenSkyBackdrop.colors(for: weather.gardenMood).top
+    }
+
     private var titleRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: 10) {
             Text(model.title)
                 .font(GardenFont.rounded(28))
                 .foregroundStyle(GardenPalette.ink)
@@ -39,6 +48,9 @@ struct GardenHeaderView: View {
                 .minimumScaleFactor(0.75)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
+            if let weather {
+                GardenWeatherChip(weather: weather)
+            }
             GardenCircleButton(systemImage: "plus", isFilled: true, label: "Add a plant", action: onAddPlant)
         }
     }
@@ -46,7 +58,7 @@ struct GardenHeaderView: View {
     private var controlsRow: some View {
         HStack(spacing: 6) {
             GardenSegmentedControl(selection: model.viewMode) { mode in
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                withAnimation(GardenAnim.snappy) {
                     model.show(mode)
                 }
             }
@@ -55,7 +67,7 @@ struct GardenHeaderView: View {
                     HStack(spacing: 5) {
                         ForEach(model.filterChips) { chip in
                             GardenFilterChipView(chip: chip, isSelected: chip.filter == model.filter) {
-                                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                                withAnimation(GardenAnim.snappy) {
                                     model.apply(chip.filter)
                                 }
                             }
@@ -167,8 +179,44 @@ struct GardenFilterChipView: View {
     }
 }
 
+// MARK: - Weather chip
+
+/// Compact temperature + condition pill shown next to the garden title.
+struct GardenWeatherChip: View {
+    let weather: WeatherSnapshot
+
+    var body: some View {
+        let mood = weather.gardenMood
+        HStack(spacing: 5) {
+            Image(systemName: mood.symbolName)
+                .font(.system(size: 13, weight: .semibold))
+            Text("\(Int(weather.temperature.rounded()))°")
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+        }
+        .foregroundStyle(GardenPalette.ink)
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .background(Capsule().fill(GardenPalette.surface.opacity(0.92)))
+        .overlay(Capsule().stroke(GardenPalette.border, lineWidth: 1))
+        .shadow(color: GardenPalette.shadow.opacity(0.1), radius: 5, y: 3)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(mood.title), \(Int(weather.temperature.rounded())) degrees")
+    }
+}
+
 // MARK: - Previews
 #Preview("Garden header") {
-    GardenHeaderView(model: MyGardenViewModel(), onAddPlant: {})
-        .background(GardenPalette.skyTop)
+    GardenHeaderView(
+        model: MyGardenViewModel(),
+        weather: WeatherSnapshot(
+            temperature: 31,
+            sunHours: 7,
+            rainTomorrow: false,
+            stormTonight: false,
+            weatherCode: 0
+        ),
+        onAddPlant: {}
+    )
+    .background(GardenPalette.skyTop)
 }

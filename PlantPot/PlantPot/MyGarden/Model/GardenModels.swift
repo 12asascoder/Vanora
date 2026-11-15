@@ -108,9 +108,21 @@ struct GardenPlant: Identifiable, Hashable, Codable, Sendable {
         return waterEveryDays - since
     }
 
+    /// True from the moment of watering until local midnight.
+    func wasWateredToday(from now: Date = .now) -> Bool {
+        Calendar.current.isDate(lastWatered, inSameDayAs: now)
+    }
+
     var nextCare: String {
         if let day = clinicDay {
             return "Check-in today · day \(day) of 14"
+        }
+        if wasWateredToday() {
+            let days = daysUntilWatering()
+            if days <= 1 {
+                return "Watered today · next tomorrow"
+            }
+            return "Watered today · next in \(days) days"
         }
         let days = daysUntilWatering()
         switch days {
@@ -151,23 +163,30 @@ extension GardenPlant {
     static let samples: [GardenPlant] = [
         GardenPlant(
             id: "money", name: "Money plant", kind: .moneyPlant, health: .thriving, spot: "Balcony",
-            base: ScenePoint(xUnits: 32, yUnits: 61.5), scale: 0.85, tagY: 50.5, isPotted: true
+            base: ScenePoint(xUnits: 32, yUnits: 61.5), scale: 0.85, tagY: 50.5, isPotted: true,
+            isOutdoors: true
         ),
         GardenPlant(
             id: "snake", name: "Snake plant", kind: .snakePlant, health: .thriving, spot: "Bedroom",
-            base: ScenePoint(xUnits: 22, yUnits: 83), tagY: 70.5
+            base: ScenePoint(xUnits: 22, yUnits: 83), tagY: 70.5, isOutdoors: false
         ),
         GardenPlant(
             id: "tulsi", name: "Tulsi", kind: .tulsi, health: .needsCare, spot: "Terrace",
-            base: ScenePoint(xUnits: 70, yUnits: 83), tagY: 71.5
+            base: ScenePoint(xUnits: 70, yUnits: 83), tagY: 71.5, isOutdoors: true
         ),
         GardenPlant(
             id: "tomato", name: "Cherry tomato", kind: .tomato, health: .thriving, spot: "Terrace",
-            base: ScenePoint(xUnits: 75, yUnits: 109), scale: 1.05, tagY: 95
+            base: ScenePoint(xUnits: 75, yUnits: 109), scale: 1.05, tagY: 95, isOutdoors: true
+        ),
+        GardenPlant(
+            id: "aloe", name: "Aloe vera", kind: .aloeVera, health: .thriving, spot: "Living room",
+            base: ScenePoint(xUnits: 42, yUnits: 59.5), scale: 0.9, tagY: 48, isPotted: true,
+            isOutdoors: false
         ),
         GardenPlant(
             id: "lily", name: "Peace lily", kind: .peaceLily, health: .recovering, spot: "Plant clinic",
-            base: ScenePoint(xUnits: 21, yUnits: 134.9), scale: 0.72, tagY: 125.5, isPotted: true, clinicDay: 6
+            base: ScenePoint(xUnits: 21, yUnits: 134.9), scale: 0.72, tagY: 125.5, isPotted: true, clinicDay: 6,
+            isOutdoors: false
         )
     ]
 }

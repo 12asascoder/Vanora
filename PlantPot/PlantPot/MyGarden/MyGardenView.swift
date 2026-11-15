@@ -10,6 +10,8 @@ struct MyGardenActions {
     var performCare: (GardenPlant) -> Void = { _ in }
     var openDoctor: () -> Void = {}
     var openFertiliser: () -> Void = {}
+    /// Refresh local weather so the outdoor atmosphere stays in sync.
+    var refreshWeather: () -> Void = {}
     /// Illustrated gardener asset for the scene (male / female).
     var gardenerAsset: String = GardenerGender.female.artName
 }
@@ -18,29 +20,57 @@ struct MyGardenActions {
 
 /// The My Garden screen: the user's plants growing in the illustrated garden, or as a list.
 ///
-/// Add it inside your tab bar. `bottomClearance` is the space kept free above the bottom
-/// safe area for the tab bar, so cards and the legend sit just above it.
+/// Outdoor weather drives sky / rain / storm atmosphere. Tapping the cottage steps inside
+/// to an indoor living-room scene for plants kept indoors.
 struct MyGardenView: View {
     /// Shared with `AppModel.garden` — must not be copied into `@State` or list/scene diverge.
     @Bindable var model: MyGardenViewModel
     private let actions: MyGardenActions
     private let bottomClearance: CGFloat
+    private let weather: WeatherSnapshot?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var space: GardenSpace = .outdoor
+    @State private var enterTask: Task<Void, Never>?
+
     init(
         model: MyGardenViewModel = MyGardenViewModel(),
         actions: MyGardenActions = MyGardenActions(),
-        bottomClearance: CGFloat = 84
+        bottomClearance: CGFloat = 84,
+        weather: WeatherSnapshot? = nil
     ) {
         self.model = model
         self.actions = actions
         self.bottomClearance = bottomClearance
+        self.weather = weather
+    }
+
+    private var mood: GardenWeatherMood {
+        weather?.gardenMood ?? .sunny
+    }
+
+    private var outdoorPlants: [GardenPlant] {
+        model.listedPlants.filter { $0.isOutdoors || $0.isInClinic }
+    }
+
+    private var indoorPlants: [GardenPlant] {
+        model.listedPlants.filter { !$0.isOutdoors && !$0.isInClinic }
+    }
+
+    private var showsOutdoorChrome: Bool {
+        space == .outdoor || space == .steppingInside
     }
 
     var body: some View {
         ZStack {
             sceneArea
+            if space == .steppingInside {
+                GardenSteppingInsideOverlay()
+                    .transition(.opacity)
+            }
             VStack(spacing: 0) {
-                GardenHeaderView(model: model, onAddPlant: actions.addPlant)
-                if model.viewMode == .list {
+                header
+                if model.viewMode == .list, space == .outdoor {
                     GardenPlantListView(model: model, bottomClearance: bottomClearance) { plant in
                         select(plant)
                     }
@@ -53,56 +83,102 @@ struct MyGardenView: View {
             bottomPanel
         }
         .background(GardenPalette.canvas)
+        .animation(GardenAnim.door, value: space)
+        .animation(GardenAnim.weather, value: mood)
+        .sensoryFeedback(.selection, trigger: model.selectedPlantID)
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: space)
+        .onAppear {
+            // Soft refresh — never blocks first paint; only hits network if cache is stale.
+            actions.refreshWeather()
+        }
+        .onDisappear {
+            enterTask?.cancel()
+        }
+    }
+
+    // MARK: - Header
+
+    @ViewBuilder
+    private var header: some View {
+        if space == .indoor {
+            IndoorGardenHeader(
+                plantCount: indoorPlants.count,
+                onBack: { exitHouse() }
+            )
+            .transition(.move(edge: .top).combined(with: .opacity))
+        } else if showsOutdoorChrome {
+            GardenHeaderView(
+                model: model,
+                weather: weather,
+                onAddPlant: actions.addPlant
+            )
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
     }
 
     // MARK: - Scene
 
     private var sceneArea: some View {
         GeometryReader { proxy in
-            let viewport = GardenViewport(size: proxy.size)
-            ZStack(alignment: .topLeading) {
-                GardenSkyBackdrop()
-                GardenSceneView(
-                    viewport: viewport,
-                    plants: model.plants,
-                    selection: GardenSceneSelection(
+            ZStack {
+                if space == .indoor {
+                    GardenIndoorScene(
+                        size: proxy.size,
+                        plants: indoorPlants,
                         selectedPlantID: model.selectedPlantID,
+                        weather: mood,
                         onSelect: { select($0) },
-                        onBackgroundTap: { handleBackgroundTap() }
-                    ),
-                    layers: GardenSceneLayers(decorPots: false, gardenerAsset: actions.gardenerAsset)
-                )
-                GardenTagLayer(viewport: viewport, model: model) { plant in
-                    select(plant)
+                        onBackgroundTap: { clearSelection() }
+                    )
+                    .transition(
+                        .asymmetric(
+                            insertion: .scale(scale: 1.08).combined(with: .opacity),
+                            removal: .opacity
+                        )
+                    )
+                } else {
+                    outdoorScene(size: proxy.size)
+                        .scaleEffect(
+                            space == .steppingInside ? 1.55 : 1,
+                            anchor: UnitPoint(x: 0.2, y: 0.28)
+                        )
+                        .blur(radius: space == .steppingInside && !reduceMotion ? 6 : 0)
+                        .opacity(space == .steppingInside ? 0.35 : 1)
+                        .transaction { transaction in
+                            transaction.animation = GardenAnim.door
+                        }
+                        .transition(.opacity)
                 }
-                gardenHotspots(in: viewport)
             }
         }
         .ignoresSafeArea()
     }
 
-    /// Tappable clinic shed and fertiliser station in the illustrated garden.
-    private func gardenHotspots(in viewport: GardenViewport) -> some View {
-        ZStack(alignment: .topLeading) {
-            Button(action: actions.openDoctor) {
-                Color.clear
-                    .frame(width: 72, height: 72)
-                    .contentShape(Rectangle())
+    private func outdoorScene(size: CGSize) -> some View {
+        let viewport = GardenViewport(size: size)
+        return ZStack(alignment: .topLeading) {
+            GardenSkyBackdrop(weather: mood)
+            GardenSceneView(
+                viewport: viewport,
+                plants: outdoorPlants,
+                selection: GardenSceneSelection(
+                    selectedPlantID: model.selectedPlantID,
+                    onSelect: { select($0) },
+                    onBackgroundTap: { clearSelection() }
+                ),
+                layers: GardenSceneLayers(decorPots: false, gardenerAsset: actions.gardenerAsset),
+                weather: mood
+            )
+            GardenTagLayer(viewport: viewport, model: model, plants: outdoorPlants) { plant in
+                select(plant)
             }
-            .buttonStyle(.plain)
-            .position(viewport.screenPoint(ScenePoint(xUnits: 18, yUnits: 128)))
-            .accessibilityLabel("Open plant doctor")
-
-            Button(action: actions.openFertiliser) {
-                Color.clear
-                    .frame(width: 72, height: 72)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .position(viewport.screenPoint(ScenePoint(xUnits: 78, yUnits: 128)))
-            .accessibilityLabel("Open fertiliser")
+            GardenHotspotsView(
+                viewport: viewport,
+                onEnterHouse: enterHouse,
+                onOpenDoctor: actions.openDoctor,
+                onOpenFertiliser: actions.openFertiliser
+            )
         }
-        .frame(width: viewport.size.width, height: viewport.size.height, alignment: .topLeading)
     }
 
     // MARK: - Bottom panel
@@ -111,19 +187,13 @@ struct MyGardenView: View {
         VStack {
             Spacer()
             Group {
-                if model.isEmpty {
+                if space == .indoor {
+                    indoorBottomChrome
+                } else if model.isEmpty {
                     GardenEmptyStateCard(onSuggest: actions.suggestPlants, onAdd: actions.addPlant)
                 } else if let plant = model.selectedPlant {
-                    GardenSelectionCard(
-                        plant: plant,
-                        onClose: { clearSelection() },
-                        onView: {
-                            clearSelection()
-                            actions.openPlant(plant)
-                        }
-                    )
-                    .id(plant.id)
-                } else if model.showsLegend {
+                    selectionCard(for: plant)
+                } else if model.showsLegend, space == .outdoor {
                     GardenLegendView()
                 }
             }
@@ -131,34 +201,113 @@ struct MyGardenView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, bottomClearance)
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: model.selectedPlantID)
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: model.viewMode)
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: model.isEmpty)
+        .animation(GardenAnim.snappy, value: model.selectedPlantID)
+        .animation(GardenAnim.soft, value: model.viewMode)
+        .animation(GardenAnim.soft, value: model.isEmpty)
+        .animation(GardenAnim.door, value: space)
+    }
+
+    @ViewBuilder
+    private var indoorBottomChrome: some View {
+        if let plant = model.selectedPlant, indoorPlants.contains(where: { $0.id == plant.id }) {
+            selectionCard(for: plant)
+        } else if indoorPlants.isEmpty {
+            Text("No indoor plants yet — add one kept inside.")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(GardenPalette.inkSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private func selectionCard(for plant: GardenPlant) -> some View {
+        GardenSelectionCard(
+            plant: plant,
+            onClose: { clearSelection() },
+            onView: {
+                clearSelection()
+                actions.openPlant(plant)
+            }
+        )
+        .id(plant.id)
     }
 
     // MARK: - Intents
 
     private func select(_ plant: GardenPlant) {
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+        withAnimation(GardenAnim.snappy) {
             model.select(plant)
         }
-    }
-
-    private func handleBackgroundTap() {
-        clearSelection()
     }
 
     private func clearSelection() {
         guard model.selectedPlantID != nil else {
             return
         }
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+        withAnimation(GardenAnim.snappy) {
             model.clearSelection()
+        }
+    }
+
+    private func enterHouse() {
+        guard space == .outdoor else {
+            return
+        }
+        clearSelection()
+        if model.viewMode == .list {
+            withAnimation(GardenAnim.snappy) {
+                model.show(.garden)
+            }
+        }
+        enterTask?.cancel()
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : GardenAnim.door) {
+            space = .steppingInside
+        }
+        enterTask = Task { @MainActor in
+            let delay: Duration = reduceMotion ? .milliseconds(120) : .milliseconds(520)
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else {
+                return
+            }
+            withAnimation(reduceMotion ? .easeOut(duration: 0.18) : GardenAnim.lush) {
+                space = .indoor
+            }
+        }
+    }
+
+    private func exitHouse() {
+        enterTask?.cancel()
+        clearSelection()
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : GardenAnim.door) {
+            space = .outdoor
         }
     }
 }
 
 // MARK: - Previews
 #Preview("My Garden") {
-    MyGardenView()
+    MyGardenView(
+        weather: WeatherSnapshot(
+            temperature: 31,
+            sunHours: 8,
+            rainTomorrow: false,
+            stormTonight: false,
+            weatherCode: 0
+        )
+    )
+}
+
+#Preview("My Garden · storm") {
+    MyGardenView(
+        weather: WeatherSnapshot(
+            temperature: 24,
+            sunHours: 1,
+            rainTomorrow: true,
+            stormTonight: true,
+            weatherCode: 95
+        )
+    )
 }

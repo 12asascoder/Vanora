@@ -23,6 +23,7 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.4), value: app.hasCompletedOnboarding)
         .environment(\.gardenAnimationsEnabled, app.preferences.gardenAnimations)
+        .environment(\.gardenSceneActive, scenePhase == .active)
         .tint(GardenPalette.forest)
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -72,7 +73,12 @@ struct PlantPotTabView: View {
                 systemImage: PlantPotMainTab.myGarden.systemImage,
                 value: PlantPotMainTab.myGarden
             ) {
-                MyGardenView(model: app.garden, actions: gardenActions, bottomClearance: 16)
+                MyGardenView(
+                    model: app.garden,
+                    actions: gardenActions,
+                    bottomClearance: 16,
+                    weather: app.weather
+                )
             }
 
             Tab(
@@ -151,6 +157,9 @@ struct PlantPotTabView: View {
             },
             openDoctor: { selection = .doctor },
             openFertiliser: { selection = .fertiliser },
+            refreshWeather: {
+                Task(priority: .utility) { await app.refreshWeather(force: false) }
+            },
             gardenerAsset: app.profile.gardenerGender.artName
         )
     }

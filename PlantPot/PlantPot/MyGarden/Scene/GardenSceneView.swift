@@ -36,11 +36,14 @@ struct GardenSceneView<Extras: View>: View {
     let plants: [GardenPlant]
     let selection: GardenSceneSelection
     let layers: GardenSceneLayers
+    /// Outdoor sky / rain / storm treatment from live weather.
+    var weather: GardenWeatherMood = .sunny
     /// Drawn on top in scene space. Receives the viewport the scene is drawn in and the clock.
     let extras: (GardenViewport, Double) -> Extras
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.gardenAnimationsEnabled) private var animationsEnabled
+    @Environment(\.gardenSceneActive) private var sceneActive
     @State private var hasAppeared = false
     @State private var isOnScreen = false
 
@@ -49,26 +52,76 @@ struct GardenSceneView<Extras: View>: View {
         plants: [GardenPlant] = [],
         selection: GardenSceneSelection = .none,
         layers: GardenSceneLayers = GardenSceneLayers(),
+        weather: GardenWeatherMood = .sunny,
         @ViewBuilder extras: @escaping (GardenViewport, Double) -> Extras
     ) {
         self.viewport = viewport
         self.plants = plants
         self.selection = selection
         self.layers = layers
+        self.weather = weather
         self.extras = extras
     }
 
-    private var isStill: Bool { reduceMotion || !animationsEnabled }
+    private var isStill: Bool { reduceMotion || !animationsEnabled || !sceneActive || !isOnScreen }
 
     var body: some View {
         let drawn = viewport.drawing
+        let size = drawn.worldSize
         ZStack(alignment: .topLeading) {
             if isOnScreen {
-                TimelineView(.animation(minimumInterval: 1 / 30, paused: isStill)) { timeline in
-                    let seconds = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400)
-                    world(in: drawn, time: isStill ? 0 : seconds)
+                // Static art stays off the display clock so PDF layers are not redrawn every frame.
+                // Animated bands sit between them so depth order matches the illustration.
+                ZStack(alignment: .topLeading) {
+                    GardenArtLayer(name: "garden-back", size: size)
+
+                    TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
+                        let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
+                        ZStack(alignment: .topLeading) {
+                            GardenSkyLife(size: size, time: time, weather: weather)
+                            GardenTreesLayer(size: size, time: time)
+                        }
+                    }
+
+                    GardenArtLayer(name: "garden-mid", size: size)
+                    if layers.decorPots {
+                        GardenArtLayer(name: "garden-potted", size: size)
+                    }
+
+                    TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
+                        let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
+                        ZStack(alignment: .topLeading) {
+                            GardenStationLife(viewport: drawn, time: time)
+                            plantLayer(in: drawn, time: time)
+                        }
+                    }
+
+                    GardenArtLayer(name: "garden-front", size: size)
+
+                    TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
+                        let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
+                        ZStack(alignment: .topLeading) {
+                            GardenFlowersView(viewport: drawn, time: time)
+                            if layers.gardener {
+                                GardenGardenerView(
+                                    viewport: drawn, time: time, asset: layers.gardenerAsset
+                                )
+                            }
+                            GardenClinicLife(
+                                viewport: drawn,
+                                time: time,
+                                hasPatient: plants.contains { $0.isInClinic }
+                            )
+                            GardenSunBeam(size: size, time: time, weather: weather)
+                            GardenWeatherAtmosphere(size: size, mood: weather, time: time)
+                                .drawingGroup(opaque: false, colorMode: .linear)
+                            extras(drawn, time)
+                        }
+                    }
                 }
-                .frame(width: drawn.worldSize.width, height: drawn.worldSize.height, alignment: .topLeading)
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+                .colorMultiply(artTint)
+                .animation(GardenAnim.weather, value: weather)
                 .environment(\.gardenPinScale, 1 / drawn.magnification)
                 .scaleEffect(drawn.magnification, anchor: .topLeading)
                 .offset(x: viewport.worldOrigin.x, y: viewport.worldOrigin.y)
@@ -80,6 +133,7 @@ struct GardenSceneView<Extras: View>: View {
         .onTapGesture(perform: selection.onBackgroundTap)
         .onAppear {
             isOnScreen = true
+            // Defer grow-in one beat so the first frame paints before springs run.
             Task { @MainActor in
                 hasAppeared = true
             }
@@ -88,33 +142,13 @@ struct GardenSceneView<Extras: View>: View {
         .accessibilityHidden(true)
     }
 
-    /// The whole garden, drawn at the capped size. Only moving parts change from frame to frame.
-    private func world(in drawn: GardenViewport, time: Double) -> some View {
-        let size = drawn.worldSize
-        return ZStack(alignment: .topLeading) {
-            Group {
-                GardenArtLayer(name: "garden-back", size: size)
-                GardenSkyLife(size: size, time: time)
-                GardenTreesLayer(size: size, time: time)
-                GardenArtLayer(name: "garden-mid", size: size)
-                GardenStationLife(viewport: drawn, time: time)
-                if layers.decorPots {
-                    GardenArtLayer(name: "garden-potted", size: size)
-                }
-            }
-            Group {
-                plantLayer(in: drawn, time: time)
-                GardenArtLayer(name: "garden-front", size: size)
-                GardenFlowersView(viewport: drawn, time: time)
-                if layers.gardener {
-                    GardenGardenerView(viewport: drawn, time: time, asset: layers.gardenerAsset)
-                }
-                GardenClinicLife(viewport: drawn, time: time, hasPatient: plants.contains { $0.isInClinic })
-                GardenSunBeam(size: size, time: time)
-                extras(drawn, time)
-            }
+    private var artTint: Color {
+        switch weather {
+        case .sunny: return .white
+        case .cloudy: return Color(gardenHex: 0xD8DEE6)
+        case .rainy: return Color(gardenHex: 0xC2CDD8)
+        case .stormy: return Color(gardenHex: 0xA8B0BC)
         }
-        .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
     private func plantLayer(in drawn: GardenViewport, time: Double) -> some View {
@@ -138,9 +172,16 @@ extension GardenSceneView where Extras == EmptyView {
         viewport: GardenViewport,
         plants: [GardenPlant] = [],
         selection: GardenSceneSelection = .none,
-        layers: GardenSceneLayers = GardenSceneLayers()
+        layers: GardenSceneLayers = GardenSceneLayers(),
+        weather: GardenWeatherMood = .sunny
     ) {
-        self.init(viewport: viewport, plants: plants, selection: selection, layers: layers) { _, _ in
+        self.init(
+            viewport: viewport,
+            plants: plants,
+            selection: selection,
+            layers: layers,
+            weather: weather
+        ) { _, _ in
             EmptyView()
         }
     }
@@ -174,15 +215,19 @@ extension EnvironmentValues {
 
 /// Fills the screen beyond the illustration: sky above, grass below.
 struct GardenSkyBackdrop: View {
+    var weather: GardenWeatherMood = .sunny
+
     var body: some View {
+        let colors = Self.colors(for: weather)
         LinearGradient(
             gradient: Gradient(stops: [
-                Gradient.Stop(color: GardenPalette.skyTop, location: 0.5),
-                Gradient.Stop(color: GardenPalette.grass, location: 0.5)
+                Gradient.Stop(color: colors.top, location: 0.5),
+                Gradient.Stop(color: colors.bottom, location: 0.5)
             ]),
             startPoint: .top,
             endPoint: .bottom
         )
+        .animation(GardenAnim.weather, value: weather)
     }
 }
 
@@ -237,110 +282,4 @@ struct GardenTreesLayer: View {
         }
         .allowsHitTesting(false)
     }
-}
-
-// MARK: - Sky
-
-/// A drifting cloud: share of scene width, height from the top, and loop length.
-struct GardenCloudSpec: Identifiable, Sendable {
-    let widthShare: CGFloat
-    let topShare: CGFloat
-    let period: Double
-    let offset: Double
-
-    var id: Double { period }
-}
-
-/// Glowing sun and slow clouds.
-struct GardenSkyLife: View {
-    let size: CGSize
-    let time: Double
-
-    private static let clouds = [
-        GardenCloudSpec(widthShare: 0.22, topShare: 0.04, period: 120, offset: 0),
-        GardenCloudSpec(widthShare: 0.16, topShare: 0.10, period: 180, offset: 70),
-        GardenCloudSpec(widthShare: 0.13, topShare: 0.02, period: 240, offset: 180)
-    ]
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            sunGlow
-            ForEach(Self.clouds) { cloud in
-                cloudView(cloud)
-            }
-        }
-        .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .allowsHitTesting(false)
-    }
-
-    private var sunGlow: some View {
-        let diameter = size.width * 0.3
-        let amount = GardenMotion.breathe(time, period: 6)
-        let glow = Gradient(stops: [
-            Gradient.Stop(color: Color.white.opacity(0.9), location: 0),
-            Gradient.Stop(color: GardenPalette.sunlight, location: 0.4),
-            Gradient.Stop(color: GardenPalette.sunlight.opacity(0), location: 0.7)
-        ])
-        return Circle()
-            .fill(RadialGradient(gradient: glow, center: .center, startRadius: 0, endRadius: diameter * 0.707))
-            .frame(width: diameter, height: diameter)
-            .scaleEffect(0.92 + 0.18 * amount)
-            .opacity(0.8 + 0.2 * amount)
-            .position(x: size.width * 0.69 + diameter / 2, y: diameter / 2 - size.height * 0.04)
-    }
-
-    private func cloudView(_ cloud: GardenCloudSpec) -> some View {
-        let width = size.width * cloud.widthShare
-        let height = width * 120 / 216
-        let progress = GardenMotion.cycle(time, period: cloud.period, offset: cloud.offset)
-        let left = size.width * (-0.3 + 1.4 * progress)
-        return Image("garden-cloud")
-            .resizable()
-            .frame(width: width, height: height)
-            .position(x: left + width / 2, y: size.height * cloud.topShare + height / 2)
-    }
-}
-
-/// Soft warm light falling across the garden.
-struct GardenSunBeam: View {
-    let size: CGSize
-    let time: Double
-
-    var body: some View {
-        let light = Gradient(stops: [
-            Gradient.Stop(color: GardenPalette.sunlight.opacity(0.3), location: 0),
-            Gradient.Stop(color: GardenPalette.sunlight.opacity(0), location: 0.8)
-        ])
-        GardenBeamShape()
-            .fill(LinearGradient(gradient: light, startPoint: .top, endPoint: .bottom))
-            .frame(width: size.width, height: size.height)
-            .opacity(0.55 + 0.45 * GardenMotion.breathe(time, period: 6))
-            .allowsHitTesting(false)
-    }
-}
-
-/// The wedge of light from the sun, in shares of the scene size.
-struct GardenBeamShape: Shape {
-    nonisolated func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + rect.width * 0.84, y: rect.minY + rect.height * 0.04))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.053))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.58, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.10, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-// MARK: - Previews
-#Preview("Garden scene") {
-    GeometryReader { proxy in
-        let viewport = GardenViewport(size: proxy.size)
-        ZStack {
-            GardenSkyBackdrop()
-            GardenSceneView(viewport: viewport, plants: GardenPlant.samples)
-        }
-    }
-    .frame(width: 390, height: 844)
-    .ignoresSafeArea()
 }

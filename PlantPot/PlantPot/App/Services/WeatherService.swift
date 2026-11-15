@@ -7,7 +7,7 @@ enum WeatherService {
         parts?.queryItems = [
             URLQueryItem(name: "latitude", value: String(latitude)),
             URLQueryItem(name: "longitude", value: String(longitude)),
-            URLQueryItem(name: "current", value: "temperature_2m"),
+            URLQueryItem(name: "current", value: "temperature_2m,weather_code"),
             URLQueryItem(name: "daily", value: "sunshine_duration,precipitation_probability_max"),
             URLQueryItem(name: "hourly", value: "weather_code"),
             URLQueryItem(name: "forecast_days", value: "2"),
@@ -20,11 +20,13 @@ enum WeatherService {
         let response = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
         let sunSeconds = response.daily.sunshine.first.flatMap { $0 } ?? 0
         let rainChance = response.daily.rainChance.dropFirst().first.flatMap { $0 } ?? 0
+        let code = response.current.weatherCode
         return WeatherSnapshot(
             temperature: response.current.temperature,
             sunHours: sunSeconds / 3600,
             rainTomorrow: rainChance >= 50,
-            stormTonight: stormTonight(codes: response.hourly.weatherCode)
+            stormTonight: stormTonight(codes: response.hourly.weatherCode),
+            weatherCode: code
         )
     }
 
@@ -48,9 +50,11 @@ private struct OpenMeteoResponse: Decodable {
 
 private struct OpenMeteoCurrent: Decodable {
     let temperature: Double
+    let weatherCode: Int?
 
     enum CodingKeys: String, CodingKey {
         case temperature = "temperature_2m"
+        case weatherCode = "weather_code"
     }
 }
 

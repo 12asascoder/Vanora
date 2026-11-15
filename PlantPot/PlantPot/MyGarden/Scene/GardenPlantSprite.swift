@@ -65,7 +65,7 @@ struct GardenPlantSprite: View {
     }
 
     private var growAnimation: Animation {
-        .spring(response: 0.75, dampingFraction: 0.62).delay(0.15 * Double(order) + 0.2)
+        GardenAnim.lush.delay(0.08 * Double(order) + 0.08)
     }
 }
 

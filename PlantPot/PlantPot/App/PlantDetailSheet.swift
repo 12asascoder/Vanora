@@ -7,7 +7,6 @@ struct PlantDetailSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var confirmsRemoval = false
-    @State private var wateredJustNow = false
     /// Tall enough for header + care rows + watering suggestion + actions without clipping.
     private static let fittedDetent = PresentationDetent.fraction(0.92)
 
@@ -139,7 +138,8 @@ struct PlantDetailSheet: View {
                     symbol: "cross.case"
                 )
             }
-        } else if wateredJustNow {
+        } else if plant.wasWateredToday() {
+            // Driven by persisted `lastWatered`, so it stays until local midnight.
             SetupNotice(
                 symbol: "checkmark.circle.fill",
                 text: Text("Watered today. Next care is updated in your garden."),
@@ -148,7 +148,6 @@ struct PlantDetailSheet: View {
         } else {
             Button {
                 app.water(plant.id)
-                wateredJustNow = true
                 Haptics.success()
             } label: {
                 Label("I watered it today", systemImage: "drop.fill")

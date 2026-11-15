@@ -1,0 +1,128 @@
+import SwiftUI
+
+// MARK: - Garden hotspots
+
+/// Tappable cottage (full silhouette), clinic shed and fertiliser station.
+struct GardenHotspotsView: View {
+    let viewport: GardenViewport
+    let onEnterHouse: () -> Void
+    let onOpenDoctor: () -> Void
+    let onOpenFertiliser: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            houseHotspot
+
+            Button(action: onOpenDoctor) {
+                Color.clear
+                    .frame(width: 72, height: 72)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .position(viewport.screenPoint(ScenePoint(xUnits: 18, yUnits: 128)))
+            .accessibilityLabel("Open plant doctor")
+
+            Button(action: onOpenFertiliser) {
+                Color.clear
+                    .frame(width: 72, height: 72)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .position(viewport.screenPoint(ScenePoint(xUnits: 78, yUnits: 128)))
+            .accessibilityLabel("Open fertiliser")
+        }
+        .frame(width: viewport.size.width, height: viewport.size.height, alignment: .topLeading)
+    }
+
+    /// Roof, chimney, walls, door and porch — each part steps inside.
+    private var houseHotspot: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(GardenHouseHotspot.parts) { part in
+                Button(action: onEnterHouse) {
+                    Color.clear
+                        .frame(
+                            width: viewport.length(part.width),
+                            height: viewport.length(part.height)
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .position(viewport.screenPoint(part.center))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("Step inside the house")
+        .accessibilityHint("Shows your indoor plants")
+        .accessibilityAction(named: "Step inside", onEnterHouse)
+    }
+}
+
+// MARK: - Indoor header
+
+/// Back to garden, room title and plant count — matches the indoor garden reference.
+struct IndoorGardenHeader: View {
+    let plantCount: Int
+    let onBack: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Button(action: onBack) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.backward")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text("Garden")
+                            .font(.system(size: 15, weight: .semibold))
+                    }
+                    .foregroundStyle(GardenPalette.ink)
+                    .padding(.horizontal, 14)
+                    .frame(height: 40)
+                    .background(Capsule().fill(Color.white.opacity(0.92)))
+                    .overlay(Capsule().stroke(GardenPalette.border, lineWidth: 1))
+                }
+                .buttonStyle(GardenPressStyle())
+                .accessibilityLabel("Back to the garden")
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("INDOOR GARDEN · \(plantCount) \(plantCount == 1 ? "PLANT" : "PLANTS")")
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(0.6)
+                        .foregroundStyle(GardenPalette.inkSecondary)
+                    Text("Living room")
+                        .font(GardenFont.rounded(28))
+                        .foregroundStyle(GardenPalette.ink)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: 8) {
+                Image(systemName: "hand.tap.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                Text("Tap a plant to see how it’s doing")
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(GardenPalette.ink)
+            .padding(.horizontal, 14)
+            .frame(height: 36)
+            .background(Capsule().fill(Color.white.opacity(0.9)))
+            .overlay(Capsule().stroke(GardenPalette.border, lineWidth: 1))
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
+        .background(alignment: .top) {
+            LinearGradient(
+                colors: [
+                    Color(gardenHex: 0xFBF6EC).opacity(0.97),
+                    Color(gardenHex: 0xFBF6EC).opacity(0)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
+        }
+    }
+}
