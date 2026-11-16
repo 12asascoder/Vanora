@@ -11,6 +11,9 @@ struct RecoveryPlanPhase: Identifiable, Hashable {
 
 enum RecoveryCopy {
     static func substeps(for task: RecoveryTask) -> [RecoverySubstep] {
+        if let guide = RecoveryStepGuide.guide(for: task.title) {
+            return guide.dos.map { RecoverySubstep(id: UUID(), title: $0) }
+        }
         let bits = task.detail
             .split(separator: ".")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -28,6 +31,9 @@ enum RecoveryCopy {
     }
 
     static func donts(for task: RecoveryTask) -> [String] {
+        if let guide = RecoveryStepGuide.guide(for: task.title) {
+            return guide.donts
+        }
         let title = task.title.lowercased()
         if title.contains("water") {
             return [

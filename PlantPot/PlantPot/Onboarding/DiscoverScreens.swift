@@ -23,13 +23,13 @@ struct BeginChoiceView: View {
                 .discover,
                 title: "Plant something new",
                 detail: "Discover plants that suit your space, weather and goals.",
-                art: discoverArt
+                photo: "begin-plant-new"
             )
             choice(
                 .existing,
                 title: "Add plants I already have",
                 detail: "Bring your existing plants into your garden with a photo or search.",
-                art: existingArt
+                photo: "begin-plants-have"
             )
         } actions: {
             Button("Continue") {
@@ -39,7 +39,7 @@ struct BeginChoiceView: View {
         }
     }
 
-    private func choice(_ start: SetupSession.Start, title: String, detail: String, art: some View) -> some View {
+    private func choice(_ start: SetupSession.Start, title: String, detail: String, photo: String) -> some View {
         let isOn = session.start == start
         return Button {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
@@ -47,10 +47,16 @@ struct BeginChoiceView: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                art
-                    .frame(height: 104)
+                Color.clear
+                    .frame(height: 132)
                     .frame(maxWidth: .infinity)
+                    .overlay {
+                        Image(photo)
+                            .resizable()
+                            .scaledToFill()
+                    }
                     .clipped()
+                    .accessibilityHidden(true)
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(title)
@@ -77,50 +83,6 @@ struct BeginChoiceView: View {
         }
         .buttonStyle(GardenPressStyle())
         .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    private var discoverArt: some View {
-        ZStack(alignment: .bottom) {
-            LinearGradient(
-                colors: [Color(gardenHex: 0xF7D9BC), GardenPalette.sageSoft],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            LinearGradient(
-                colors: [Color(gardenHex: 0x7A5A3A), Color(gardenHex: 0x5A3F2A)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-                .frame(height: 44)
-            HStack(alignment: .bottom, spacing: 0) {
-                artImage("plant-tulsi-healthy")
-                artImage("plant-tomato-healthy")
-                artImage("plant-fern-healthy")
-            }
-            .padding(.bottom, 6)
-        }
-    }
-
-    private var existingArt: some View {
-        ZStack(alignment: .bottom) {
-            LinearGradient(
-                colors: [Color(gardenHex: 0xFBE3D3), Color(gardenHex: 0xF3E3C9)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            HStack(alignment: .bottom, spacing: 18) {
-                artImage("pot-peaceLily-healthy")
-                artImage("plant-moneyPlant-pot")
-            }
-            .offset(y: 10)
-        }
-    }
-
-    private func artImage(_ name: String) -> some View {
-        Image(name)
-            .resizable()
-            .aspectRatio(180 / 140, contentMode: .fit)
-            .frame(height: 96)
     }
 }
 

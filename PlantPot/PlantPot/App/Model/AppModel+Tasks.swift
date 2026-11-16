@@ -65,45 +65,6 @@ extension AppModel {
         save()
     }
 
-    /// Called right after a plant is added: records whether it was already watered today.
-    /// Updates `lastWatered`, today's water task, and the care streak.
-    func confirmAddedPlantWatering(plantID: String, wateredToday: Bool) {
-        guard let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
-            return
-        }
-        let plant = garden.plants[index]
-        garden.plants[index].waterEveryDays = 1
-        let today = Self.dayKey()
-        let taskID = "water-\(plantID)"
-
-        if wateredToday {
-            let previous = garden.plants[index].lastWatered
-            garden.plants[index].lastWatered = .now
-            if garden.plants[index].health == .needsCare {
-                garden.plants[index].health = .thriving
-            }
-            let task = CareTask(
-                id: taskID,
-                kind: .water(plantID: plantID),
-                title: "Water \(plant.name)",
-                subtitle: "\(plant.spot) · due every day",
-                artName: plant.artName,
-                symbol: "drop"
-            )
-            if !completedTasks.contains(where: { $0.day == today && $0.task.id == taskID }) {
-                completedTasks.append(CompletedTask(day: today, task: task, previousWatering: previous))
-            }
-        } else {
-            let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now
-            garden.plants[index].lastWatered = yesterday
-            completedTasks.removeAll { $0.day == today && $0.task.id == taskID }
-        }
-
-        updateStreak()
-        save()
-        rescheduleReminders()
-    }
-
     // MARK: - Streak
 
     /// Days in a row with every task done, counting today once it's finished.

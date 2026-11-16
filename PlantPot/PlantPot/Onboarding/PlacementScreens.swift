@@ -142,8 +142,6 @@ struct AddedView: View {
     let session: SetupSession
     let navigation: SetupNavigation
 
-    @State private var wateredToday: Bool?
-
     var body: some View {
         if let plant = session.lastAdded {
             content(for: plant)
@@ -193,61 +191,25 @@ struct AddedView: View {
             pill("Water every day", symbol: "drop", fill: GardenPalette.waterSoft, ink: GardenPalette.water)
             pill("Thriving", symbol: "circle.fill", fill: GardenPalette.okSoft, ink: GardenPalette.okInk)
         }
-        if wateredToday == nil {
-            Text("Did you water \(plant.name) today?")
-                .font(GardenFont.rounded(19))
-                .foregroundStyle(GardenPalette.ink)
-                .padding(.top, 4)
-            Text("This updates today’s care task and your streak.")
-                .font(.system(size: 15))
-                .foregroundStyle(GardenPalette.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        } else if wateredToday == true {
-            SetupNotice(
-                symbol: "checkmark.circle.fill",
-                text: Text("Watered today. Today’s water task is done and your streak is up to date."),
-                tone: .success
-            )
-        } else {
-            SetupNotice(
-                symbol: "drop",
-                text: Text("We’ll keep “Water \(plant.name)” on today’s list until you do."),
-                tone: .tip
-            )
-        }
+        SetupNotice(
+            symbol: "drop",
+            text: Text("“Water \(plant.name)” is on your Home tasks for today."),
+            tone: .tip
+        )
     }
 
     @ViewBuilder
     private func addedActions(for plant: GardenPlant) -> some View {
-        if wateredToday == nil {
-            Button("Yes, I watered it") {
-                answer(watered: true, plantID: plant.id)
-            }
-            .buttonStyle(SetupButtonStyle())
-            Button("Not yet") {
-                answer(watered: false, plantID: plant.id)
-            }
-            .buttonStyle(SetupButtonStyle(kind: .secondary))
-        } else {
-            Button {
-                navigation.addAnother()
-            } label: {
-                Label("Add another plant", systemImage: "plus")
-            }
-            .buttonStyle(SetupButtonStyle(kind: .secondary))
-            Button("Go to My Garden") {
-                navigation.finish(true)
-            }
-            .buttonStyle(SetupButtonStyle())
+        Button {
+            navigation.addAnother()
+        } label: {
+            Label("Add another plant", systemImage: "plus")
         }
-    }
-
-    private func answer(watered: Bool, plantID: String) {
-        app.confirmAddedPlantWatering(plantID: plantID, wateredToday: watered)
-        withAnimation(.easeInOut(duration: 0.25)) {
-            wateredToday = watered
+        .buttonStyle(SetupButtonStyle(kind: .secondary))
+        Button("Go to My Garden") {
+            navigation.finish(true)
         }
-        Haptics.success()
+        .buttonStyle(SetupButtonStyle())
     }
 
     private func pill(_ text: String, symbol: String, fill: Color, ink: Color) -> some View {
