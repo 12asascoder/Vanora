@@ -144,7 +144,7 @@ struct MeetPlantsView: View {
 struct IdentifyView: View {
     let session: SetupSession
     let navigation: SetupNavigation
-    var identifier: any PlantIdentifying = DemoPlantIdentifier()
+    var identifier: any PlantIdentifying = BackendPlantIdentifier()
 
     @State private var selectedID: String?
     @State private var hasFinished = false

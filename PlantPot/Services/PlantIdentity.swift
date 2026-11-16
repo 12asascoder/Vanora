@@ -16,6 +16,7 @@ struct IdentifyHit: Hashable, Decodable {
     var scientificName: String
     var confidence: Double
     var source: String
+    var lookalikeRisk: Bool?
 }
 
 struct IdentifyResponse: Decodable {

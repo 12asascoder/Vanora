@@ -225,6 +225,22 @@ struct MyGardenView: View {
         .animation(GardenAnim.door, value: space)
     }
 
+    private func selectionCard(for plant: GardenPlant) -> some View {
+        GardenSelectionCard(
+            plant: plant,
+            onClose: { clearSelection() },
+            onView: {
+                clearSelection()
+                actions.openPlant(plant)
+            }
+        )
+        .id(plant.id)
+    }
+}
+
+// MARK: - Indoor chrome
+
+extension MyGardenView {
     /// The selected indoor plant and the spot it sits on.
     private var selectedIndoor: (plant: GardenPlant, spot: IndoorSpot)? {
         guard let id = model.selectedPlantID,
@@ -268,21 +284,11 @@ struct MyGardenView: View {
         )
         .id(plant.id)
     }
+}
 
-    private func selectionCard(for plant: GardenPlant) -> some View {
-        GardenSelectionCard(
-            plant: plant,
-            onClose: { clearSelection() },
-            onView: {
-                clearSelection()
-                actions.openPlant(plant)
-            }
-        )
-        .id(plant.id)
-    }
+// MARK: - Intents
 
-    // MARK: - Intents
-
+extension MyGardenView {
     private func select(_ plant: GardenPlant) {
         withAnimation(GardenAnim.snappy) {
             model.select(plant)

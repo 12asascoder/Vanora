@@ -218,6 +218,29 @@ final class DoctorViewModel {
         Haptics.tap()
     }
 
+    func scanAnother(router: AppRouter) {
+        openCamera(router: router, isRetake: true)
+    }
+
+    func cancelAnalysis(router: AppRouter) {
+        phase = .detected
+        router.setDoctor([.detected])
+    }
+
+    func goBack(router: AppRouter) {
+        router.popDoctor()
+    }
+
+    func returnToDoctorHub(router: AppRouter) {
+        router.setDoctor([])
+        phase = .idle
+        Haptics.tap()
+    }
+}
+
+// MARK: - Reopening saved diagnoses
+
+extension DoctorViewModel {
     @MainActor
     func openRecent(_ summary: DiagnosisSummary, app: AppModel, store: AppStore, router: AppRouter) async {
         Haptics.tap()
@@ -289,24 +312,5 @@ final class DoctorViewModel {
             app: app,
             router: router
         )
-    }
-
-    func scanAnother(router: AppRouter) {
-        openCamera(router: router, isRetake: true)
-    }
-
-    func cancelAnalysis(router: AppRouter) {
-        phase = .detected
-        router.setDoctor([.detected])
-    }
-
-    func goBack(router: AppRouter) {
-        router.popDoctor()
-    }
-
-    func returnToDoctorHub(router: AppRouter) {
-        router.setDoctor([])
-        phase = .idle
-        Haptics.tap()
     }
 }
