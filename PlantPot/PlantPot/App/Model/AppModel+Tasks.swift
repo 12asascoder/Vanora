@@ -251,7 +251,7 @@ extension AppModel {
         }
     }
 
-    private func updateStreak() {
+    func updateStreak() {
         let tasks = todaysTasks
         let today = Self.dayKey()
         if !tasks.isEmpty && tasks.allSatisfy(isDone) {

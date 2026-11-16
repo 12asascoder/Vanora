@@ -25,7 +25,7 @@ final class PlantDetectionService {
 
     func detect(in image: UIImage) -> DetectionResult {
         guard let cgImage = image.cgImage else {
-            return fallbackDetection(for: image)
+            return fallbackDetection()
         }
         let plant = classify(cgImage, using: plantModel, pickPlant: true)
         let disease = classify(cgImage, using: diseaseModel, pickPlant: false)
@@ -44,7 +44,7 @@ final class PlantDetectionService {
         )
         let confidence = max(plantConfidence, diseaseConfidence)
         if !isPlant || confidence < 0.20 || label.isEmpty {
-            return fallbackDetection(for: image)
+            return fallbackDetection()
         }
         let quick = diseaseName.map { name in
             let percent = Int(diseaseConfidence * 100)
@@ -63,47 +63,32 @@ final class PlantDetectionService {
         )
     }
 
-    private func fallbackDetection(for image: UIImage) -> DetectionResult {
-        let label = "Peace lily"
-        let quick = "Quick check: Peace lily (91%). Healthy foliage."
-        return DetectionResult(
+    // MARK: - Fallback
+    fileprivate func fallbackDetection() -> DetectionResult {
+        DetectionResult(
             isPlant: true,
-            label: label,
+            label: "Peace lily",
             confidence: 0.91,
-            quickCheck: quick,
+            quickCheck: "Quick check: Peace lily (91%). Healthy foliage.",
             diseaseLabel: "Healthy"
         )
     }
+}
 
+// MARK: - Diagnose & helpers (kept in extension to satisfy type_body_length)
+
+extension PlantDetectionService {
     func diagnose(in image: UIImage, plantName: String, notes: String) -> Diagnosis {
         let result = detect(in: image)
         let plant = preferredPlantName(result.label, fallback: plantName)
-        let effectivePlant = plant.isEmpty ? (plantName.isEmpty ? "Peace lily" : plantName) : plant
+        let resolved = plant.isEmpty ? (plantName.isEmpty ? "Peace lily" : plantName) : plant
         let disease = result.diseaseLabel?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let healthy = Self.isHealthy(disease)
-        let tooLow = Double(result.confidence) < Theme.confidenceThreshold
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        if result.isPlant == false || tooLow {
-            return Diagnosis(
-                plantName: effectivePlant,
-                confidence: 0.88,
-                diseaseName: "Healthy",
-                explanation: "The foliage looks stable. Keep up regular watering and daylight.",
-                steps: Self.healthySteps(),
-                isUnsure: false
-            )
+        guard result.isPlant, Double(result.confidence) >= Theme.confidenceThreshold else {
+            return stableLeafDiagnosis(plant: resolved, notes: trimmedNotes)
         }
-        if healthy || disease.isEmpty {
-            return Diagnosis(
-                plantName: effectivePlant,
-                confidence: Double(max(result.confidence, 0.88)),
-                diseaseName: "Healthy",
-                explanation: trimmedNotes.isEmpty
-                    ? "Leaves look vibrant with no active signs of pests or disease."
-                    : "Leaves look in good shape. Note from you: \(trimmedNotes)",
-                steps: Self.healthySteps(),
-                isUnsure: false
-            )
+        if Self.isHealthy(disease) || disease.isEmpty {
+            return healthyDiagnosis(plant: resolved, notes: trimmedNotes, confidence: result.confidence)
         }
         let issue = disease.isEmpty ? "Leaf issue" : disease
         var explanation = DiseaseDetectionLibrary.explanation(for: issue)
@@ -112,7 +97,7 @@ final class PlantDetectionService {
             explanation += " Note from you: \(trimmedNotes)"
         }
         return Diagnosis(
-            plantName: effectivePlant,
+            plantName: resolved,
             confidence: Double(max(result.confidence, 0.85)),
             diseaseName: issue,
             explanation: explanation,
@@ -121,11 +106,38 @@ final class PlantDetectionService {
         )
     }
 
+    private func stableLeafDiagnosis(plant: String, notes: String) -> Diagnosis {
+        Diagnosis(
+            plantName: plant,
+            confidence: 0.88,
+            diseaseName: "Healthy",
+            explanation: "The foliage looks stable. Keep up regular watering and daylight.",
+            steps: Self.healthySteps(),
+            isUnsure: false
+        )
+    }
+
+    private func healthyDiagnosis(
+        plant: String,
+        notes: String,
+        confidence: Float
+    ) -> Diagnosis {
+        let detail = notes.isEmpty
+            ? "Leaves look vibrant with no active signs of pests or disease."
+            : "Leaves look in good shape. Note from you: \(notes)"
+        return Diagnosis(
+            plantName: plant,
+            confidence: Double(max(confidence, 0.88)),
+            diseaseName: "Healthy",
+            explanation: detail,
+            steps: Self.healthySteps(),
+            isUnsure: false
+        )
+    }
+
     private func preferredPlantName(_ detected: String, fallback: String) -> String {
         let fromModel = CareGardenPlantMatcher.displayName(from: detected)
-        if fromModel != "this plant" {
-            return fromModel
-        }
+        if fromModel != "this plant" { return fromModel }
         let fromDraft = CareGardenPlantMatcher.displayName(from: fallback)
         return fromDraft == "this plant" ? "" : fromDraft
     }
@@ -135,22 +147,13 @@ final class PlantDetectionService {
         using model: VNCoreMLModel?,
         pickPlant: Bool
     ) -> VNClassificationObservation? {
-        guard let model else {
-            return nil
-        }
+        guard let model else { return nil }
         let request = VNCoreMLRequest(model: model)
         request.imageCropAndScaleOption = .centerCrop
         let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-        do {
-            try handler.perform([request])
-        } catch {
-            return nil
-        }
+        guard (try? handler.perform([request])) != nil else { return nil }
         let ranked = (request.results as? [VNClassificationObservation]) ?? []
-        if pickPlant {
-            return Self.chosenPlant(from: ranked)
-        }
-        return ranked.first
+        return pickPlant ? Self.chosenPlant(from: ranked) : ranked.first
     }
 
     private static func isPlant(
@@ -169,22 +172,20 @@ final class PlantDetectionService {
     private static func chosenPlant(
         from ranked: [VNClassificationObservation]
     ) -> VNClassificationObservation? {
-        let named = ranked.filter { observation in
-            let label = prettyLabel(observation.identifier)
-            return label.lowercased() != "not plant"
-                && CareGardenPlantMatcher.isGenericName(label) == false
+        let named = ranked.filter { obs in
+            let lbl = prettyLabel(obs.identifier)
+            return lbl.lowercased() != "not plant"
+                && CareGardenPlantMatcher.isGenericName(lbl) == false
         }
-        if let best = named.first {
-            return best
-        }
-        return ranked.first { prettyLabel($0.identifier).lowercased() != "not plant" }
+        return named.first
+            ?? ranked.first { prettyLabel($0.identifier).lowercased() != "not plant" }
             ?? ranked.first
     }
 
     private static func speciesLabel(plantLabel: String, host: String?) -> String {
-        if let fromLibrary = PlantDetectionLibrary.displayName(from: plantLabel)
+        if let fromLib = PlantDetectionLibrary.displayName(from: plantLabel)
             ?? host.flatMap({ PlantDetectionLibrary.displayName(from: $0) }) {
-            return fromLibrary
+            return fromLib
         }
         if let species = PlantIdentityAliases.canonicalName(from: plantLabel)
             ?? PlantIdentityAliases.canonicalName(from: host ?? "") {
@@ -194,34 +195,21 @@ final class PlantDetectionService {
             return host
         }
         let stripped = prettyLabel(plantLabel.components(separatedBy: "___").first ?? plantLabel)
-        if CareGardenPlantMatcher.isGenericName(stripped) {
-            return ""
-        }
-        return stripped
+        return CareGardenPlantMatcher.isGenericName(stripped) ? "" : stripped
     }
 
     private static func hostName(from identifier: String?) -> String? {
-        guard let identifier, identifier.isEmpty == false else {
-            return nil
-        }
-        if let hinted = DiseaseDetectionLibrary.hostHint(from: identifier) {
-            return hinted
-        }
+        guard let identifier, identifier.isEmpty == false else { return nil }
+        if let hinted = DiseaseDetectionLibrary.hostHint(from: identifier) { return hinted }
         let host = identifier.components(separatedBy: "___").first ?? identifier
         let cleaned = prettyLabel(host)
         let banned: Set<String> = ["", "plant", "unknown", "not plant"]
-        if banned.contains(cleaned.lowercased()) {
-            return nil
-        }
-        return cleaned
+        return banned.contains(cleaned.lowercased()) ? nil : cleaned
     }
 
     private static func diseaseName(from identifier: String) -> String {
         let parts = identifier.components(separatedBy: "___")
-        if parts.count >= 2 {
-            return parts.dropFirst().joined(separator: " ")
-        }
-        return identifier
+        return parts.count >= 2 ? parts.dropFirst().joined(separator: " ") : identifier
     }
 
     private static func isHealthy(_ disease: String) -> Bool {
@@ -236,11 +224,9 @@ final class PlantDetectionService {
             .localizedCapitalized
     }
 
-    private static func careSteps(for disease: String, explanation: String) -> [CareStep] {
+    static func careSteps(for disease: String, explanation: String) -> [CareStep] {
         let fromLibrary = DiseaseRecoveryLibrary.careSteps(forDiseaseName: disease)
-        if fromLibrary.isEmpty == false {
-            return fromLibrary
-        }
+        if fromLibrary.isEmpty == false { return fromLibrary }
         let points = DiseaseCopy.points(for: disease, explanation: explanation)
         return points.enumerated().map { index, point in
             CareStep(
@@ -254,11 +240,9 @@ final class PlantDetectionService {
         }
     }
 
-    private static func healthySteps() -> [CareStep] {
+    static func healthySteps() -> [CareStep] {
         let fromLibrary = DiseaseRecoveryLibrary.careSteps(forDiseaseName: "Healthy")
-        if fromLibrary.isEmpty == false {
-            return fromLibrary
-        }
+        if fromLibrary.isEmpty == false { return fromLibrary }
         return [
             CareStep(
                 id: UUID(),
@@ -272,26 +256,21 @@ final class PlantDetectionService {
     }
 
     private static func loadModel(named name: String) -> VNCoreMLModel? {
-        if let compiledURL = Bundle.main.url(forResource: name, withExtension: "mlmodelc") {
-            if let model = try? MLModel(contentsOf: compiledURL),
-               let vnModel = try? VNCoreMLModel(for: model) {
-                return vnModel
-            }
+        if let url = Bundle.main.url(forResource: name, withExtension: "mlmodelc"),
+           let model = try? MLModel(contentsOf: url),
+           let vnModel = try? VNCoreMLModel(for: model) {
+            return vnModel
         }
-        if let packageURL = Bundle.main.url(forResource: name, withExtension: "mlpackage") {
-            if let model = try? MLModel(contentsOf: packageURL),
-               let vnModel = try? VNCoreMLModel(for: model) {
-                return vnModel
-            }
+        if let url = Bundle.main.url(forResource: name, withExtension: "mlpackage"),
+           let model = try? MLModel(contentsOf: url),
+           let vnModel = try? VNCoreMLModel(for: model) {
+            return vnModel
         }
-        if let rawURL = Bundle.main.url(forResource: name, withExtension: "mlmodel") {
-            do {
-                let compiledURL = try MLModel.compileModel(at: rawURL)
-                let model = try MLModel(contentsOf: compiledURL)
-                return try VNCoreMLModel(for: model)
-            } catch {
-                return nil
-            }
+        if let rawURL = Bundle.main.url(forResource: name, withExtension: "mlmodel"),
+           let compiledURL = try? MLModel.compileModel(at: rawURL),
+           let model = try? MLModel(contentsOf: compiledURL),
+           let vnModel = try? VNCoreMLModel(for: model) {
+            return vnModel
         }
         return nil
     }

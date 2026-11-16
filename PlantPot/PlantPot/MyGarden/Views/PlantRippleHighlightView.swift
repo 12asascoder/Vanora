@@ -39,8 +39,8 @@ struct PlantRippleHighlightView: View {
                     ripple2 = true
                 }
                 Task { @MainActor in
-                    let ms = Int(durationSeconds * 1000)
-                    try? await Task.sleep(for: .milliseconds(ms))
+                    let delayMs = Int(durationSeconds * 1000)
+                    try? await Task.sleep(for: .milliseconds(delayMs))
                     withAnimation(.easeOut(duration: 0.3)) {
                         isVisible = false
                     }
