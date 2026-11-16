@@ -28,9 +28,15 @@ enum ReminderScheduler {
         }
         let content = UNMutableNotificationContent()
         content.title = "Your garden"
-        content.body = plantCount == 1
-            ? "See what your plant needs today."
-            : "See what your \(plantCount) plants need today."
+        if settings.watering {
+            content.body = plantCount == 1
+                ? "Water your plant today."
+                : "Water your \(plantCount) plants today."
+        } else {
+            content.body = plantCount == 1
+                ? "See what your plant needs today."
+                : "See what your \(plantCount) plants need today."
+        }
         content.sound = .default
         var time = DateComponents()
         time.hour = settings.hour

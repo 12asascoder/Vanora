@@ -116,8 +116,8 @@ struct RemindersView: View {
                 .padding(.top, 8)
             topicsCard
             SetupNotice(
-                symbol: "sun.max",
-                text: Text("Watering reminders adapt to temperature and weather automatically.")
+                symbol: "drop",
+                text: Text("Watering is daily. The morning reminder nudges you when a plant still needs a drink.")
             )
         }
         .onChange(of: app.reminders) { _, _ in

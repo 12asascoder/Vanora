@@ -47,6 +47,7 @@ final class AppModel {
         garden = MyGardenViewModel(ownerName: saved?.profile.name ?? "", plants: saved?.plants ?? [], brew: nil)
         fertiliser = FertiliserStore(batches: saved?.batches ?? [])
         syncGarden()
+        normalizeDailyWatering()
         fertiliser.onChange = { [weak self] in
             self?.save()
         }
@@ -85,6 +86,19 @@ final class AppModel {
             )
         } else {
             garden.brew = nil
+        }
+    }
+
+    /// Migrates older multi-day intervals so every plant is on the daily watering cadence.
+    func normalizeDailyWatering() {
+        var changed = false
+        for index in garden.plants.indices where garden.plants[index].waterEveryDays != 1 {
+            garden.plants[index].waterEveryDays = 1
+            changed = true
+        }
+        if changed {
+            save()
+            rescheduleReminders()
         }
     }
 

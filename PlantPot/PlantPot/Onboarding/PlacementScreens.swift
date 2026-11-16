@@ -136,11 +136,13 @@ struct PlacementView: View {
 
 // MARK: - Added
 
-/// The new plant appears in its slot with a sparkle, and its care plan is summarised.
+/// The new plant appears in its slot; we ask if it was watered so today's task + streak stay accurate.
 struct AddedView: View {
     let app: AppModel
     let session: SetupSession
     let navigation: SetupNavigation
+
+    @State private var wateredToday: Bool?
 
     var body: some View {
         if let plant = session.lastAdded {
@@ -152,42 +154,81 @@ struct AddedView: View {
 
     private func content(for plant: GardenPlant) -> some View {
         SetupScaffold(onBack: nil, headerHeight: 470, contentTop: 430) {
-            SetupGardenHeader(
-                focus: ScenePoint(xUnits: plant.base.xUnits + 2, yUnits: plant.base.yUnits - 11.5),
-                unit: 7.2,
-                plants: app.plants
-            ) { viewport, time in
-                StationEffectCanvas(viewport: viewport, time: time, effect: .feed, point: plant.base)
-                GardenTagView(
-                    title: plant.name,
-                    subtitle: "Just added · \(plant.spot)",
-                    health: .thriving,
-                    isSelected: false
-                )
-                    .gardenPinned(
-                        bottomCenter: viewport.worldPoint(ScenePoint(xUnits: plant.base.xUnits, yUnits: plant.tagY))
-                    )
-            }
+            addedHeader(for: plant)
         } content: {
-            Text("Added to your garden")
-                .gardenEyebrow()
-            Text("\(plant.name) has a home")
-                .font(GardenFont.rounded(28))
+            addedCopy(for: plant)
+        } actions: {
+            addedActions(for: plant)
+        }
+    }
+
+    private func addedHeader(for plant: GardenPlant) -> some View {
+        SetupGardenHeader(
+            focus: ScenePoint(xUnits: plant.base.xUnits + 2, yUnits: plant.base.yUnits - 11.5),
+            unit: 7.2,
+            plants: app.plants
+        ) { viewport, time in
+            StationEffectCanvas(viewport: viewport, time: time, effect: .feed, point: plant.base)
+            GardenTagView(
+                title: plant.name,
+                subtitle: "Just added · \(plant.spot)",
+                health: .thriving,
+                isSelected: false
+            )
+            .gardenPinned(
+                bottomCenter: viewport.worldPoint(ScenePoint(xUnits: plant.base.xUnits, yUnits: plant.tagY))
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func addedCopy(for plant: GardenPlant) -> some View {
+        Text("Added to your garden")
+            .gardenEyebrow()
+        Text("\(plant.name) has a home")
+            .font(GardenFont.rounded(28))
+            .foregroundStyle(GardenPalette.ink)
+        HStack(spacing: 6) {
+            pill(plant.spot, symbol: "mappin", fill: Color(gardenHex: 0xF3E3C9), ink: GardenPalette.woodInk)
+            pill("Water every day", symbol: "drop", fill: GardenPalette.waterSoft, ink: GardenPalette.water)
+            pill("Thriving", symbol: "circle.fill", fill: GardenPalette.okSoft, ink: GardenPalette.okInk)
+        }
+        if wateredToday == nil {
+            Text("Did you water \(plant.name) today?")
+                .font(GardenFont.rounded(19))
                 .foregroundStyle(GardenPalette.ink)
-            HStack(spacing: 6) {
-                pill(plant.spot, symbol: "mappin", fill: Color(gardenHex: 0xF3E3C9), ink: GardenPalette.woodInk)
-                pill(
-                    "Water every \(plant.waterEveryDays) days",
-                    symbol: "drop",
-                    fill: GardenPalette.waterSoft,
-                    ink: GardenPalette.water
-                )
-                pill("Thriving", symbol: "circle.fill", fill: GardenPalette.okSoft, ink: GardenPalette.okInk)
-            }
-            Text("Your first watering reminder arrives on \(firstReminderDay(plant)) morning.")
+                .padding(.top, 4)
+            Text("This updates today’s care task and your streak.")
                 .font(.system(size: 15))
                 .foregroundStyle(GardenPalette.inkSecondary)
-        } actions: {
+                .fixedSize(horizontal: false, vertical: true)
+        } else if wateredToday == true {
+            SetupNotice(
+                symbol: "checkmark.circle.fill",
+                text: Text("Watered today. Today’s water task is done and your streak is up to date."),
+                tone: .success
+            )
+        } else {
+            SetupNotice(
+                symbol: "drop",
+                text: Text("We’ll keep “Water \(plant.name)” on today’s list until you do."),
+                tone: .tip
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func addedActions(for plant: GardenPlant) -> some View {
+        if wateredToday == nil {
+            Button("Yes, I watered it") {
+                answer(watered: true, plantID: plant.id)
+            }
+            .buttonStyle(SetupButtonStyle())
+            Button("Not yet") {
+                answer(watered: false, plantID: plant.id)
+            }
+            .buttonStyle(SetupButtonStyle(kind: .secondary))
+        } else {
             Button {
                 navigation.addAnother()
             } label: {
@@ -201,6 +242,14 @@ struct AddedView: View {
         }
     }
 
+    private func answer(watered: Bool, plantID: String) {
+        app.confirmAddedPlantWatering(plantID: plantID, wateredToday: watered)
+        withAnimation(.easeInOut(duration: 0.25)) {
+            wateredToday = watered
+        }
+        Haptics.success()
+    }
+
     private func pill(_ text: String, symbol: String, fill: Color, ink: Color) -> some View {
         Label(text, systemImage: symbol)
             .font(.system(size: 12, weight: .medium))
@@ -212,10 +261,6 @@ struct AddedView: View {
             .background(Capsule().fill(fill))
     }
 
-    private func firstReminderDay(_ plant: GardenPlant) -> String {
-        let date = Calendar.current.date(byAdding: .day, value: plant.waterEveryDays, to: .now) ?? .now
-        return date.formatted(.dateTime.weekday(.wide))
-    }
 }
 
 // MARK: - Previews

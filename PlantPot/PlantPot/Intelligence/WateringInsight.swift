@@ -1,6 +1,6 @@
 import Foundation
 
-/// Local, explainable watering suggestion (mirrors backend WateringService coefficients).
+/// Local, explainable watering suggestion for the daily care cadence.
 struct WateringInsight: Equatable, Sendable {
     var amountMl: Int
     var intervalDays: Double
@@ -19,40 +19,37 @@ enum WateringInsightEngine {
         temperatureC: Double? = nil,
         rainTomorrow: Bool = false
     ) -> WateringInsight {
-        var interval = Double(max(1, waterEveryDays))
-        var why: [String] = ["Species baseline about every \(waterEveryDays) days."]
-        var confidence = 0.5
-        let amount = plantSize == "small" ? 120 : plantSize == "large" ? 450 : 250
+        // Product rule: water every day. Weather only adjusts amount / copy, not the cadence.
+        _ = waterEveryDays
+        var why: [String] = ["Water every day to keep Home tasks and reminders in sync."]
+        var confidence = 0.7
+        var amount = plantSize == "small" ? 120 : plantSize == "large" ? 450 : 250
 
         if let temperatureC {
             if temperatureC >= 30 {
-                interval *= 0.85
-                why.append("Warm conditions — water a little sooner.")
+                amount = Int((Double(amount) * 1.15).rounded())
+                why.append("Warm day — give a little more water.")
                 confidence += 0.05
             } else if temperatureC <= 16 {
-                interval *= 1.15
-                why.append("Cooler conditions — stretch the interval.")
+                amount = Int((Double(amount) * 0.9).rounded())
+                why.append("Cooler day — a lighter drink is fine.")
                 confidence += 0.05
             }
-        } else {
-            why.append("No local temperature — using baseline only.")
-            confidence -= 0.05
         }
 
         if isOutdoors, rainTomorrow {
-            interval += 1
-            why.append("Rain expected — delay watering.")
+            why.append("Rain expected outdoors — still check pots; skip only if soil is wet.")
         }
 
-        why.append("Suggested amount \(amount) ml; confirm with a finger test.")
-        let next = Calendar.current.date(byAdding: .day, value: max(1, Int(interval.rounded())), to: .now) ?? .now
+        why.append("Confirm with a finger test before you pour.")
+        let next = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
         return WateringInsight(
             amountMl: amount,
-            intervalDays: (interval * 100).rounded() / 100,
+            intervalDays: 1,
             nextDate: next,
             confidence: min(0.85, max(0.3, confidence)),
             why: why,
-            sources: ["plantpot-seed", "open-meteo"],
+            sources: ["plantpot-daily", "open-meteo"],
             fingerTest: true
         )
     }

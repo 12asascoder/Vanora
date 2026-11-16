@@ -9,6 +9,7 @@ struct RecommendationsView: View {
     @State private var isLoading = true
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
+    @State private var pendingWaterAsk: GardenPlant?
 
     private var addedCount: Int {
         app.recommendations.filter { app.isInGarden(catalogID: $0.id) }.count
@@ -56,6 +57,30 @@ struct RecommendationsView: View {
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: toast)
+        .alert(
+            pendingWaterAsk.map { "Did you water \($0.name) today?" } ?? "Did you water it today?",
+            isPresented: Binding(
+                get: { pendingWaterAsk != nil },
+                set: { if !$0 { pendingWaterAsk = nil } }
+            )
+        ) {
+            Button("Yes, I watered it") {
+                if let plant = pendingWaterAsk {
+                    app.confirmAddedPlantWatering(plantID: plant.id, wateredToday: true)
+                    flash("\(plant.name) watered · streak updated")
+                }
+                pendingWaterAsk = nil
+            }
+            Button("Not yet") {
+                if let plant = pendingWaterAsk {
+                    app.confirmAddedPlantWatering(plantID: plant.id, wateredToday: false)
+                    flash("\(plant.name) still needs water today")
+                }
+                pendingWaterAsk = nil
+            }
+        } message: {
+            Text("This updates today’s care task and your streak.")
+        }
         .task {
             try? await Task.sleep(for: .seconds(1.6))
             withAnimation(.easeInOut(duration: 0.35)) {
@@ -105,8 +130,9 @@ struct RecommendationsView: View {
         if app.isInGarden(catalogID: plant.id) {
             app.removeLatestPlant(catalogID: plant.id)
             flash("\(plant.name) removed from your garden")
-        } else if app.addPlant(plant, placement: app.defaultPlacement) != nil {
+        } else if let added = app.addPlant(plant, placement: app.defaultPlacement) {
             flash("\(plant.name) planted in your garden")
+            pendingWaterAsk = added
         } else {
             flash("Your garden is full. Remove a plant to make room.")
         }

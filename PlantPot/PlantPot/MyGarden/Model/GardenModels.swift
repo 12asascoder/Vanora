@@ -80,7 +80,8 @@ struct GardenPlant: Identifiable, Hashable, Codable, Sendable {
     var homeIsPotted: Bool?
     /// The catalogue entry this plant was added from.
     var catalogID = ""
-    var waterEveryDays = 4
+    /// Always daily — home tasks and the morning reminder use this cadence.
+    var waterEveryDays = 1
     var lastWatered = Date.now
     /// Kept outdoors, on a terrace or balcony, where storms matter.
     var isOutdoors = false
@@ -98,6 +99,7 @@ struct GardenPlant: Identifiable, Hashable, Codable, Sendable {
     }
 
     /// Whole days until the next watering. Zero or less means it is due.
+    /// Cadence is daily (`waterEveryDays` is always treated as at least 1).
     func daysUntilWatering(from now: Date = .now) -> Int {
         let calendar = Calendar.current
         let since = calendar.dateComponents(
@@ -105,7 +107,7 @@ struct GardenPlant: Identifiable, Hashable, Codable, Sendable {
             from: calendar.startOfDay(for: lastWatered),
             to: calendar.startOfDay(for: now)
         ).day ?? 0
-        return waterEveryDays - since
+        return max(1, waterEveryDays) - since
     }
 
     /// True from the moment of watering until local midnight.
@@ -118,11 +120,7 @@ struct GardenPlant: Identifiable, Hashable, Codable, Sendable {
             return "Check-in today · day \(day) of 14"
         }
         if wasWateredToday() {
-            let days = daysUntilWatering()
-            if days <= 1 {
-                return "Watered today · next tomorrow"
-            }
-            return "Watered today · next in \(days) days"
+            return "Watered today · next tomorrow"
         }
         let days = daysUntilWatering()
         switch days {

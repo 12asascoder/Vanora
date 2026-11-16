@@ -82,18 +82,8 @@ enum PlantPlacement: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    var waterEveryDays: Int {
-        switch self {
-        case .indoors:
-            return 7
-        case .window, .custom:
-            return 5
-        case .balcony, .outdoor:
-            return 4
-        case .terrace:
-            return 3
-        }
-    }
+    /// Daily watering keeps Home tasks and the morning reminder in sync.
+    var waterEveryDays: Int { 1 }
 
     /// Out in the open, so storms and heavy rain matter.
     var isExposed: Bool {
@@ -103,17 +93,17 @@ enum PlantPlacement: String, CaseIterable, Identifiable, Codable, Sendable {
     func tip(city: String) -> String {
         switch self {
         case .indoors:
-            return "Indoors: water about every 7 days, when the top soil feels dry."
+            return "Indoors: water every day, and check the top soil feels lightly moist."
         case .window:
-            return "By a window: water about every 5 days and turn the pot weekly."
+            return "By a window: water every day and turn the pot weekly."
         case .balcony:
-            return "On a balcony in \(city): water about every 4 days, more in summer."
+            return "On a balcony in \(city): water every day; give a little more on hot afternoons."
         case .terrace:
-            return "On a terrace: give afternoon shade and water about every 3 days."
+            return "On a terrace: water every day and give afternoon shade when it’s harsh."
         case .outdoor:
-            return "Outdoors: we’ll adapt reminders to temperature and weather."
+            return "Outdoors: water every day; reminders still adapt if rain or storms are due."
         case .custom:
-            return "We’ll start with every 5 days and learn from your check-ins."
+            return "Water every day and we’ll learn from your check-ins."
         }
     }
 }

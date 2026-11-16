@@ -43,8 +43,8 @@ struct DoctorHostView: View {
             tags: [plant.health.title],
             suitability: 80,
             care: CareGuide(
-                watering: "Every \(plant.waterEveryDays) days",
-                wateringDetail: "Keep the soil lightly moist.",
+                watering: "Every day",
+                wateringDetail: "Keep the soil lightly moist with a daily drink.",
                 light: plant.isOutdoors ? "Outdoor light" : "Bright indoor light",
                 lightDetail: plant.isOutdoors ? "Outdoor spot" : "Near a window",
                 humidity: "Average",

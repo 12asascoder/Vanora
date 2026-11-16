@@ -60,6 +60,8 @@ enum GardenSlots {
         }
         let isPotted = potted.contains(slot)
         let scale = isPotted ? 0.85 : 1
+        // Due today so Home shows a water task and the daily reminder has something to nudge.
+        let dueToday = Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now
         return GardenPlant(
             id: UUID().uuidString,
             name: catalog.name,
@@ -71,8 +73,8 @@ enum GardenSlots {
             tagY: slot.yUnits - 12.5 * scale - 0.5,
             isPotted: isPotted,
             catalogID: catalog.id,
-            waterEveryDays: placement.waterEveryDays,
-            lastWatered: .now,
+            waterEveryDays: 1,
+            lastWatered: dueToday,
             isOutdoors: placement.isExposed
         )
     }

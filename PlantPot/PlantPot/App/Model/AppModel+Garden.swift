@@ -47,16 +47,18 @@ extension AppModel {
         rescheduleReminders()
     }
 
-    /// Marks a plant as watered now.
+    /// Marks a plant as watered now. Next due date is tomorrow (daily cadence).
     func water(_ plantID: String) {
         guard let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
             return
         }
+        garden.plants[index].waterEveryDays = 1
         garden.plants[index].lastWatered = .now
         if garden.plants[index].health == .needsCare {
             garden.plants[index].health = .thriving
         }
         save()
+        rescheduleReminders()
     }
 
     /// Takes a plant out of the garden, freeing its slot.

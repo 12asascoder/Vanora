@@ -92,7 +92,7 @@ struct PlantDetailSheet: View {
             ProfileCard {
                 detailRow("Spot", value: plant.spot, symbol: "mappin")
                 ProfileDivider()
-                detailRow("Watering", value: "Every \(plant.waterEveryDays) days", symbol: "drop")
+                detailRow("Watering", value: "Every day", symbol: "drop")
                 ProfileDivider()
                 detailRow("Next", value: plant.nextCare, symbol: "calendar")
             }
@@ -102,23 +102,18 @@ struct PlantDetailSheet: View {
 
     private func wateringCard(_ insight: WateringInsight) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Watering suggestion")
+            Text("Today’s watering")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(GardenPalette.ink)
-            Text("\(insight.amountMl) ml · about every \(Int(insight.intervalDays.rounded())) days")
+            Text("\(insight.amountMl) ml · every day")
                 .font(.system(size: 14))
                 .foregroundStyle(GardenPalette.inkSecondary)
-            Text("Confidence \(Int((insight.confidence * 100).rounded()))%")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(GardenPalette.inkTertiary)
             ForEach(insight.why.prefix(3), id: \.self) { line in
                 Text("· \(line)")
                     .font(.system(size: 12))
                     .foregroundStyle(GardenPalette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Sources: \(insight.sources.joined(separator: ", "))")
-                .font(.system(size: 11))
-                .foregroundStyle(GardenPalette.inkTertiary)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,7 +137,7 @@ struct PlantDetailSheet: View {
             // Driven by persisted `lastWatered`, so it stays until local midnight.
             SetupNotice(
                 symbol: "checkmark.circle.fill",
-                text: Text("Watered today. Next care is updated in your garden."),
+                text: Text("Watered today. We’ll remind you again tomorrow."),
                 tone: .success
             )
         } else {
