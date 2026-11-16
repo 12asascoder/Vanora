@@ -15,12 +15,15 @@ class PlantIdAdapter:
     """Plant.id (kindwise) adapter — enabled only when PLANT_ID_API_KEY is set."""
 
     source_id = "plant_id"
+    # ponytail: URL from community v3 examples; confirm against a live response once a key is set.
     endpoint = "https://api.plant.id/v3/identification"
+    last_is_plant: tuple[bool, float] | None = None
 
     def available(self) -> bool:
         return bool(getattr(settings, "plant_id_api_key", "") or "")
 
     def identify(self, image: bytes) -> list[IdentifyCandidate]:
+        self.last_is_plant = None
         key = getattr(settings, "plant_id_api_key", "") or ""
         if not key:
             return []
@@ -40,6 +43,7 @@ class PlantIdAdapter:
             log.warning("Plant.id identify failed: %s", exc)
             return []
 
+        self.last_is_plant = parse_is_plant(payload)
         suggestions = (
             ((payload.get("result") or {}).get("classification") or {}).get("suggestions") or []
         )
@@ -59,3 +63,14 @@ class PlantIdAdapter:
                 )
             )
         return hits
+
+
+def parse_is_plant(payload: dict[str, Any]) -> tuple[bool, float] | None:
+    """Plant.id `result.is_plant` -> (binary, probability), or None when absent."""
+    block = (payload.get("result") or {}).get("is_plant")
+    if not isinstance(block, dict) or "probability" not in block:
+        return None
+    probability = float(block.get("probability") or 0)
+    threshold = float(block.get("threshold") or 0.5)
+    binary = block.get("binary")
+    return (bool(binary) if binary is not None else probability >= threshold), probability

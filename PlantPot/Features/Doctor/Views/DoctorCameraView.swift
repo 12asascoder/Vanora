@@ -3,36 +3,32 @@ import SwiftUI
 
 struct CameraSetup {
     var hint: String?
-    var showsPlaceholder: Bool
     var errorMessage: String?
 }
 
 struct DoctorCameraView: View {
-    var detector: PlantDetectionService
     var setup: CameraSetup
     var onClose: () -> Void
-    var onPhoto: (Data) -> Void
+    /// Returns an error message to show here, or nil once the photo moved on.
+    var onPhoto: (Data) async -> String?
 
     @State private var camera = CameraSession()
-    @State private var usePlaceholder = true
     @State private var pickerItem: PhotosPickerItem?
     @State private var isCapturing = false
+    @State private var isChecking = false
     @State private var localError: String?
 
     var body: some View {
         ZStack {
             Theme.camera.ignoresSafeArea(edges: [.top, .horizontal])
-            if usePlaceholder {
-                placeholder
-            } else {
-                DoctorCameraPreview(session: camera.session)
-                    .ignoresSafeArea(edges: [.top, .horizontal])
-            }
-            frameGuide
+            DoctorCameraPreview(session: camera.session)
+                .ignoresSafeArea(edges: [.top, .horizontal])
             VStack {
                 topBar
                 Spacer()
-                hintLabel
+                if let message {
+                    hintLabel(message)
+                }
                 shutterBar
             }
             .padding(Theme.pad)
@@ -82,64 +78,21 @@ struct DoctorCameraView: View {
         }
     }
 
-    private var frameGuide: some View {
-        VStack {
-            Spacer()
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(style: StrokeStyle(lineWidth: 2, dash: [10, 7]))
-                .foregroundStyle(Color.white.opacity(0.78))
-                .frame(width: 250, height: 290)
-                .overlay(alignment: .bottom) {
-                    Text("Fill the frame with the unwell leaf.")
-                        .font(PlantPotChrome.caption(12))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(.black.opacity(0.35), in: Capsule())
-                        .offset(y: 28)
-                }
-            Spacer()
+    private var message: String? {
+        if isChecking {
+            return "Checking plant…"
         }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        return localError ?? camera.errorMessage ?? setup.errorMessage ?? setup.hint
     }
 
-    private var placeholder: some View {
-        VStack(spacing: 18) {
-            RoundedRectangle(cornerRadius: 28)
-                .stroke(style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
-                .foregroundStyle(Color.white.opacity(0.7))
-                .frame(width: 240, height: 280)
-                .overlay {
-                    Image(systemName: "leaf.fill")
-                        .font(.system(size: 56))
-                        .foregroundStyle(.white.opacity(0.85))
-                }
-            Text(placeholderTitle)
-                .font(.headline)
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var placeholderTitle: String {
-        if let localError {
-            return localError
-        }
-        if let message = setup.errorMessage {
-            return message
-        }
-        return "Point at the affected leaf"
-    }
-
-    private var hintLabel: some View {
-        Text(setup.hint ?? "Point at the affected leaf")
+    private func hintLabel(_ text: String) -> some View {
+        Text(text)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(.black.opacity(0.28), in: Capsule())
+            .background(.black.opacity(0.45), in: Capsule())
     }
 
     private var shutterBar: some View {
@@ -152,7 +105,7 @@ struct DoctorCameraView: View {
                     .foregroundStyle(.white)
             }
             .accessibilityLabel("Choose a photo")
-            .disabled(setup.showsPlaceholder)
+            .disabled(isBusy)
             Spacer()
             Button(action: shutter) {
                 Circle()
@@ -165,23 +118,17 @@ struct DoctorCameraView: View {
                     }
             }
             .accessibilityLabel("Take photo")
-            .disabled(isCapturing)
+            .disabled(isBusy)
             Spacer()
             Color.clear.frame(width: 52, height: 52)
         }
         .padding(.bottom, 12)
     }
 
+    private var isBusy: Bool { isCapturing || isChecking }
+
     private func prepare() async {
-        if setup.showsPlaceholder {
-            usePlaceholder = true
-            return
-        }
         await camera.prepareSession()
-        usePlaceholder = camera.isReady == false
-        if camera.isReady == false {
-            localError = camera.errorMessage ?? "No camera is available here."
-        }
     }
 
     private func close() {
@@ -192,35 +139,21 @@ struct DoctorCameraView: View {
 
     private func flash() {
         Haptics.tap()
-        guard usePlaceholder == false else {
-            localError = "Flash needs a camera."
-            return
-        }
         camera.toggleTorch()
     }
 
     private func shutter() {
         Haptics.tap()
+        guard camera.isReady else {
+            localError = camera.errorMessage ?? "The camera is not ready yet."
+            return
+        }
         isCapturing = true
         Task {
-            var data: Data?
-            if usePlaceholder {
-                if let sample = UIImage(named: "pot-peaceLily-healthy")
-                    ?? UIImage(named: "plant-moneyPlant-pot"),
-                   let jpeg = sample.jpegData(compressionQuality: 0.9) {
-                    data = jpeg
-                }
-            } else {
-                data = await camera.captureJPEG()
-            }
+            let data = await camera.captureJPEG()
             isCapturing = false
-            if let data, let image = UIImage(data: data) {
-                let result = detector.detect(in: image)
-                if result.isPlant {
-                    onPhoto(data)
-                } else {
-                    localError = "We could not find a plant in that photo. Try a closer leaf."
-                }
+            if let data {
+                await check(data)
             } else {
                 localError = "That photo did not come through. Try again."
             }
@@ -232,25 +165,31 @@ struct DoctorCameraView: View {
             return
         }
         Haptics.tap()
-        if let data = try? await item.loadTransferable(type: Data.self),
-           let image = UIImage(data: data) {
-            let result = detector.detect(in: image)
-            if result.isPlant {
-                onPhoto(data)
-            } else {
-                localError = "We could not find a plant in that photo. Try a closer leaf."
-            }
+        pickerItem = nil
+        if let data = try? await item.loadTransferable(type: Data.self) {
+            await check(data)
         } else {
             localError = "That photo could not be opened."
         }
     }
+
+    /// Only plant photos move on to detection; anything else stays here with an error.
+    private func check(_ data: Data) async {
+        localError = nil
+        isChecking = true
+        let error = await onPhoto(data)
+        isChecking = false
+        if let error {
+            Haptics.warning()
+            localError = error
+        }
+    }
 }
 
-#Preview("Camera placeholder") {
+#Preview("Camera") {
     DoctorCameraView(
-        detector: PlantDetectionService(),
-        setup: CameraSetup(hint: nil, showsPlaceholder: true, errorMessage: nil),
+        setup: CameraSetup(hint: nil, errorMessage: nil),
         onClose: {},
-        onPhoto: { _ in }
+        onPhoto: { _ in nil }
     )
 }

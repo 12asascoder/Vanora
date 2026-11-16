@@ -11,7 +11,8 @@ extension DoctorViewModel {
             notes: notes,
             isLoading: false,
             errorMessage: nil,
-            gardenLink: gardenLink
+            gardenLink: gardenLink,
+            candidates: candidates
         )
     }
 

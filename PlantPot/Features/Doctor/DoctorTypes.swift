@@ -178,6 +178,7 @@ struct DetectedDraft {
     var isLoading: Bool
     var errorMessage: String?
     var gardenLink: GardenLinkState = .skipped
+    var candidates: [IdentifyHit] = []
 }
 
 struct PlantDetectedActions {
@@ -188,6 +189,7 @@ struct PlantDetectedActions {
     var onAddToGarden: () -> Void
     var onSkipGardenAdd: () -> Void
     var onGardenPromptShown: () -> Void = {}
+    var onPickCandidate: (IdentifyHit?) -> Void = { _ in }
 }
 
 enum CareGardenPlantMatcher {

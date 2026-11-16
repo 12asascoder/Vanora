@@ -169,10 +169,26 @@ def run_identify(
         hits = plantnet.identify(image)
         batches.append(hits)
         providers_used.append("plantnet")
+    is_plant: bool | None = None
+    is_plant_probability: float | None = None
     if plant_id.available():
         hits = plant_id.identify(image)
         batches.append(hits)
         providers_used.append("plant_id")
+        if plant_id.last_is_plant is not None:
+            is_plant, is_plant_probability = plant_id.last_is_plant
+    if is_plant is False:
+        return IdentifyResponse(
+            hits=[],
+            source="plant_id",
+            band="low",
+            abstain=True,
+            message="That doesn't look like a plant. Try a photo of a plant or leaf.",
+            quality=quality,
+            providers=providers_used,
+            is_plant=False,
+            is_plant_probability=is_plant_probability,
+        )
 
     coreml_candidates: list[IdentifyCandidate] = []
     if coreml_hits:
@@ -197,6 +213,8 @@ def run_identify(
             message="Could not identify confidently. Try another photo or search by name.",
             quality=quality,
             providers=providers_used,
+            is_plant=is_plant,
+            is_plant_probability=is_plant_probability,
         )
 
     top = merged[0]
@@ -227,6 +245,8 @@ def run_identify(
         quality=quality,
         providers=providers_used,
         requires_confirmation=True,
+        is_plant=is_plant,
+        is_plant_probability=is_plant_probability,
     )
 
 

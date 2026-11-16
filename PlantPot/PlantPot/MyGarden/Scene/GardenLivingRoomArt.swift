@@ -1,8 +1,9 @@
 import SwiftUI
 
-// MARK: - Living room furniture
+// MARK: - Living room
 
-/// Flat pastel living-room set piece matching the indoor garden reference.
+/// Flat pastel living room drawn to the indoor-garden reference.
+/// All positions are fractions of the scene size so it scales to any phone.
 struct GardenLivingRoomArt: View {
     let size: CGSize
     let weather: GardenWeatherMood
@@ -10,63 +11,95 @@ struct GardenLivingRoomArt: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            staticRoom
-            LivingRoomWindow(size: size, weather: weather, time: time)
+            RoomShell(size: size)
+            RoomWindow(size: size, weather: weather, time: time)
+            RoomLightBeam(size: size)
+            RoomHangingBracket(size: size)
+            RoomWallShelf(size: size)
+            RoomPlantStand(size: size)
+            RoomTelevision(size: size)
+            RoomSofa(size: size)
+            RoomRug(size: size)
+            RoomCoffeeTable(size: size)
         }
         .frame(width: size.width, height: size.height)
         .allowsHitTesting(false)
     }
+}
 
-    /// Furniture without the display clock — only the window sky animates.
-    private var staticRoom: some View {
-        ZStack(alignment: .topLeading) {
-            LivingRoomShell(size: size)
-            LivingRoomShelves(size: size)
-            LivingRoomTelevision(size: size)
-            LivingRoomSofa(size: size)
-            LivingRoomRug(size: size)
-            LivingRoomCat(size: size)
-            LivingRoomGardener(size: size)
-        }
+extension View {
+    /// Frames the view to a fractional rect of `size` and positions it there.
+    func roomRect(
+        _ minX: CGFloat, _ minY: CGFloat, _ maxX: CGFloat, _ maxY: CGFloat, in size: CGSize
+    ) -> some View {
+        frame(width: (maxX - minX) * size.width, height: (maxY - minY) * size.height)
+            .position(x: (minX + maxX) / 2 * size.width, y: (minY + maxY) / 2 * size.height)
     }
+}
+
+enum RoomInk {
+    static let wallTop = Color(gardenHex: 0xFBF1E3)
+    static let wallLow = Color(gardenHex: 0xF4E0C6)
+    static let floorTop = Color(gardenHex: 0xEFC496)
+    static let floorLow = Color(gardenHex: 0xE8B27C)
+    static let plank = Color(gardenHex: 0xF6D3A8)
+    static let wood = Color(gardenHex: 0xD7A36B)
+    static let woodDark = Color(gardenHex: 0xBF8752)
+    static let woodDeep = Color(gardenHex: 0xA8743F)
+    static let mint = Color(gardenHex: 0xA9CFBA)
+    static let mintDark = Color(gardenHex: 0x94C1A9)
+    static let peach = Color(gardenHex: 0xF1A98A)
+    static let cream = Color(gardenHex: 0xFCF7EE)
+    static let rug = Color(gardenHex: 0xF3B9A7)
+    static let frame = Color(gardenHex: 0xFFF9F0)
+    /// Floor starts here (fraction of height).
+    static let floorY: CGFloat = 0.655
 }
 
 // MARK: - Shell
 
-private struct LivingRoomShell: View {
+private struct RoomShell: View {
     let size: CGSize
 
     var body: some View {
+        let floorTop = size.height * RoomInk.floorY
         ZStack(alignment: .topLeading) {
-            Color(gardenHex: 0xFBF6EC)
-            LinearGradient(
-                colors: [Color(gardenHex: 0xF7EFE0), Color(gardenHex: 0xFBF6EC).opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: size.height * 0.55)
+            LinearGradient(colors: [RoomInk.wallTop, RoomInk.wallLow], startPoint: .top, endPoint: .bottom)
+                .frame(width: size.width, height: floorTop)
+            LinearGradient(colors: [RoomInk.floorTop, RoomInk.floorLow], startPoint: .top, endPoint: .bottom)
+                .frame(width: size.width, height: size.height - floorTop)
+                .offset(y: floorTop)
+            Canvas { context, canvas in
+                drawPlanks(in: &context, canvas: canvas, floorTop: floorTop)
+            }
             Rectangle()
-                .fill(Color(gardenHex: 0xE6D2A8))
-                .frame(height: size.height * 0.48)
-                .offset(y: size.height * 0.52)
-            floorPlanks
-            Rectangle()
-                .fill(Color(gardenHex: 0xD7C093))
-                .frame(height: 4)
-                .offset(y: size.height * 0.52)
+                .fill(Color(gardenHex: 0xE4BE8F))
+                .frame(width: size.width, height: 5)
+                .offset(y: floorTop - 2)
         }
     }
 
-    private var floorPlanks: some View {
-        Canvas { context, canvasSize in
-            let top = canvasSize.height * 0.52
-            let count = 10
-            for index in 0..<count {
-                let boardY = top + CGFloat(index) * (canvasSize.height * 0.48 / CGFloat(count))
-                var line = Path()
-                line.move(to: CGPoint(x: 0, y: boardY))
-                line.addLine(to: CGPoint(x: canvasSize.width, y: boardY))
-                context.stroke(line, with: .color(Color(gardenHex: 0xC9B07E).opacity(0.55)), lineWidth: 1)
+    private func drawPlanks(in context: inout GraphicsContext, canvas: CGSize, floorTop: CGFloat) {
+        let rows = 7
+        let depth = canvas.height - floorTop
+        func rowY(_ row: Int) -> CGFloat {
+            let progress = CGFloat(row) / CGFloat(rows)
+            return floorTop + depth * (progress * progress * 0.6 + progress * 0.4)
+        }
+        for row in 0...rows {
+            let lineY = rowY(row)
+            var line = Path()
+            line.move(to: CGPoint(x: 0, y: lineY))
+            line.addLine(to: CGPoint(x: canvas.width, y: lineY))
+            context.stroke(line, with: .color(RoomInk.plank.opacity(0.75)), lineWidth: 1.2)
+            guard row < rows else { continue }
+            let shift: CGFloat = row.isMultiple(of: 2) ? 0.17 : 0
+            for seam in 0..<3 {
+                let seamX = canvas.width * (CGFloat(seam) / 3 + shift)
+                var cut = Path()
+                cut.move(to: CGPoint(x: seamX, y: lineY))
+                cut.addLine(to: CGPoint(x: seamX, y: rowY(row + 1)))
+                context.stroke(cut, with: .color(RoomInk.plank.opacity(0.5)), lineWidth: 1)
             }
         }
     }
@@ -74,268 +107,280 @@ private struct LivingRoomShell: View {
 
 // MARK: - Window
 
-private struct LivingRoomWindow: View {
+private struct RoomWindow: View {
     let size: CGSize
     let weather: GardenWeatherMood
     let time: Double
 
     var body: some View {
-        let frame = CGRect(
-            x: size.width * 0.40,
-            y: size.height * 0.10,
-            width: size.width * 0.38,
-            height: size.height * 0.28
+        let glass = CGRect(
+            x: size.width * 0.425, y: size.height * 0.22,
+            width: size.width * 0.385, height: size.height * 0.272
         )
-        return ZStack {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(Color(gardenHex: 0xC5D9B8))
-                .frame(width: 18, height: frame.height + 20)
-                .offset(x: -frame.width / 2 - 4)
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(Color(gardenHex: 0xC5D9B8))
-                .frame(width: 18, height: frame.height + 20)
-                .offset(x: frame.width / 2 + 4)
-
-            ZStack {
-                windowSky
-                windowHills
-                GardenWindowWeather(
-                    size: CGSize(width: frame.width, height: frame.height),
-                    weather: weather,
-                    time: time
-                )
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: frame.height / 2))
-                    path.addLine(to: CGPoint(x: frame.width, y: frame.height / 2))
-                    path.move(to: CGPoint(x: frame.width / 2, y: 0))
-                    path.addLine(to: CGPoint(x: frame.width / 2, y: frame.height))
-                }
-                .stroke(Color.white.opacity(0.55), lineWidth: 2)
-            }
-            .frame(width: frame.width, height: frame.height)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(Color(gardenHex: 0xE8D9B4), lineWidth: 7)
-            )
-
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(Color(gardenHex: 0xF3E6C8))
-                .frame(width: frame.width + 24, height: 12)
-                .offset(y: frame.height / 2 + 10)
-        }
-        .position(x: frame.midX, y: frame.midY)
-    }
-
-    private var windowSky: some View {
-        let colors = GardenSkyBackdrop.colors(for: weather)
-        return LinearGradient(
-            colors: [colors.top, colors.top.opacity(0.85), colors.bottom.opacity(0.55)],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-
-    private var windowHills: some View {
-        ZStack(alignment: .bottom) {
-            Capsule()
-                .fill(Color(gardenHex: 0x8FBA6A))
-                .frame(width: size.width * 0.28, height: size.height * 0.06)
-                .offset(x: -20, y: -4)
-            Capsule()
-                .fill(Color(gardenHex: 0x7AA85A))
-                .frame(width: size.width * 0.22, height: size.height * 0.05)
-                .offset(x: 28, y: 0)
-            Capsule()
-                .fill(Color(gardenHex: 0x5E8A45))
-                .frame(width: 16, height: 28)
-                .offset(x: 36, y: -14)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-    }
-
-}
-
-// MARK: - Pieces
-
-private struct LivingRoomSofa: View {
-    let size: CGSize
-
-    var body: some View {
-        let width = size.width * 0.40
-        let height = size.height * 0.14
-        return ZStack {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(gardenHex: 0xA9C9B4))
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(gardenHex: 0x9BBFA8))
-                .frame(width: width * 0.92, height: height * 0.45)
-                .offset(y: -height * 0.22)
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color(gardenHex: 0xF0C3A0))
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color(gardenHex: 0xF7F2E8))
-                    .overlay(
-                        Image(systemName: "xmark")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(Color(gardenHex: 0xE5D9C4))
-                    )
-            }
-            .frame(width: width * 0.78, height: height * 0.38)
-            .offset(y: height * 0.12)
-            HStack {
-                Capsule().fill(Color(gardenHex: 0xC9A56E)).frame(width: 6, height: 10)
-                Spacer()
-                Capsule().fill(Color(gardenHex: 0xC9A56E)).frame(width: 6, height: 10)
-            }
-            .frame(width: width * 0.7)
-            .offset(y: height * 0.52)
-        }
-        .frame(width: width, height: height)
-        .position(x: size.width * 0.72, y: size.height * 0.52)
-    }
-}
-
-private struct LivingRoomTelevision: View {
-    let size: CGSize
-
-    var body: some View {
-        VStack(spacing: 4) {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color(gardenHex: 0x2C3340))
-                .frame(width: size.width * 0.22, height: size.height * 0.11)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color(gardenHex: 0x1A2030), Color(gardenHex: 0x3A4560)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .padding(6)
-                )
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(Color(gardenHex: 0xCFAE78))
-                .frame(width: size.width * 0.26, height: 14)
-        }
-        .position(x: size.width * 0.20, y: size.height * 0.46)
-    }
-}
-
-private struct LivingRoomShelves: View {
-    let size: CGSize
-
-    var body: some View {
-        VStack(spacing: 18) {
-            shelfRow(hasFrame: true)
-            shelfRow(hasFrame: false)
-        }
-        .position(x: size.width * 0.18, y: size.height * 0.26)
-    }
-
-    private func shelfRow(hasFrame: Bool) -> some View {
-        ZStack(alignment: .bottomLeading) {
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(Color(gardenHex: 0xD4B483))
-                .frame(width: size.width * 0.22, height: 8)
-            HStack(alignment: .bottom, spacing: 6) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Color(gardenHex: 0x7A9E6A))
-                    .frame(width: 10, height: 22)
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Color(gardenHex: 0xE08A6A))
-                    .frame(width: 10, height: 18)
-                if hasFrame {
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(Color(gardenHex: 0xEDE2C8))
-                        .frame(width: 22, height: 18)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                                .fill(Color(gardenHex: 0x8FBA6A).opacity(0.7))
-                                .padding(3)
-                        )
-                        .offset(y: -10)
-                }
-            }
-            .offset(x: 8, y: -8)
-        }
-    }
-}
-
-private struct LivingRoomRug: View {
-    let size: CGSize
-
-    var body: some View {
-        ZStack {
-            Ellipse()
-                .fill(Color(gardenHex: 0xF0B8B0))
-                .frame(width: size.width * 0.48, height: size.height * 0.16)
-                .overlay(
-                    Ellipse()
-                        .stroke(Color.white.opacity(0.7), style: StrokeStyle(lineWidth: 3, dash: [3, 5]))
-                        .padding(6)
-                )
+        ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color(gardenHex: 0xCFAE78))
-                .frame(width: size.width * 0.22, height: size.height * 0.045)
-                .overlay(alignment: .top) {
-                    HStack(spacing: 6) {
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(Color(gardenHex: 0xE8D9B4))
-                            .frame(width: 16, height: 10)
-                        Circle()
-                            .fill(Color.white)
-                            .frame(width: 12, height: 12)
-                    }
-                    .offset(y: -8)
+                .fill(RoomInk.frame)
+                .shadow(color: Color(gardenHex: 0xB98A5A).opacity(0.18), radius: 6, y: 3)
+                .roomRect(0.41, 0.211, 0.825, 0.5, in: size)
+            // Only the sky and today's weather show through the glass.
+            ZStack {
+                LinearGradient(colors: skyColors, startPoint: .top, endPoint: .bottom)
+                GardenWindowWeather(size: glass.size, weather: weather, time: time)
+                Rectangle().fill(RoomInk.frame).frame(width: 6)
+            }
+            .frame(width: glass.width, height: glass.height)
+            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+            .position(x: glass.midX, y: glass.midY)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(Color(gardenHex: 0xF6E6CC))
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(Color(gardenHex: 0xE5CDA8)).frame(height: 3)
                 }
-                .offset(y: -6)
+                .roomRect(0.395, 0.497, 0.84, 0.512, in: size)
         }
-        .position(x: size.width * 0.48, y: size.height * 0.72)
+    }
+
+    private var skyColors: [Color] {
+        switch weather {
+        case .sunny:
+            return [Color(gardenHex: 0xCFE6F1), Color(gardenHex: 0xE9F3EA)]
+        case .cloudy:
+            return [Color(gardenHex: 0xD3DCE3), Color(gardenHex: 0xE6ECE6)]
+        case .rainy:
+            return [Color(gardenHex: 0xAFC0CD), Color(gardenHex: 0xCBD7D6)]
+        case .stormy:
+            return [Color(gardenHex: 0x6F7C8C), Color(gardenHex: 0x9AA6A8)]
+        }
     }
 }
 
-private struct LivingRoomCat: View {
+/// Soft daylight falling from the window across the floor.
+private struct RoomLightBeam: View {
     let size: CGSize
 
     var body: some View {
-        ZStack {
-            Capsule()
-                .fill(Color(gardenHex: 0xE0A060))
-                .frame(width: 36, height: 18)
-            Circle()
-                .fill(Color(gardenHex: 0xE0A060))
-                .frame(width: 16, height: 16)
-                .offset(x: 14, y: -2)
-            Capsule()
-                .fill(Color(gardenHex: 0xD09050))
-                .frame(width: 14, height: 5)
-                .rotationEffect(.degrees(40))
-                .offset(x: -16, y: 4)
+        Path { path in
+            path.move(to: CGPoint(x: size.width * 0.44, y: size.height * RoomInk.floorY))
+            path.addLine(to: CGPoint(x: size.width * 0.80, y: size.height * RoomInk.floorY))
+            path.addLine(to: CGPoint(x: size.width * 0.92, y: size.height * 0.84))
+            path.addLine(to: CGPoint(x: size.width * 0.24, y: size.height * 0.84))
+            path.closeSubpath()
         }
-        .position(x: size.width * 0.68, y: size.height * 0.78)
+        .fill(
+            LinearGradient(
+                colors: [Color.white.opacity(0.32), Color.white.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
     }
 }
 
-private struct LivingRoomGardener: View {
+// MARK: - Wall pieces
+
+private struct RoomHangingBracket: View {
     let size: CGSize
 
     var body: some View {
-        ZStack {
-            Capsule()
-                .fill(Color(gardenHex: 0x6B8F5A))
-                .frame(width: 22, height: 36)
-            Circle()
-                .fill(Color(gardenHex: 0xF0D0B0))
-                .frame(width: 16, height: 16)
-                .offset(y: -22)
-            Capsule()
-                .fill(Color(gardenHex: 0x5A8FA8))
-                .frame(width: 14, height: 10)
-                .offset(x: 16, y: -4)
+        ZStack(alignment: .topLeading) {
+            Path { path in
+                let top = CGPoint(x: size.width * 0.905, y: size.height * 0.226)
+                for endX in [0.865, 0.905, 0.945] {
+                    path.move(to: top)
+                    path.addLine(to: CGPoint(x: size.width * endX, y: size.height * 0.322))
+                }
+            }
+            .stroke(Color(gardenHex: 0xB98E63), lineWidth: 1.2)
+            Capsule().fill(RoomInk.woodDark).roomRect(0.855, 0.214, 1.02, 0.226, in: size)
+            Circle().fill(RoomInk.woodDeep).roomRect(0.85, 0.21, 0.875, 0.231, in: size)
+            Rectangle().fill(RoomInk.woodDeep).roomRect(0.985, 0.205, 1.0, 0.24, in: size)
         }
-        .position(x: size.width * 0.14, y: size.height * 0.62)
     }
+}
+
+private struct RoomWallShelf: View {
+    let size: CGSize
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            bracket(atX: 0.085)
+            bracket(atX: 0.31)
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(RoomInk.wood)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(RoomInk.woodDark).frame(height: size.height * 0.006)
+                }
+                .roomRect(0.035, 0.372, 0.365, 0.386, in: size)
+        }
+    }
+
+    private func bracket(atX minX: CGFloat) -> some View {
+        Path { path in
+            path.move(to: CGPoint(x: size.width * minX, y: size.height * 0.386))
+            path.addLine(to: CGPoint(x: size.width * (minX + 0.035), y: size.height * 0.386))
+            path.addLine(to: CGPoint(x: size.width * minX, y: size.height * 0.41))
+            path.closeSubpath()
+        }
+        .fill(RoomInk.woodDark)
+    }
+}
+
+private struct RoomPlantStand: View {
+    let size: CGSize
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Rectangle().fill(RoomInk.woodDark).roomRect(0.845, 0.41, 0.858, 0.66, in: size)
+            Rectangle().fill(RoomInk.woodDark).roomRect(0.972, 0.41, 0.985, 0.66, in: size)
+            board(atY: 0.452)
+            board(atY: 0.547)
+            board(atY: 0.642)
+        }
+    }
+
+    private func board(atY minY: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 2, style: .continuous)
+            .fill(RoomInk.wood)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(RoomInk.woodDark).frame(height: 2)
+            }
+            .roomRect(0.835, minY, 0.995, minY + 0.01, in: size)
+    }
+}
+
+// MARK: - Furniture
+
+private struct RoomTelevision: View {
+    let size: CGSize
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(RoomInk.wood)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(RoomInk.woodDark).frame(height: 5)
+                }
+                .overlay {
+                    Rectangle().fill(RoomInk.woodDark.opacity(0.6)).frame(width: 1.5).padding(.vertical, 8)
+                }
+                .overlay {
+                    HStack(spacing: size.width * 0.03) {
+                        Capsule().fill(RoomInk.woodDeep).frame(width: 3, height: size.height * 0.018)
+                        Capsule().fill(RoomInk.woodDeep).frame(width: 3, height: size.height * 0.018)
+                    }
+                }
+                .roomRect(0.03, 0.572, 0.35, 0.655, in: size)
+            Rectangle().fill(RoomInk.woodDeep).roomRect(0.05, 0.655, 0.065, 0.668, in: size)
+            Rectangle().fill(RoomInk.woodDeep).roomRect(0.315, 0.655, 0.33, 0.668, in: size)
+            Rectangle().fill(Color(gardenHex: 0x2C2C30)).roomRect(0.18, 0.553, 0.2, 0.566, in: size)
+            Capsule().fill(Color(gardenHex: 0x2C2C30)).roomRect(0.13, 0.564, 0.25, 0.571, in: size)
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Color(gardenHex: 0x26272B))
+                .overlay { screen.padding(5) }
+                .roomRect(0.035, 0.443, 0.345, 0.556, in: size)
+        }
+    }
+
+    private var screen: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let height = proxy.size.height
+            ZStack(alignment: .topLeading) {
+                Color(gardenHex: 0x334039)
+                Ellipse()
+                    .fill(Color(gardenHex: 0x4E7A52))
+                    .frame(width: width * 1.6, height: height * 0.8)
+                    .position(x: width * 0.3, y: height)
+                Ellipse()
+                    .fill(Color(gardenHex: 0x3D6743))
+                    .frame(width: width * 1.4, height: height * 0.6)
+                    .position(x: width * 0.95, y: height * 1.08)
+                Circle()
+                    .fill(Color(gardenHex: 0xD9D2B8))
+                    .frame(width: width * 0.06, height: width * 0.06)
+                    .position(x: width * 0.8, y: height * 0.22)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+        }
+    }
+}
+
+private struct RoomSofa: View {
+    let size: CGSize
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(RoomInk.mintDark)
+                .roomRect(0.385, 0.532, 0.81, 0.62, in: size)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(RoomInk.mint)
+                .roomRect(0.385, 0.6, 0.81, 0.655, in: size)
+            Rectangle()
+                .fill(RoomInk.mintDark.opacity(0.7))
+                .roomRect(0.596, 0.604, 0.6, 0.65, in: size)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(RoomInk.mint)
+                .roomRect(0.36, 0.568, 0.43, 0.66, in: size)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(RoomInk.mint)
+                .roomRect(0.765, 0.568, 0.835, 0.66, in: size)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(RoomInk.peach)
+                .overlay {
+                    Rectangle().fill(Color.white.opacity(0.35)).frame(height: 2).rotationEffect(.degrees(-35))
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .rotationEffect(.degrees(-6))
+                .roomRect(0.44, 0.565, 0.545, 0.617, in: size)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(RoomInk.cream)
+                .rotationEffect(.degrees(5))
+                .roomRect(0.64, 0.565, 0.745, 0.617, in: size)
+        }
+    }
+}
+
+private struct RoomRug: View {
+    let size: CGSize
+
+    var body: some View {
+        Ellipse()
+            .fill(RoomInk.rug)
+            .overlay(
+                Ellipse()
+                    .stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 2, dash: [5, 5]))
+                    .padding(size.width * 0.03)
+            )
+            .roomRect(0.11, 0.735, 0.93, 0.86, in: size)
+    }
+}
+
+private struct RoomCoffeeTable: View {
+    let size: CGSize
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Rectangle().fill(RoomInk.woodDeep).roomRect(0.42, 0.768, 0.434, 0.815, in: size)
+            Rectangle().fill(RoomInk.woodDeep).roomRect(0.74, 0.768, 0.754, 0.815, in: size)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(RoomInk.wood)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(RoomInk.woodDark).frame(height: 4)
+                }
+                .roomRect(0.39, 0.754, 0.785, 0.772, in: size)
+            RoundedRectangle(cornerRadius: 1.5).fill(Color(gardenHex: 0x9CC3A3))
+                .roomRect(0.44, 0.743, 0.535, 0.753, in: size)
+            RoundedRectangle(cornerRadius: 1.5).fill(Color(gardenHex: 0xF1B79C))
+                .roomRect(0.45, 0.735, 0.525, 0.744, in: size)
+            RoundedRectangle(cornerRadius: 2).fill(Color.white)
+                .roomRect(0.57, 0.733, 0.605, 0.754, in: size)
+            Circle().stroke(Color.white, lineWidth: 2)
+                .roomRect(0.6, 0.737, 0.62, 0.748, in: size)
+        }
+    }
+}
+
+#Preview("Living room art") {
+    GardenLivingRoomArt(size: CGSize(width: 393, height: 852), weather: .sunny, time: 0)
 }

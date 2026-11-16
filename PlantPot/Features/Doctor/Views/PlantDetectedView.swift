@@ -70,7 +70,7 @@ struct PlantDetectedView: View {
                 .font(PlantPotChrome.title(24))
                 .foregroundColor(PlantPotChrome.ink)
             Spacer()
-            if draft.isLoading == false, draft.errorMessage == nil {
+            if draft.isLoading == false, draft.errorMessage == nil, draft.plantName.isEmpty == false {
                 identifiedBadge
             }
         }
@@ -96,6 +96,9 @@ struct PlantDetectedView: View {
                 .font(PlantPotChrome.body(15))
                 .foregroundColor(PlantPotChrome.muted)
         } else {
+            if draft.candidates.isEmpty == false {
+                PlantCandidatePicker(candidates: draft.candidates, onPick: actions.onPickCandidate)
+            }
             PlantDetectedIdentityCard(draft: draft)
             Text("What are you noticing?")
                 .font(PlantPotChrome.heading(18))

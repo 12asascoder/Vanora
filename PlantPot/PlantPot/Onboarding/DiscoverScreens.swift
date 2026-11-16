@@ -243,26 +243,27 @@ struct SpacesView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(amount.title)
                                 .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(GardenPalette.ink)
                             Text(amount.hint)
                                 .font(.system(size: 13))
-                                .foregroundStyle(
-                                    isOn ? GardenPalette.surface.opacity(0.85) : GardenPalette.inkSecondary
-                                )
+                                .foregroundStyle(GardenPalette.inkSecondary)
                         }
                         Spacer()
                         OptionTick(isOn: isOn)
                     }
-                    .foregroundStyle(isOn ? GardenPalette.surface : GardenPalette.ink)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 14)
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                     .background(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(isOn ? GardenPalette.forest : GardenPalette.surface)
+                            .fill(isOn ? GardenPalette.sageSoft.opacity(0.6) : GardenPalette.surface)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(isOn ? GardenPalette.forest : GardenPalette.borderStrong, lineWidth: 1)
+                            .strokeBorder(
+                                isOn ? GardenPalette.forest : GardenPalette.border,
+                                lineWidth: isOn ? 2 : 1
+                            )
                     )
                 }
                 .buttonStyle(GardenPressStyle())

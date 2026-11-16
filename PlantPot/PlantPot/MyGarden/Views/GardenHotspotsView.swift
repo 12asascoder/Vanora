@@ -80,6 +80,8 @@ struct GardenHotspotsView: View {
 /// Back to garden, room title and plant count — matches the indoor garden reference.
 struct IndoorGardenHeader: View {
     let plantCount: Int
+    /// Helper line under the title; hidden while a plant card is open.
+    var hint: String?
     let onBack: () -> Void
 
     var body: some View {
@@ -113,18 +115,21 @@ struct IndoorGardenHeader: View {
                 Spacer(minLength: 0)
             }
 
-            HStack(spacing: 8) {
-                Image(systemName: "hand.tap.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                Text("Tap a plant to see how it’s doing")
-                    .font(.system(size: 13, weight: .semibold))
+            if let hint {
+                HStack(spacing: 8) {
+                    Image(systemName: "hand.point.up.left")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(hint)
+                        .font(.system(size: 13, weight: .medium))
+                }
+                .foregroundStyle(GardenPalette.ink)
+                .padding(.horizontal, 14)
+                .frame(height: 34)
+                .background(Capsule().fill(Color.white.opacity(0.92)))
+                .overlay(Capsule().stroke(GardenPalette.border, lineWidth: 1))
+                .frame(maxWidth: .infinity)
+                .transition(.opacity)
             }
-            .foregroundStyle(GardenPalette.ink)
-            .padding(.horizontal, 14)
-            .frame(height: 36)
-            .background(Capsule().fill(Color.white.opacity(0.9)))
-            .overlay(Capsule().stroke(GardenPalette.border, lineWidth: 1))
-            .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)

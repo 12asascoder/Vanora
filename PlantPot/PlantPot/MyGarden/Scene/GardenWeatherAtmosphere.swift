@@ -14,7 +14,6 @@ struct GardenWeatherAtmosphere: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             skyBand
-            sceneTint
             if mood != .sunny {
                 stormClouds
             }
@@ -73,32 +72,6 @@ struct GardenWeatherAtmosphere: View {
         switch mood {
         case .sunny: return 0.7
         case .cloudy, .rainy, .stormy: return 1
-        }
-    }
-
-    /// Full-scene multiply so beds / trees pick up the weather too.
-    private var sceneTint: some View {
-        Rectangle()
-            .fill(tintColor)
-            .opacity(tintOpacity)
-            .blendMode(.multiply)
-    }
-
-    private var tintColor: Color {
-        switch mood {
-        case .sunny: return Color.white
-        case .cloudy: return Color(gardenHex: 0xD5DCE6)
-        case .rainy: return Color(gardenHex: 0xB0C0D0)
-        case .stormy: return Color(gardenHex: 0x8A93A2)
-        }
-    }
-
-    private var tintOpacity: Double {
-        switch mood {
-        case .sunny: return 0
-        case .cloudy: return 0.55
-        case .rainy: return 0.65
-        case .stormy: return 0.8
         }
     }
 

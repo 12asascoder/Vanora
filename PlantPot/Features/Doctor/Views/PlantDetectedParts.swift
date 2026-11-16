@@ -49,8 +49,61 @@ struct PlantDetectedIdentityCard: View {
     }
 
     private var confidenceLine: String {
-        let percent = Int((draft.confidence * 100).rounded())
+        let percent = Int((min(max(draft.confidence, 0), 1) * 100).rounded())
         return percent > 0 ? "\(percent)% match" : "Take a clearer leaf photo"
+    }
+}
+
+/// Shown when the online ID is not sure enough to name the plant on its own.
+struct PlantCandidatePicker: View {
+    var candidates: [IdentifyHit]
+    var onPick: (IdentifyHit?) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Which plant is this?")
+                .font(PlantPotChrome.heading(18))
+                .foregroundColor(PlantPotChrome.ink)
+            ForEach(candidates, id: \.self) { hit in
+                Button { pick(hit) } label: { row(hit) }
+                    .buttonStyle(.plain)
+            }
+            Button("None of these") { pick(nil) }
+                .font(PlantPotChrome.caption(13))
+                .foregroundColor(PlantPotChrome.forest)
+        }
+        .padding(14)
+        .plantDetectedCard()
+    }
+
+    private func row(_ hit: IdentifyHit) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(hit.commonName.prefix(1).uppercased() + hit.commonName.dropFirst())
+                    .font(PlantPotChrome.heading(15))
+                    .foregroundColor(PlantPotChrome.ink)
+                if hit.scientificName.isEmpty == false, hit.scientificName != hit.commonName {
+                    Text(hit.scientificName)
+                        .font(PlantPotChrome.caption(12))
+                        .italic()
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+            }
+            Spacer()
+            Text("\(Int((min(max(hit.confidence, 0), 1) * 100).rounded()))%")
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(PlantPotChrome.forest)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PlantPotChrome.cream))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func pick(_ hit: IdentifyHit?) {
+        Haptics.tap()
+        onPick(hit)
     }
 }
 

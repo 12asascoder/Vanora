@@ -2,75 +2,53 @@ import SwiftUI
 
 // MARK: - Indoor layout
 
-/// Soft living-room placements for plants kept indoors.
-enum IndoorLayout {
-    /// Room units: 100 wide × 120 tall.
-    static let sceneWidth: CGFloat = 100
-    static let sceneHeight: CGFloat = 120
-
-    /// Matches `LivingRoomWindow` fractions so the first plant sits on the sill ledge.
-    static let windowMinX: CGFloat = 0.40
-    static let windowMinY: CGFloat = 0.10
-    static let windowWidth: CGFloat = 0.38
-    static let windowHeight: CGFloat = 0.28
-
-    /// Pot feet rest on the sill board just under the glass.
-    static var windowSill: ScenePoint {
-        let sillX = Double((windowMinX + windowWidth * 0.55) * sceneWidth)
-        // Glass bottom is 0.38 of the room; sill board sits a hair below that.
-        let sillY = Double((windowMinY + windowHeight) * sceneHeight + 1.2)
-        return ScenePoint(xUnits: sillX, yUnits: sillY)
-    }
-
-    /// Window sill first, then shelf, sofa, floor, table, corner.
-    static var slots: [ScenePoint] {
-        [
-            windowSill,
-            ScenePoint(xUnits: 20, yUnits: 34),
-            ScenePoint(xUnits: 86, yUnits: 62),
-            ScenePoint(xUnits: 88, yUnits: 84),
-            ScenePoint(xUnits: 48, yUnits: 76),
-            ScenePoint(xUnits: 24, yUnits: 94)
-        ]
-    }
-
-    private static let labels = [
-        "Living room · window sill",
-        "Living room · shelf",
-        "Living room · by the sofa",
-        "Living room · floor",
-        "Living room · coffee table",
-        "Living room · corner"
-    ]
-
-    /// Window plant stays compact so the pot reads on the sill, not mid-glass.
-    private static let scales: [Double] = [0.88, 0.9, 1.05, 1.25, 0.85, 1.1]
-
-    /// Same foot as outdoor sprites (`GardenPlantSprite`).
-    static let footAnchor = UnitPoint(x: 0.5, y: 0.9286)
-
-    static func placement(for index: Int) -> IndoorPlacement {
-        let slot = slots[index % slots.count]
-        return IndoorPlacement(
-            base: slot,
-            tagY: slot.yUnits - 12,
-            label: labels[index % labels.count],
-            scale: scales[index % scales.count]
-        )
-    }
+/// Fixed spots in the living room, as fractions of the scene size.
+struct IndoorSpot: Sendable {
+    /// Where the pot foot rests.
+    let footX: CGFloat
+    let footY: CGFloat
+    /// Drawn art width as a fraction of scene width.
+    let width: CGFloat
+    let label: String
+    /// Low spots show their card at the top so it doesn't cover the plant.
+    var cardOnTop = false
+    /// Size of the empty "+" spot, in points.
+    var emptySize = CGSize(width: 26, height: 26)
+    /// Pot colour for a plant on this spot.
+    var pot: UInt32 = 0xF4F0E8
 }
 
-/// Where an indoor plant sits in the living-room scene.
-struct IndoorPlacement: Sendable {
-    let base: ScenePoint
-    let tagY: Double
-    let label: String
-    var scale: Double = 1
+enum IndoorLayout {
+    /// Fill order: shelf, hanging planter, stand, floor corners, then the spare spots.
+    static let spots: [IndoorSpot] = [
+        IndoorSpot(footX: 0.135, footY: 0.372, width: 0.28, label: "Wall shelf"),
+        IndoorSpot(footX: 0.905, footY: 0.345, width: 0.2, label: "Hanging planter", pot: 0xD98A62),
+        IndoorSpot(footX: 0.912, footY: 0.452, width: 0.17, label: "Plant stand", pot: 0xF2C3B5),
+        IndoorSpot(footX: 0.912, footY: 0.547, width: 0.17, label: "Plant stand"),
+        IndoorSpot(
+            footX: 0.145, footY: 0.905, width: 0.42, label: "Floor · left corner",
+            cardOnTop: true, emptySize: CGSize(width: 70, height: 50)
+        ),
+        IndoorSpot(
+            footX: 0.86, footY: 0.905, width: 0.44, label: "Floor · right corner",
+            cardOnTop: true, emptySize: CGSize(width: 50, height: 36), pot: 0xD98A62
+        ),
+        IndoorSpot(footX: 0.28, footY: 0.372, width: 0.22, label: "Wall shelf", pot: 0xF2C3B5),
+        IndoorSpot(footX: 0.912, footY: 0.642, width: 0.17, label: "Plant stand"),
+        IndoorSpot(footX: 0.71, footY: 0.754, width: 0.16, label: "Coffee table", cardOnTop: true)
+    ]
+
+    /// Same foot as the plant art (`GardenPlantSprite`).
+    static let footAnchor = UnitPoint(x: 0.5, y: 0.9286)
+
+    static func spot(for index: Int) -> IndoorSpot {
+        spots[index % spots.count]
+    }
 }
 
 // MARK: - Indoor scene
 
-/// Illustrated living room with the user's indoor plants.
+/// Illustrated living room with the user's indoor plants on fixed spots.
 struct GardenIndoorScene: View {
     let size: CGSize
     let plants: [GardenPlant]
@@ -78,6 +56,7 @@ struct GardenIndoorScene: View {
     var weather: GardenWeatherMood = .sunny
     var newlyAddedPlantID: GardenPlant.ID?
     var onClearNewlyAdded: () -> Void = {}
+    var onAddPlant: () -> Void = {}
     let onSelect: (GardenPlant) -> Void
     let onBackgroundTap: () -> Void
 
@@ -91,10 +70,12 @@ struct GardenIndoorScene: View {
     var body: some View {
         TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
             let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
-            // Must be a ZStack — bare builder siblings were laid out off-screen and clipped.
             ZStack(alignment: .topLeading) {
                 GardenLivingRoomArt(size: size, weather: weather, time: time)
-                plantLayer(time: time)
+                emptySpots
+                ForEach(Array(plants.enumerated()), id: \.element.id) { index, plant in
+                    indoorPlant(plant, spot: IndoorLayout.spot(for: index), index: index, time: time)
+                }
             }
             .frame(width: size.width, height: size.height)
         }
@@ -103,6 +84,7 @@ struct GardenIndoorScene: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onBackgroundTap)
         .animation(GardenAnim.weather, value: weather)
+        .animation(GardenAnim.snappy, value: selectedPlantID)
         .onAppear {
             hasAppeared = false
             withAnimation(GardenAnim.lush) {
@@ -111,68 +93,185 @@ struct GardenIndoorScene: View {
         }
     }
 
-    private func plantLayer(time: Double) -> some View {
-        ForEach(Array(plants.enumerated()), id: \.element.id) { index, plant in
-            let place = IndoorLayout.placement(for: index)
-            indoorPlant(plant: plant, place: place, index: index, time: time)
+    // MARK: Empty spots
+
+    private var emptySpots: some View {
+        ForEach(plants.count..<max(plants.count, IndoorLayout.spots.count), id: \.self) { index in
+            let spot = IndoorLayout.spots[index]
+            Button(action: onAddPlant) {
+                IndoorEmptySpot(size: spot.emptySize)
+            }
+            .buttonStyle(GardenPressStyle())
+            .position(
+                x: spot.footX * size.width,
+                y: spot.footY * size.height - spot.emptySize.height / 2 - 2
+            )
+            .opacity(selectedPlantID == nil ? 1 : 0.5)
+            .accessibilityLabel("Add a plant to the \(spot.label.lowercased())")
         }
     }
 
-    private func indoorPlant(
-        plant: GardenPlant,
-        place: IndoorPlacement,
-        index: Int,
-        time: Double
-    ) -> some View {
-        let unitX = size.width / IndoorLayout.sceneWidth
-        let unitY = size.height / IndoorLayout.sceneHeight
-        let drawnScale = place.scale
-        let unitHeight = 11.5 * drawnScale
-        let frame = CGSize(width: 1.8 * unitHeight * unitX, height: 1.4 * unitHeight * unitY)
+    // MARK: Plants
+
+    private func indoorPlant(_ plant: GardenPlant, spot: IndoorSpot, index: Int, time: Double) -> some View {
+        let width = spot.width * size.width
+        let frame = CGSize(width: width, height: width * 140 / 180)
         let foot = IndoorLayout.footAnchor
-        // `position` is the view centre — place it so the pot foot lands on `base`.
-        let footY = CGFloat(place.base.yUnits) * unitY
-        let center = CGPoint(
-            x: CGFloat(place.base.xUnits) * unitX,
-            y: footY - frame.height * (foot.y - 0.5)
-        )
+        let potSize = CGSize(width: frame.width * 0.36, height: frame.width * 0.36 * 0.78)
+        let potBottom = spot.footY * size.height
+        // The art's soil sits just inside the pot rim.
+        let artFoot = potBottom - potSize.height * 0.78
+        let center = CGPoint(x: spot.footX * size.width, y: artFoot - frame.height * (foot.y - 0.5))
         let sway = isStill ? 0 : 1.2 * GardenMotion.swing(time, period: 3.8, offset: Double(index) * 0.8)
         let isSelected = plant.id == selectedPlantID
-        let isNewlyAdded = plant.id == newlyAddedPlantID
-        return Button {
-            onSelect(plant)
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                if isNewlyAdded {
-                    PlantRippleHighlightView(
-                        diameter: max(frame.width, frame.height) * 0.9,
-                        onFinished: onClearNewlyAdded
-                    )
-                    .position(x: frame.width / 2, y: frame.height * 0.5)
+        let isDimmed = selectedPlantID != nil && !isSelected
+        let markerY = center.y - frame.height * 0.3
+        return ZStack(alignment: .topLeading) {
+            Button {
+                onSelect(plant)
+            } label: {
+                ZStack {
+                    if plant.id == newlyAddedPlantID {
+                        PlantRippleHighlightView(
+                            diameter: max(frame.width, frame.height) * 0.9,
+                            onFinished: onClearNewlyAdded
+                        )
+                    }
+                    Image(plant.artName)
+                        .resizable()
+                        .frame(width: frame.width, height: frame.height)
+                        .rotationEffect(.degrees(sway), anchor: foot)
+                        .scaleEffect(hasAppeared ? 1 : 0.2, anchor: foot)
+                    IndoorPot(color: Color(gardenHex: spot.pot))
+                        .frame(width: potSize.width, height: potSize.height)
+                        .position(x: frame.width / 2, y: frame.height * foot.y + potSize.height * 0.28)
                 }
-                Image(plant.artName)
-                    .resizable()
-                    .frame(width: frame.width, height: frame.height)
-                    .rotationEffect(.degrees(sway), anchor: foot)
-                    .scaleEffect(hasAppeared ? 1 : 0.2, anchor: foot)
-                    .opacity(hasAppeared ? 1 : 0)
-                Circle()
-                    .fill(plant.health.tint)
-                    .frame(width: 12, height: 12)
-                    .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                    .offset(x: 4, y: 4)
-                    .opacity(hasAppeared ? 1 : 0)
+                .frame(width: frame.width, height: frame.height)
+                .contentShape(Rectangle().inset(by: frame.width * 0.22))
             }
-            .shadow(
-                color: isSelected ? GardenPalette.sunlight.opacity(0.75) : Color.black.opacity(0.12),
-                radius: isSelected ? 10 : 5,
-                y: 3
-            )
+            .buttonStyle(.plain)
+            .position(center)
+            .opacity(hasAppeared ? (isDimmed ? 0.45 : 1) : 0)
+            .accessibilityLabel("\(plant.name), \(plant.health.title)")
+
+            if isSelected {
+                IndoorPlantTag(name: plant.name)
+                    .position(x: tagX(center.x), y: markerY - size.height * 0.035)
+                    .transition(.scale.combined(with: .opacity))
+            } else {
+                IndoorHealthDot(health: plant.health)
+                    .position(x: center.x, y: markerY)
+                    .opacity(hasAppeared && !isDimmed ? 1 : 0)
+            }
         }
-        .buttonStyle(.plain)
-        .position(center)
-        .zIndex(20 + Double(index))
-        .accessibilityLabel("\(plant.name), \(plant.health.title)")
+        .zIndex(isSelected ? 100 : 20 + Double(index))
+    }
+
+    /// Keep the tag pill on screen for spots near the edges.
+    private func tagX(_ centerX: CGFloat) -> CGFloat {
+        min(max(centerX, 70), size.width - 70)
+    }
+}
+
+// MARK: - Scene pieces
+
+/// Small health dot floating above each plant.
+struct IndoorHealthDot: View {
+    let health: PlantHealth
+
+    var body: some View {
+        Circle()
+            .fill(health.tint)
+            .frame(width: 11, height: 11)
+            .padding(3)
+            .background(Circle().fill(Color.white))
+            .shadow(color: Color.black.opacity(0.12), radius: 3, y: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Dark green name pill shown over the selected plant.
+struct IndoorPlantTag: View {
+    let name: String
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .stroke(Color.white, lineWidth: 1.8)
+                .frame(width: 10, height: 10)
+            Text(name)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.white)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 28)
+        .background(Capsule().fill(GardenPalette.forest))
+        .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 2).padding(-2))
+        .shadow(color: GardenPalette.forest.opacity(0.35), radius: 6, y: 2)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Simple flat pot with a rim, drawn under each indoor plant.
+struct IndoorPot: View {
+    let color: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let height = proxy.size.height
+            ZStack(alignment: .top) {
+                Path { path in
+                    path.move(to: CGPoint(x: width * 0.06, y: height * 0.18))
+                    path.addLine(to: CGPoint(x: width * 0.94, y: height * 0.18))
+                    path.addLine(to: CGPoint(x: width * 0.8, y: height))
+                    path.addLine(to: CGPoint(x: width * 0.2, y: height))
+                    path.closeSubpath()
+                }
+                .fill(color)
+                Path { path in
+                    path.move(to: CGPoint(x: width * 0.06, y: height * 0.3))
+                    path.addLine(to: CGPoint(x: width * 0.94, y: height * 0.3))
+                    path.addLine(to: CGPoint(x: width * 0.8, y: height))
+                    path.addLine(to: CGPoint(x: width * 0.5, y: height))
+                    path.closeSubpath()
+                }
+                .fill(Color.black.opacity(0.06))
+                RoundedRectangle(cornerRadius: height * 0.08, style: .continuous)
+                    .fill(color)
+                    .brightness(-0.04)
+                    .frame(width: width, height: height * 0.24)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Dashed pot-shaped "+" spot where a new plant can go.
+struct IndoorEmptySpot: View {
+    let size: CGSize
+
+    var body: some View {
+        let side = min(size.width, size.height)
+        let shape = UnevenRoundedRectangle(
+            topLeadingRadius: side * 0.12,
+            bottomLeadingRadius: side * 0.38,
+            bottomTrailingRadius: side * 0.38,
+            topTrailingRadius: side * 0.12,
+            style: .continuous
+        )
+        shape
+            .fill(Color(gardenHex: 0xEFECD6).opacity(0.95))
+            .overlay(
+                shape.stroke(GardenPalette.forest.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            )
+            .overlay(
+                Image(systemName: "plus")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(GardenPalette.forest)
+            )
+            .frame(width: size.width, height: size.height)
     }
 }
 
@@ -212,10 +311,9 @@ struct GardenSteppingInsideOverlay: View {
 
 #Preview("Indoor room") {
     GardenIndoorScene(
-        size: CGSize(width: 390, height: 780),
+        size: CGSize(width: 393, height: 852),
         plants: GardenPlant.samples.filter { !$0.isOutdoors && !$0.isInClinic },
         selectedPlantID: nil,
-        weather: .rainy,
         onSelect: { _ in },
         onBackgroundTap: {}
     )

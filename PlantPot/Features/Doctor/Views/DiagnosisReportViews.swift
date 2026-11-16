@@ -136,7 +136,7 @@ struct DiagnosisReportView: View {
     }
 
     private var matchLabel: String {
-        let percent = Int((diagnosis.confidence * 100).rounded())
+        let percent = Int((min(max(diagnosis.confidence, 0), 1) * 100).rounded())
         return percent > 0 ? "\(percent)% match" : "Likely match"
     }
 

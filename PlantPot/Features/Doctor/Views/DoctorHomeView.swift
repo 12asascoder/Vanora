@@ -10,6 +10,7 @@ struct DoctorHomeView: View {
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var historyFilter: DoctorHistoryFilter = .all
     @State private var showFullHistory = false
+    @State private var photoError: String?
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -30,6 +31,14 @@ struct DoctorHomeView: View {
         .plantPotHideNavBar()
         .onChange(of: pickedPhoto) { _, item in
             Task { await loadPicked(item) }
+        }
+        .alert(
+            "Photo not used",
+            isPresented: Binding(get: { photoError != nil }, set: { if !$0 { photoError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(photoError ?? "")
         }
         .sheet(isPresented: $showFullHistory) {
             DiagnosisHistorySheet(
@@ -194,8 +203,11 @@ struct DoctorHomeView: View {
         guard let item else {
             return
         }
+        pickedPhoto = nil
         if let data = try? await item.loadTransferable(type: Data.self) {
-            model.usePhoto(data, store: store, router: router)
+            photoError = await model.usePhoto(data, store: store, router: router)
+        } else {
+            photoError = "That photo could not be opened."
         }
     }
 }

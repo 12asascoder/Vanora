@@ -5,7 +5,7 @@ enum PlantPotConstants {
     static let appTagline = "Your little world of growing possibilities"
     static let defaultRecoveryDays = 14
     static let requestTimeoutSeconds: TimeInterval = PlantPotConfig.requestTimeoutSeconds
-    static let identifyTimeoutSeconds: TimeInterval = 4
+    static let identifyTimeoutSeconds: TimeInterval = 20
     static let diagnoseTimeoutSeconds: TimeInterval = 12
     static let retryCount = PlantPotConfig.retryCount
     static let plantDetectThreshold: Float = 0.45

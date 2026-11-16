@@ -20,6 +20,8 @@ class IdentifyResponse(BaseModel):
     quality: dict[str, Any] = Field(default_factory=dict)
     providers: list[str] = Field(default_factory=list)
     requires_confirmation: bool = True
+    is_plant: bool | None = None
+    is_plant_probability: float | None = None
 
 
 class IdentifyFeedbackRequest(BaseModel):

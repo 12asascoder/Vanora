@@ -64,10 +64,9 @@ struct DoctorStack: View {
 
     private var cameraScreen: some View {
         DoctorCameraView(
-            detector: store.detector,
-            setup: CameraSetup(hint: model.liveHint, showsPlaceholder: false, errorMessage: nil),
+            setup: CameraSetup(hint: model.liveHint, errorMessage: nil),
             onClose: { model.closeCamera(router: router) },
-            onPhoto: { model.usePhoto($0, store: store, router: router) }
+            onPhoto: { await model.usePhoto($0, store: store, router: router) }
         )
     }
 
@@ -81,7 +80,8 @@ struct DoctorStack: View {
                 onVoiceNote: recordVoiceNote,
                 onAddToGarden: { model.addDetectedToGarden(app: app, store: store) },
                 onSkipGardenAdd: { model.skipGardenAdd() },
-                onGardenPromptShown: { model.markGardenPromptHandled() }
+                onGardenPromptShown: { model.markGardenPromptHandled() },
+                onPickCandidate: { model.pickCandidate($0) }
             ),
             isRecording: store.speech.isRecording,
             voiceHint: store.speech.errorMessage

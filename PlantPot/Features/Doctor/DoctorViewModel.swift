@@ -21,6 +21,7 @@ final class DoctorViewModel {
     var track: RecoveryTrack?
     var failureMessage = ""
     var liveHint: String?
+    var candidates: [IdentifyHit] = []
 
     init() {
         recent = RecentDiagnosesStore.load()
@@ -68,17 +69,69 @@ final class DoctorViewModel {
         phase = .idle
     }
 
-    func usePhoto(_ data: Data, store: AppStore, router: AppRouter) {
+    /// Names the plant (online first, on-device fallback) and opens the detected screen.
+    /// Returns an error message instead when the photo is not a plant.
+    @MainActor
+    func usePhoto(_ data: Data, store: AppStore, router: AppRouter) async -> String? {
+        // Instant on-device gate first, so selfies and mugs never hit the network.
+        guard let image = UIImage(data: data), store.detector.detect(in: image).isPlant else {
+            return Self.notPlantMessage
+        }
         photoData = data
         gardenPlants = store.plants
+        candidates = []
         applyLocalDetection(store: store)
+        if let online = await identifyOnline(data, store: store) {
+            if online.isPlant == false {
+                photoData = nil
+                return Self.notPlantMessage
+            }
+            applyOnline(online)
+        }
         resolveGardenLink(store: store)
         phase = .detected
         router.setDoctor([.detected])
         Haptics.tap()
+        return nil
+    }
+
+    static let notPlantMessage = "That doesn't look like a plant. Point the camera at a plant or leaf and try again."
+
+    /// nil when the backend or both providers are unavailable, so the on-device result stands.
+    private func identifyOnline(_ data: Data, store: AppStore) async -> IdentifyResponse? {
+        let token = await store.supabase.currentToken()
+        guard let response = try? await store.doctorService.identifySpecies(image: data, token: token),
+              response.isPlant != nil || response.hits.isEmpty == false else {
+            return nil
+        }
+        return response
+    }
+
+    private func applyOnline(_ response: IdentifyResponse) {
+        let hits = response.hits.filter { $0.commonName.isEmpty == false }
+        guard let top = hits.first else {
+            return
+        }
+        if response.band == "high", response.abstain != true {
+            pickCandidate(top)
+        } else {
+            // Not sure enough to auto-name: the user picks from the top three.
+            detectedName = ""
+            detectedConfidence = 0
+            candidates = Array(hits.prefix(3))
+        }
+    }
+
+    /// nil = "None of these".
+    func pickCandidate(_ hit: IdentifyHit?) {
+        candidates = []
+        detectedName = hit.map { $0.commonName.prefix(1).uppercased() + $0.commonName.dropFirst() } ?? ""
+        detectedConfidence = min(max(hit?.confidence ?? 0, 0), 1)
     }
 
     private func applyLocalDetection(store: AppStore) {
+        detectedName = ""
+        detectedConfidence = 0
         guard let photoData, let image = UIImage(data: photoData) else {
             detectedName = ""
             detectedConfidence = 0
@@ -97,7 +150,7 @@ final class DoctorViewModel {
             return false
         }
         detectedName = name
-        detectedConfidence = max(detectedConfidence, confidence)
+        detectedConfidence = min(max(confidence, 0), 1)
         return true
     }
 

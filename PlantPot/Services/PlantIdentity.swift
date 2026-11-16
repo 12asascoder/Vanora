@@ -21,6 +21,9 @@ struct IdentifyHit: Hashable, Decodable {
 struct IdentifyResponse: Decodable {
     var hits: [IdentifyHit]
     var source: String
+    var band: String?
+    var abstain: Bool?
+    var isPlant: Bool?
 }
 
 enum PlantIdentityAliases {

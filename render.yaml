@@ -33,3 +33,5 @@ services:
         sync: false
       - key: PLANTNET_API_KEY
         sync: false
+      - key: PLANT_ID_API_KEY
+        sync: false

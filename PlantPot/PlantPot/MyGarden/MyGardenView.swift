@@ -105,10 +105,18 @@ struct MyGardenView: View {
     @ViewBuilder
     private var header: some View {
         if space == .indoor {
-            IndoorGardenHeader(
-                plantCount: indoorPlants.count,
-                onBack: { exitHouse() }
-            )
+            VStack(spacing: 0) {
+                IndoorGardenHeader(
+                    plantCount: indoorPlants.count,
+                    hint: indoorHint,
+                    onBack: { exitHouse() }
+                )
+                if let selected = selectedIndoor, selected.spot.cardOnTop {
+                    indoorCard(selected.plant, spot: selected.spot)
+                        .padding(.horizontal, 16)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
             .transition(.move(edge: .top).combined(with: .opacity))
         } else if showsOutdoorChrome {
             GardenHeaderView(
@@ -133,6 +141,7 @@ struct MyGardenView: View {
                         weather: mood,
                         newlyAddedPlantID: model.newlyAddedPlantID,
                         onClearNewlyAdded: { model.clearNewlyAdded() },
+                        onAddPlant: actions.addPlant,
                         onSelect: { select($0) },
                         onBackgroundTap: { clearSelection() }
                     )
@@ -216,20 +225,48 @@ struct MyGardenView: View {
         .animation(GardenAnim.door, value: space)
     }
 
+    /// The selected indoor plant and the spot it sits on.
+    private var selectedIndoor: (plant: GardenPlant, spot: IndoorSpot)? {
+        guard let id = model.selectedPlantID,
+              let index = indoorPlants.firstIndex(where: { $0.id == id }) else {
+            return nil
+        }
+        return (indoorPlants[index], IndoorLayout.spot(for: index))
+    }
+
+    private var indoorHint: String? {
+        if selectedIndoor != nil {
+            return nil
+        }
+        return indoorPlants.isEmpty
+            ? "No plants yet · tap a + spot to place one"
+            : "Tap a plant to see how it’s doing"
+    }
+
     @ViewBuilder
     private var indoorBottomChrome: some View {
-        if let plant = model.selectedPlant, indoorPlants.contains(where: { $0.id == plant.id }) {
-            selectionCard(for: plant)
+        if let selected = selectedIndoor {
+            if !selected.spot.cardOnTop {
+                indoorCard(selected.plant, spot: selected.spot)
+            }
         } else if indoorPlants.isEmpty {
-            Text("No indoor plants yet — add one kept inside.")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(GardenPalette.inkSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .frame(maxWidth: .infinity)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            IndoorAddPlantButton(action: actions.addPlant)
+                .padding(.bottom, 8)
         }
+    }
+
+    private func indoorCard(_ plant: GardenPlant, spot: IndoorSpot) -> some View {
+        IndoorPlantCard(
+            plant: plant,
+            spotLabel: spot.label,
+            onClose: { clearSelection() },
+            onLogCare: { actions.performCare(plant) },
+            onView: {
+                clearSelection()
+                actions.openPlant(plant)
+            }
+        )
+        .id(plant.id)
     }
 
     private func selectionCard(for plant: GardenPlant) -> some View {
