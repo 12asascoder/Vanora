@@ -86,9 +86,11 @@ struct KeyboardDismissEnabler: UIViewControllerRepresentable {
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             guard let window = view.window else { return }
-            let hasRecognizer = window.gestureRecognizers?.contains(where: { $0 is GlobalKeyboardDismissGestureRecognizer }) ?? false
-            if !hasRecognizer {
-                let tap = GlobalKeyboardDismissGestureRecognizer(target: self, action: #selector(handleTap))
+            let alreadyAttached = window.gestureRecognizers?.contains {
+                $0 is GlobalKeyboardDismissTap
+            } ?? false
+            if !alreadyAttached {
+                let tap = GlobalKeyboardDismissTap(target: self, action: #selector(handleTap))
                 tap.cancelsTouchesInView = false
                 tap.delegate = self
                 window.addGestureRecognizer(tap)
@@ -100,17 +102,15 @@ struct KeyboardDismissEnabler: UIViewControllerRepresentable {
         }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            if let targetView = touch.view {
-                if targetView is UIControl || targetView is UITextField || targetView is UITextView {
-                    return false
-                }
+            if let target = touch.view {
+                return !(target is UIControl || target is UITextField || target is UITextView)
             }
             return true
         }
     }
-
-    final class GlobalKeyboardDismissGestureRecognizer: UITapGestureRecognizer {}
 }
+
+private final class GlobalKeyboardDismissTap: UITapGestureRecognizer {}
 
 struct InteractivePopEnabler: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Controller {
