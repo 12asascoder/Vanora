@@ -141,7 +141,7 @@ struct DiagnosisReportView: View {
     }
 
     private var estimateDays: Int {
-        max(5, min(diagnosis.steps.isEmpty ? 5 : diagnosis.steps.count, 7))
+        DiseaseRecoveryLibrary.plan(forDiseaseName: diagnosis.diseaseName).protocolDays
     }
 
     private var points: [String] {

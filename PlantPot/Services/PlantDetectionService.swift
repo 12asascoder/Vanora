@@ -39,7 +39,8 @@ final class PlantDetectionService {
         let plantConfidence = plant?.confidence ?? 0
         let diseaseConfidence = disease?.confidence ?? 0
         let host = Self.hostName(from: disease?.identifier ?? plant?.identifier)
-        let diseaseName = disease.map { Self.prettyLabel(Self.diseaseName(from: $0.identifier)) }
+        let rawDisease = disease.map { Self.prettyLabel(Self.diseaseName(from: $0.identifier)) }
+        let diseaseName = rawDisease.map { DiseaseDetectionLibrary.displayName(from: $0) ?? $0 }
         let label = Self.speciesLabel(plantLabel: plantLabel, host: host)
         let isPlant = Self.isPlant(
             plantLabel: plantLabel,
@@ -50,6 +51,10 @@ final class PlantDetectionService {
         let confidence = max(plantConfidence, diseaseConfidence)
         let quick = diseaseName.map { name in
             let percent = Int(diseaseConfidence * 100)
+            let hint = DiseaseDetectionLibrary.explanation(for: name)
+            if let hint, hint.isEmpty == false {
+                return "Quick check: \(name) (\(percent)%). \(hint)"
+            }
             return "Quick check: \(name) (\(percent)%)."
         }
         return DetectionResult(
@@ -88,7 +93,8 @@ final class PlantDetectionService {
             )
         }
         let issue = disease.isEmpty ? "Leaf issue" : disease
-        var explanation = DiseaseCopy.fallback(for: issue)
+        var explanation = DiseaseDetectionLibrary.explanation(for: issue)
+            ?? DiseaseCopy.fallback(for: issue)
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmedNotes.isEmpty == false {
             explanation += " Note from you: \(trimmedNotes)"
@@ -164,6 +170,10 @@ final class PlantDetectionService {
     }
 
     private static func speciesLabel(plantLabel: String, host: String?) -> String {
+        if let fromLibrary = PlantDetectionLibrary.displayName(from: plantLabel)
+            ?? host.flatMap({ PlantDetectionLibrary.displayName(from: $0) }) {
+            return fromLibrary
+        }
         if let species = PlantIdentityAliases.canonicalName(from: plantLabel)
             ?? PlantIdentityAliases.canonicalName(from: host ?? "") {
             return species
@@ -181,6 +191,9 @@ final class PlantDetectionService {
     private static func hostName(from identifier: String?) -> String? {
         guard let identifier, identifier.isEmpty == false else {
             return nil
+        }
+        if let hinted = DiseaseDetectionLibrary.hostHint(from: identifier) {
+            return hinted
         }
         let host = identifier.components(separatedBy: "___").first ?? identifier
         let cleaned = prettyLabel(host)
@@ -200,8 +213,7 @@ final class PlantDetectionService {
     }
 
     private static func isHealthy(_ disease: String) -> Bool {
-        let text = disease.lowercased()
-        return text == "healthy" || text.hasSuffix(" healthy")
+        DiseaseDetectionLibrary.isHealthy(disease)
     }
 
     private static func prettyLabel(_ raw: String) -> String {
@@ -213,6 +225,10 @@ final class PlantDetectionService {
     }
 
     private static func careSteps(for disease: String, explanation: String) -> [CareStep] {
+        let fromLibrary = DiseaseRecoveryLibrary.careSteps(forDiseaseName: disease)
+        if fromLibrary.isEmpty == false {
+            return fromLibrary
+        }
         let points = DiseaseCopy.points(for: disease, explanation: explanation)
         return points.enumerated().map { index, point in
             CareStep(
@@ -227,7 +243,11 @@ final class PlantDetectionService {
     }
 
     private static func healthySteps() -> [CareStep] {
-        [
+        let fromLibrary = DiseaseRecoveryLibrary.careSteps(forDiseaseName: "Healthy")
+        if fromLibrary.isEmpty == false {
+            return fromLibrary
+        }
+        return [
             CareStep(
                 id: UUID(),
                 order: 1,

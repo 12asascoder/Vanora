@@ -105,8 +105,63 @@ enum RecommendationEngine {
         return RecommendationSeedFile(weights: .default, plants: [])
     }()
 
+    /// Purpose DB first, then seed care data overlaid for matching names.
+    private static let mergedCatalog: [PlantRecord] = merge(
+        purpose: PurposePlantLibrary.plantRecords,
+        seed: bundledSeed.plants
+    )
+
     static var weights: RecommendationWeights { bundledSeed.weights }
-    static var catalog: [PlantRecord] { bundledSeed.plants }
+    static var catalog: [PlantRecord] { mergedCatalog }
+
+    /// Merges Sprout purpose plants with the larger care seed.
+    private static func merge(purpose: [PlantRecord], seed: [PlantRecord]) -> [PlantRecord] {
+        var byName: [String: PlantRecord] = [:]
+        var order: [String] = []
+
+        for plant in purpose {
+            let key = PurposePlantLibrary.normalized(plant.commonName)
+            byName[key] = plant
+            order.append(key)
+        }
+
+        for plant in seed {
+            let key = PurposePlantLibrary.normalized(plant.commonName)
+            if let purposePlant = byName[key] {
+                byName[key] = overlay(seed: plant, purpose: purposePlant)
+            } else {
+                byName[key] = plant
+                order.append(key)
+            }
+        }
+        return order.compactMap { byName[$0] }
+    }
+
+    /// Keep Sprout purposes/spaces; prefer seed care fields when present.
+    private static func overlay(seed: PlantRecord, purpose: PlantRecord) -> PlantRecord {
+        PlantRecord(
+            id: purpose.id.isEmpty ? seed.id : purpose.id,
+            commonName: purpose.commonName.isEmpty ? seed.commonName : purpose.commonName,
+            botanicalName: seed.botanicalName.isEmpty ? purpose.botanicalName : seed.botanicalName,
+            imageRef: seed.imageRef.isEmpty ? purpose.imageRef : seed.imageRef,
+            lightMinHours: seed.lightMinHours,
+            lightMaxHours: seed.lightMaxHours,
+            waterNeeds: seed.waterNeeds.isEmpty ? purpose.waterNeeds : seed.waterNeeds,
+            humidity: seed.humidity.isEmpty ? purpose.humidity : seed.humidity,
+            tempMinC: seed.tempMinC,
+            tempMaxC: seed.tempMaxC,
+            indoorOk: purpose.indoorOk || seed.indoorOk,
+            outdoorOk: purpose.outdoorOk || seed.outdoorOk,
+            matureSizeCm: seed.matureSizeCm > 0 ? seed.matureSizeCm : purpose.matureSizeCm,
+            growthRate: seed.growthRate.isEmpty ? purpose.growthRate : seed.growthRate,
+            purposes: purpose.purposes.isEmpty ? seed.purposes : purpose.purposes,
+            spaces: purpose.spaces.isEmpty ? seed.spaces : Array(Set(purpose.spaces + seed.spaces)).sorted(),
+            difficulty: seed.difficulty.isEmpty ? purpose.difficulty : seed.difficulty,
+            toxicToPets: seed.toxicToPets,
+            climateZones: seed.climateZones.isEmpty ? purpose.climateZones : seed.climateZones,
+            careSummary: seed.careSummary.isEmpty ? purpose.careSummary : seed.careSummary
+        )
+    }
 
     static func getRecommendations(
         profile: RecommendationProfile,
@@ -190,14 +245,16 @@ enum RecommendationEngine {
                 confidence *= 0.85
                 warnings.append("Relaxed match — confirm light and space fit.")
             }
+            let purposeReason = PurposePlantLibrary.reason(forPlantID: plant.id, goals: profile.goals)
+            let purposeSources = PurposePlantLibrary.sources(forPlantID: plant.id, goals: profile.goals)
             return RankedPlant(
                 plant: plant,
                 score: (total * 100).rounded() / 100,
-                reason: reason(for: plant, profile: profile, purpose: purpose, light: light),
+                reason: purposeReason ?? reason(for: plant, profile: profile, purpose: purpose, light: light),
                 relaxed: relaxed,
                 confidence: (confidence * 1000).rounded() / 1000,
                 warnings: warnings,
-                sources: ["plantpot-seed"]
+                sources: purposeSources.isEmpty ? ["plantpot-seed"] : purposeSources
             )
         }
         .sorted {

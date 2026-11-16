@@ -93,10 +93,16 @@ enum PlantCatalog {
     /// Popular plants for "Find it by name", filtered by a search query.
     static func search(_ query: String) -> [CatalogPlant] {
         let text = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !text.isEmpty else {
-            return all.filter(\.isSuggested)
+        let purposePlants = PurposePlantLibrary.plantRecords.compactMap(synthesize(from:))
+        var byID: [String: CatalogPlant] = [:]
+        for plant in all + purposePlants {
+            byID[plant.id] = plant
         }
-        return all.filter { $0.name.lowercased().contains(text) }
+        let combined = byID.values.sorted { $0.name < $1.name }
+        guard !text.isEmpty else {
+            return combined.filter(\.isSuggested)
+        }
+        return combined.filter { $0.name.lowercased().contains(text) }
     }
 
     /// Suggestions ranked by goals, spaces and sun.
@@ -121,18 +127,21 @@ enum PlantCatalog {
     /// Builds a catalogue entry from engine seed when art mapping is missing.
     private static func synthesize(from record: PlantRecord) -> CatalogPlant? {
         let kind = GardenPlantKind.allCases.first { record.imageRef.contains($0.rawValue) } ?? .fern
-        let goals = Set(GrowGoal.allCases.filter { record.purposes[$0.rawValue] != nil })
+        let goals = Set(GrowGoal.allCases.filter { (record.purposes[$0.rawValue] ?? 0) > 0 })
         let spaces = Set(GrowSpace.allCases.filter { record.spaces.contains($0.rawValue) })
+        let difficulty = record.difficulty.isEmpty
+            ? "Easy"
+            : record.difficulty.prefix(1).uppercased() + record.difficulty.dropFirst()
         return CatalogPlant(
             id: record.id,
             kind: kind,
             name: record.commonName,
             reason: record.careSummary,
             careTags: [record.careSummary],
-            difficulty: record.difficulty.capitalized,
+            difficulty: difficulty,
             baseFit: 70,
             goals: goals,
-            spaces: spaces,
+            spaces: spaces.isEmpty ? [.indoor, .balcony] : spaces,
             isSuggested: true
         )
     }

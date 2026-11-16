@@ -2,7 +2,13 @@ import Foundation
 
 enum LocalRecoveryBuilder {
     static func track(from diagnosis: Diagnosis) -> RecoveryTrack {
-        prepared(rawTrack(plant: diagnosis.plantName, issue: diagnosis.diseaseName, steps: diagnosis.steps))
+        prepared(
+            libraryTrack(
+                plant: diagnosis.plantName,
+                issue: diagnosis.diseaseName,
+                diagnosisSteps: diagnosis.steps
+            )
+        )
     }
 
     static func track(from summary: DiagnosisSummary) -> RecoveryTrack {
@@ -10,7 +16,7 @@ enum LocalRecoveryBuilder {
             return track(from: diagnosis)
         }
         return prepared(
-            rawTrack(plant: summary.plantName, issue: summary.issue, steps: [])
+            libraryTrack(plant: summary.plantName, issue: summary.issue, diagnosisSteps: [])
         )
     }
 
@@ -24,28 +30,19 @@ enum LocalRecoveryBuilder {
             kept.totalTasks = max(incoming.totalTasks, incoming.tasks.count)
             return kept
         }
-        let unique = uniqueSteps(incoming.tasks)
-        let source = unique.isEmpty ? incoming.tasks : unique
-        let days = max(incoming.totalDays, 1)
-        var tasks: [RecoveryTask] = []
-        for day in 1...days {
-            for step in source {
-                tasks.append(
-                    RecoveryTask(
-                        id: UUID(),
-                        title: step.title,
-                        detail: step.detail,
-                        isDone: false,
-                        sourceName: step.sourceName,
-                        day: day,
-                        when: day == 1 ? "Today" : "Day \(day)"
-                    )
-                )
-            }
+
+        // Prefer the bundled day-by-day library so each day is a distinct step.
+        let library = DiseaseRecoveryLibrary.recoveryTasks(forDiseaseName: incoming.issue)
+        let tasks: [RecoveryTask]
+        if library.tasks.count >= library.days {
+            tasks = library.tasks
+        } else if incoming.tasks.isEmpty == false {
+            tasks = scheduleUnique(steps: uniqueSteps(incoming.tasks), days: max(incoming.totalDays, 5))
+        } else {
+            tasks = library.tasks
         }
-        if tasks.isEmpty {
-            tasks = fallbackTasks(days: days)
-        }
+
+        let days = max(incoming.totalDays, library.days, tasks.map(\.day).max() ?? 1, 1)
         return RecoveryTrack(
             plantName: CareGardenPlantMatcher.displayName(from: incoming.plantName),
             day: 1,
@@ -62,21 +59,31 @@ enum LocalRecoveryBuilder {
         )
     }
 
-    private static func rawTrack(plant: String, issue: String, steps: [CareStep]) -> RecoveryTrack {
-        let sourced = steps.filter { $0.sourceName.isEmpty == false }
-        let used = sourced.isEmpty ? steps : sourced
-        let days = max(5, used.isEmpty ? 5 : min(used.count, 7))
-        let tasks = used.map { step in
-            RecoveryTask(
-                id: UUID(),
-                title: step.title,
-                detail: step.detail,
-                isDone: false,
-                sourceName: step.sourceName,
-                day: 1,
-                when: "Today"
-            )
+    /// Builds a fresh track from the on-device solutions JSON (plus optional diagnosis steps).
+    private static func libraryTrack(
+        plant: String,
+        issue: String,
+        diagnosisSteps: [CareStep]
+    ) -> RecoveryTrack {
+        let library = DiseaseRecoveryLibrary.recoveryTasks(forDiseaseName: issue)
+        var tasks = library.tasks
+        if tasks.isEmpty, diagnosisSteps.isEmpty == false {
+            let sourced = diagnosisSteps.filter { $0.sourceName.isEmpty == false }
+            let used = sourced.isEmpty ? diagnosisSteps : sourced
+            let mapped = used.map {
+                RecoveryTask(
+                    id: UUID(),
+                    title: $0.title,
+                    detail: $0.detail,
+                    isDone: false,
+                    sourceName: $0.sourceName,
+                    day: 1,
+                    when: "Today"
+                )
+            }
+            tasks = scheduleUnique(steps: uniqueSteps(mapped), days: max(5, min(used.count, 7)))
         }
+        let days = max(library.days, tasks.map(\.day).max() ?? 5, 1)
         return RecoveryTrack(
             plantName: CareGardenPlantMatcher.displayName(from: plant),
             day: 1,
@@ -87,6 +94,31 @@ enum LocalRecoveryBuilder {
             photos: [],
             issue: issue
         )
+    }
+
+    /// Spreads unique steps across days — never clones the whole list onto every day.
+    private static func scheduleUnique(steps: [RecoveryTask], days: Int) -> [RecoveryTask] {
+        guard steps.isEmpty == false else {
+            return DiseaseRecoveryLibrary.recoveryTasks(forDiseaseName: "").tasks
+        }
+        return (1...days).map { day in
+            let step = steps[(day - 1) % steps.count]
+            let cycle = (day - 1) / steps.count
+            var detail = step.detail
+            if cycle > 0 {
+                detail = "Continue: \(detail.trimmingCharacters(in: CharacterSet(charactersIn: "."))). "
+                    + "Compare with day \(day - steps.count)."
+            }
+            return RecoveryTask(
+                id: UUID(),
+                title: step.title,
+                detail: detail,
+                isDone: false,
+                sourceName: step.sourceName,
+                day: day,
+                when: day == 1 ? "Today" : "Day \(day)"
+            )
+        }
     }
 
     private static func uniqueSteps(_ tasks: [RecoveryTask]) -> [RecoveryTask] {
@@ -101,19 +133,5 @@ enum LocalRecoveryBuilder {
             unique.append(task)
         }
         return unique
-    }
-
-    private static func fallbackTasks(days: Int) -> [RecoveryTask] {
-        (1...days).map { day in
-            RecoveryTask(
-                id: UUID(),
-                title: "Scout and continue ongoing care",
-                detail: "Check new growth. Keep airflow. Note whether symptoms are slowing.",
-                isDone: false,
-                sourceName: "\(PlantPotConstants.appName) recovery protocol",
-                day: day,
-                when: day == 1 ? "Today" : "Day \(day)"
-            )
-        }
     }
 }
