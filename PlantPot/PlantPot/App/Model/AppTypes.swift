@@ -212,6 +212,8 @@ enum SunAmount: String, CaseIterable, Identifiable, Codable, Sendable {
             return "3 to 6 hours"
         case .little:
             return "Under 3 hours"
+        case .little:
+            return "No sunlight comes in"
         }
     }
 
