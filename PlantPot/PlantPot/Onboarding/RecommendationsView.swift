@@ -106,7 +106,7 @@ struct RecommendationsView: View {
             app.removeLatestPlant(catalogID: plant.id)
             flash("\(plant.name) removed from your garden")
         } else if app.addPlant(plant, placement: app.defaultPlacement) != nil {
-            flash("\(plant.name) planted · watering is on your Home tasks")
+            flash("\(plant.name) planted ·")
         } else {
             flash("Your garden is full. Remove a plant to make room.")
         }
