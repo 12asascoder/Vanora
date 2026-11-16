@@ -19,9 +19,10 @@ struct AnalysingView: View {
     ]
 
     var body: some View {
-        ZStack(alignment: .top) {
+        // The scene fills everything above the sheet, so no empty band is left between them.
+        VStack(spacing: -28) {
             SetupGardenHeader(
-                focus: ScenePoint(xUnits: 23, yUnits: 140),
+                focus: ScenePoint(xUnits: 23, yUnits: 136),
                 unit: 8.6,
                 plants: [
                     GardenPlant(
@@ -40,20 +41,21 @@ struct AnalysingView: View {
             ) { _, _ in
                 EmptyView()
             }
-            .frame(height: 280)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(false)
+            .overlay(alignment: .top) { topBar }
 
-            VStack(spacing: 0) {
-                topBar
-                Spacer(minLength: 120)
-                sheet
-            }
+            sheet
         }
         .background(GardenPalette.canvas.ignoresSafeArea())
-        .animation(.easeInOut(duration: 0.3), value: showsContinue)
         .task(id: status.isLoading) { await runChecks() }
+        .onChange(of: showsContinue, initial: true) { _, isDone in
+            if isDone {
+                seeDiagnosis()
+            }
+        }
     }
 
     private var topBar: some View {
@@ -83,20 +85,6 @@ struct AnalysingView: View {
                 errorBlock(message)
             } else {
                 checklistCard
-            }
-
-            if showsContinue {
-                VStack(spacing: 8) {
-                    PlantPotPrimaryButton(title: "See the diagnosis", action: seeDiagnosis)
-                    Text("Ready when you are")
-                        .font(PlantPotChrome.caption(12))
-                        .foregroundColor(PlantPotChrome.muted)
-                }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else if status.isLoading {
-                Text("Button appears when analysis completes.")
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.muted)
             }
         }
         .padding(.horizontal, 20)

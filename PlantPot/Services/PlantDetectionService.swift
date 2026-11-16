@@ -130,12 +130,19 @@ final class PlantDetectionService {
 // MARK: - Diagnose & helpers (kept in extension to satisfy type_body_length)
 
 extension PlantDetectionService {
-    func diagnose(in image: UIImage, plantName: String, notes: String) -> Diagnosis {
+    func diagnose(in image: UIImage, plantName: String, notes: String, symptoms: Set<String> = []) -> Diagnosis {
         let result = detect(in: image)
         let plant = preferredPlantName(result.label, fallback: plantName)
         let resolved = plant.isEmpty ? (plantName.isEmpty ? "this plant" : plantName) : plant
         let disease = result.diseaseLabel?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let modelIsSure = result.isPlant && result.diseaseLabel != nil
+            && Double(result.confidence) >= Theme.confidenceThreshold
+            && (Self.isHealthy(disease) == false || symptoms.isEmpty)
+        // The photo model only knows 38 crop leaves; otherwise use the seeded plan for the symptoms.
+        if modelIsSure == false, let issue = SymptomDiagnosis.issue(symptoms: symptoms, notes: trimmedNotes) {
+            return symptomDiagnosis(issue, plant: resolved, notes: trimmedNotes)
+        }
         guard result.isPlant else {
             return Diagnosis(
                 plantName: "",
@@ -173,6 +180,22 @@ extension PlantDetectionService {
             explanation: explanation,
             steps: Self.careSteps(for: issue, explanation: explanation),
             isUnsure: false
+        )
+    }
+
+    private func symptomDiagnosis(_ issue: String, plant: String, notes: String) -> Diagnosis {
+        var explanation = DiseaseDetectionLibrary.explanation(for: issue) ?? DiseaseCopy.fallback(for: issue)
+        if notes.isEmpty == false {
+            explanation += " Note from you: \(notes)"
+        }
+        return Diagnosis(
+            plantName: plant,
+            confidence: 0.75,
+            diseaseName: issue,
+            explanation: explanation,
+            steps: Self.careSteps(for: issue, explanation: explanation),
+            isUnsure: false,
+            issueNote: "Based on the symptoms you described"
         )
     }
 

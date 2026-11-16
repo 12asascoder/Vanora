@@ -199,11 +199,11 @@ struct RecoveryProtocolList: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(phase.id)")
                         .font(PlantPotChrome.heading(14))
-                        .foregroundColor(phase.id == 1 ? .white : PlantPotChrome.forest)
+                        .foregroundColor(phase.isCurrent ? .white : PlantPotChrome.forest)
                         .frame(width: 32, height: 32)
                         .background(
                             Circle().fill(
-                                phase.id == 1
+                                phase.isCurrent
                                     ? PlantPotChrome.forest
                                     : PlantPotChrome.sage.opacity(0.4)
                             )

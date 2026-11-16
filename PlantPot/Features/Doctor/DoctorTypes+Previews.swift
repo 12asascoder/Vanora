@@ -88,7 +88,7 @@ extension PlantDetectedActions {
             onChange: { _ in },
             onAnalyse: {},
             onBack: {},
-            onVoiceNote: {},
+            onVoiceNote: { _ in },
             onAddToGarden: {},
             onSkipGardenAdd: {}
         )

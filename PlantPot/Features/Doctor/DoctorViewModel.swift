@@ -17,6 +17,7 @@ final class DoctorViewModel {
     var declinedGardenAdd = false
     var gardenPromptHandled = false
     var notes = ""
+    var symptoms: Set<String> = []
     var diagnosis: Diagnosis?
     var track: RecoveryTrack?
     var failureMessage = ""
@@ -54,6 +55,8 @@ final class DoctorViewModel {
         failureMessage = ""
         liveHint = nil
         if isRetake == false {
+            notes = ""
+            symptoms = []
             declinedGardenAdd = false
             gardenPromptHandled = false
             gardenLink = .skipped
@@ -156,6 +159,7 @@ final class DoctorViewModel {
 
     func updateDraft(_ draft: DetectedDraft) {
         notes = draft.notes
+        symptoms = draft.symptoms
         if draft.selectedRoomID != selectedPlantID {
             selectCareGardenPlant(draft.selectedRoomID)
         }
@@ -181,7 +185,7 @@ final class DoctorViewModel {
             try? await Task.sleep(for: .milliseconds(2_800))
         }
         let result = checked(
-            store.detector.diagnose(in: image, plantName: detectedName, notes: notes)
+            store.detector.diagnose(in: image, plantName: detectedName, notes: notes, symptoms: symptoms)
         )
         await pause.value
         diagnosis = result

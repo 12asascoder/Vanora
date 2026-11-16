@@ -199,7 +199,7 @@ struct PlantDetectedNotesField: View {
     private var voiceButton: some View {
         Button(action: onVoiceNote) {
             Label(
-                isRecording ? "Listening…" : "Voice note",
+                isRecording ? "Tap to stop" : "Voice note",
                 systemImage: isRecording ? "waveform" : "mic.fill"
             )
             .font(PlantPotChrome.caption(12))

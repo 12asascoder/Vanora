@@ -7,14 +7,11 @@ struct PlantDetectedView: View {
     var voiceHint: String?
 
     @State private var notes: String
-    @State private var selectedSymptoms: Set<String> = []
+    @State private var selectedSymptoms: Set<String>
     @State private var showAddAlert = false
     @State private var didAskToAdd = false
 
-    private let symptoms = [
-        "Brown spots", "Yellow leaves", "Wilting",
-        "Holes", "White powder", "Curling"
-    ]
+    private let symptoms = SymptomDiagnosis.chips
 
     init(
         draft: DetectedDraft,
@@ -27,6 +24,7 @@ struct PlantDetectedView: View {
         self.isRecording = isRecording
         self.voiceHint = voiceHint
         _notes = State(initialValue: draft.notes)
+        _selectedSymptoms = State(initialValue: draft.symptoms)
     }
 
     var body: some View {
@@ -45,11 +43,6 @@ struct PlantDetectedView: View {
         }
         .background(PlantPotChrome.cream.ignoresSafeArea())
         .onAppear(perform: offerAddIfNeeded)
-        .onChange(of: draft.notes) { _, value in
-            if value != notes, isRecording || value.count > notes.count {
-                notes = value
-            }
-        }
         .alert("Add to My Garden?", isPresented: $showAddAlert) {
             Button("Add to Garden") { actions.onAddToGarden() }
             Button("Not now", role: .cancel) { actions.onSkipGardenAdd() }
@@ -153,19 +146,21 @@ struct PlantDetectedView: View {
 
     private func voiceNote() {
         Haptics.tap()
-        actions.onVoiceNote?()
+        actions.onVoiceNote? { text in
+            let spoken = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard spoken.isEmpty == false else {
+                return
+            }
+            let typed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+            notes = typed.isEmpty ? spoken : typed + " " + spoken
+            pushChange()
+        }
     }
 
     private func pushChange() {
         var copy = draft
-        let symptomText = selectedSymptoms.sorted().joined(separator: ", ")
-        if symptomText.isEmpty {
-            copy.notes = notes
-        } else if notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            copy.notes = symptomText
-        } else {
-            copy.notes = symptomText + ". " + notes
-        }
+        copy.notes = notes
+        copy.symptoms = selectedSymptoms
         actions.onChange(copy)
     }
 

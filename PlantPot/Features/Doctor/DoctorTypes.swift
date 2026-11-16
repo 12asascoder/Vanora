@@ -174,7 +174,9 @@ struct DetectedDraft {
     var confidence: Double
     var rooms: [CareGardenPlant]
     var selectedRoomID: UUID?
+    /// What the user typed or said — symptom chips are kept apart in `symptoms`.
     var notes: String
+    var symptoms: Set<String> = []
     var isLoading: Bool
     var errorMessage: String?
     var gardenLink: GardenLinkState = .skipped
@@ -185,7 +187,8 @@ struct PlantDetectedActions {
     var onChange: (DetectedDraft) -> Void
     var onAnalyse: () -> Void
     var onBack: () -> Void
-    var onVoiceNote: (() -> Void)?
+    /// Starts or stops a voice note; the transcript is handed back to the screen.
+    var onVoiceNote: ((@escaping (String) -> Void) -> Void)?
     var onAddToGarden: () -> Void
     var onSkipGardenAdd: () -> Void
     var onGardenPromptShown: () -> Void = {}

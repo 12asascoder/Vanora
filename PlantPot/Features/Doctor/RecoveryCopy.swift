@@ -5,6 +5,8 @@ struct RecoveryPlanPhase: Identifiable, Hashable {
     var dayLabel: String
     var title: String
     var detail: String
+    /// The phase the plant's current day falls in.
+    var isCurrent = false
 }
 
 enum RecoveryCopy {
@@ -97,10 +99,12 @@ enum RecoveryCopy {
         let first = titles.first ?? "Remove and clean"
         let second = titles.dropFirst().first ?? "Protect and dry"
         let third = titles.dropFirst(2).first ?? "Check new growth"
-        return [
+        let day = min(max(track.day, 1), total)
+        let current = day <= earlyEnd ? 1 : (day <= midEnd ? 2 : 3)
+        let phases = [
             RecoveryPlanPhase(
                 id: 1,
-                dayLabel: earlyEnd == 1 ? "Day 1 · now" : "Days 1–\(earlyEnd) · now",
+                dayLabel: earlyEnd == 1 ? "Day 1" : "Days 1–\(earlyEnd)",
                 title: first,
                 detail: "Cut away infection, clean tools, open up airflow."
             ),
@@ -121,6 +125,14 @@ enum RecoveryCopy {
                 detail: "Look for clean new leaves before calling it recovered."
             )
         ]
+        return phases.map { phase in
+            var marked = phase
+            marked.isCurrent = phase.id == current
+            if marked.isCurrent {
+                marked.dayLabel += " · now"
+            }
+            return marked
+        }
     }
 
     static func dayCompleteTitle(day: Int) -> String {

@@ -141,9 +141,9 @@ struct RecoveryTrackView: View {
             return "Continue"
         }
         if track.todayDoneCount > 0 {
-            return "Continue today’s care"
+            return "Continue Day \(track.day) care"
         }
-        return "Start step 1"
+        return "Start Day \(track.day) care"
     }
 
     private func openTask(_ task: RecoveryTask) {

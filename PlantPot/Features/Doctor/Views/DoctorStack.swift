@@ -91,7 +91,7 @@ struct DoctorStack: View {
     private var analysingScreen: some View {
         AnalysingView(
             plantName: model.detectedName,
-            userNotes: model.notes,
+            userNotes: SymptomDiagnosis.description(symptoms: model.symptoms, notes: model.notes),
             status: ScreenStatus(
                 isLoading: model.phase == .analysing,
                 errorMessage: model.phase == .failed ? model.failureMessage : nil
@@ -140,11 +140,9 @@ struct DoctorStack: View {
         )
     }
 
-    private func recordVoiceNote() {
+    private func recordVoiceNote(_ deliver: @escaping (String) -> Void) {
         Task {
-            await store.speech.toggle { text in
-                model.notes = model.notes.isEmpty ? text : model.notes + " " + text
-            }
+            await store.speech.toggle(update: deliver)
         }
     }
 }

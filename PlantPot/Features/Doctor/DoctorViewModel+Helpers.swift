@@ -9,6 +9,7 @@ extension DoctorViewModel {
             rooms: gardenPlants,
             selectedRoomID: selectedPlantID,
             notes: notes,
+            symptoms: symptoms,
             isLoading: false,
             errorMessage: nil,
             gardenLink: gardenLink,
