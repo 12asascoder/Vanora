@@ -13,6 +13,7 @@ struct HomeView: View {
     @State private var completions = 0
     @State private var lastToggledTaskID: String?
     @State private var lastToggleDate = Date.distantPast
+    @State private var recentlyCompletedTaskIDs: Set<String> = []
 
     var body: some View {
         GeometryReader { proxy in
@@ -130,6 +131,9 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var todayContent: some View {
+        let visibleTasks = app.todaysTasks.filter {
+            !app.isDone($0) || recentlyCompletedTaskIDs.contains($0.id)
+        }
         if app.plants.isEmpty {
             HomeEmptyCard(onAddPlant: onAddPlant)
         } else if app.todaysTasks.isEmpty {
@@ -140,22 +144,25 @@ struct HomeView: View {
                 ),
                 tone: .success
             )
+        } else if visibleTasks.isEmpty {
+            SetupNotice(
+                symbol: "checkmark",
+                text: Text("\(Text("All caught up. ").bold())Your garden is happy."),
+                tone: .success
+            )
+            .transition(.opacity)
         } else {
-            ForEach(app.todaysTasks) { task in
+            ForEach(visibleTasks) { task in
                 TaskRow(
                     task: task,
                     isDone: app.isDone(task),
                     onToggle: { toggle(task) },
                     onDetails: detailsAction(for: task)
                 )
-            }
-            if app.todaysTasks.allSatisfy(app.isDone) {
-                SetupNotice(
-                    symbol: "checkmark",
-                    text: Text("\(Text("All caught up. ").bold())Your garden is happy."),
-                    tone: .success
-                )
-                .transition(.opacity)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .scale(scale: 0.96)),
+                    removal: .opacity.combined(with: .scale(scale: 0.96))
+                ))
             }
         }
     }
@@ -197,11 +204,22 @@ struct HomeView: View {
         lastToggleDate = now
 
         let wasDone = app.isDone(task)
+        if !wasDone {
+            recentlyCompletedTaskIDs.insert(task.id)
+        }
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             app.toggle(task)
         }
         if !wasDone {
             completions += 1
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(400))
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    _ = recentlyCompletedTaskIDs.remove(task.id)
+                }
+            }
+        } else {
+            recentlyCompletedTaskIDs.remove(task.id)
         }
     }
 

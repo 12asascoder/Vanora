@@ -72,6 +72,7 @@ struct RecommendationProfile: Hashable, Sendable {
         case .little: return 2
         case .partial: return 4.5
         case .lots: return 7
+        case .none: return 0
         }
     }
 }
@@ -343,7 +344,8 @@ enum RecommendationEngine {
     ) -> String {
         var parts: [String] = []
         if light >= 0.85 {
-            parts.append(profile.sun == .little ? "Thrives in low light" : "Matches your sun hours")
+            let lowSun = profile.sun == .little || profile.sun == .none
+            parts.append(lowSun ? "Thrives in low light" : "Matches your sun hours")
         }
         let bestGoal = profile.goals.max { left, right in
             (plant.purposes[left.rawValue] ?? 0) < (plant.purposes[right.rawValue] ?? 0)

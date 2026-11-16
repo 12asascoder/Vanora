@@ -201,6 +201,7 @@ enum SunAmount: String, CaseIterable, Identifiable, Codable, Sendable {
     case lots
     case partial = "some"
     case little
+    case none
 
     var id: String { rawValue }
 
@@ -213,7 +214,7 @@ enum SunAmount: String, CaseIterable, Identifiable, Codable, Sendable {
         case .little:
             return "Under 3 hours"
         case .none:
-            return "No sunlight comes in"
+            return "No sunlight"
         }
     }
 
@@ -225,6 +226,8 @@ enum SunAmount: String, CaseIterable, Identifiable, Codable, Sendable {
             return "Bright with some shade"
         case .little:
             return "Shade or brief sun"
+        case .none:
+            return "No sunlight comes in the space"
         }
     }
 }
