@@ -96,7 +96,7 @@ enum PurposePlantLibrary {
             return nil
         }
         if let place = best.placement, place.isEmpty == false {
-            return "Great for \(goal.title.lowercased()) on a \(humanPlacement(place))."
+            return "Great for \(goal.title.lowercased()) \(placementPhrase(place))."
         }
         return "Great for \(goal.title.lowercased())."
     }
@@ -209,18 +209,26 @@ enum PurposePlantLibrary {
         return "plant-fern-healthy"
     }
 
-    private static func humanPlacement(_ key: String) -> String {
-        switch key {
-        case "tabletopOrShelf": return "tabletop or shelf"
-        case "indoorCorners": return "indoor corner"
-        case "outdoorSpaces": return "outdoor space"
-        case "smallContainers": return "small container"
-        case "coolRoom": return "cool room"
-        case "studyRoom": return "study"
-        case "livingRoom": return "living room"
-        case "windowsill": return "windowsill"
-        default: return key.replacingOccurrences(of: "_", with: " ")
-        }
+    private static let placementPhrases: [String: String] = [
+        "balcony": "on a balcony",
+        "windowsill": "on a windowsill",
+        "tabletopOrShelf": "on a tabletop or shelf",
+        "indoorCorners": "in an indoor corner",
+        "outdoorSpaces": "outdoors",
+        "smallContainers": "in a small container",
+        "coolRoom": "in a cool room",
+        "studyRoom": "in a study",
+        "livingRoom": "in the living room",
+        "hanging": "in a hanging spot",
+        "kitchen": "in the kitchen",
+        "office": "in an office",
+        "bedroom": "in a bedroom",
+        "bathroom": "in a bathroom",
+        "indoor": "indoors"
+    ]
+
+    private static func placementPhrase(_ key: String) -> String {
+        placementPhrases[key] ?? "in your space"
     }
 
     private static func shortHost(_ url: String) -> String {

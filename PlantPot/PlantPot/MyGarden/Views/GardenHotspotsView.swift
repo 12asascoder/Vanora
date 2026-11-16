@@ -34,27 +34,20 @@ struct GardenHotspotsView: View {
         .frame(width: viewport.size.width, height: viewport.size.height, alignment: .topLeading)
     }
 
-    /// Roof, chimney, walls, door and porch — each part steps inside.
+    /// Whole cottage — one tap anywhere on roof, walls, door or porch steps inside.
     private var houseHotspot: some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(GardenHouseHotspot.parts) { part in
-                Button(action: onEnterHouse) {
-                    Color.clear
-                        .frame(
-                            width: viewport.length(part.width),
-                            height: viewport.length(part.height)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .position(viewport.screenPoint(part.center))
-            }
+        Button(action: onEnterHouse) {
+            Color.clear
+                .frame(
+                    width: viewport.length(GardenHouseHotspot.width),
+                    height: viewport.length(GardenHouseHotspot.height)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: viewport.length(4), style: .continuous))
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
+        .buttonStyle(.plain)
+        .position(viewport.screenPoint(GardenHouseHotspot.center))
         .accessibilityLabel("Step inside the house")
         .accessibilityHint("Shows your indoor plants")
-        .accessibilityAction(named: "Step inside", onEnterHouse)
     }
 }
 

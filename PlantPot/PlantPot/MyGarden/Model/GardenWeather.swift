@@ -93,29 +93,16 @@ enum GardenSpace: Equatable, Sendable {
     case indoor
 }
 
-// MARK: - House hit targets
+// MARK: - House hit target
 
-/// One axis-aligned patch over the illustrated cottage.
-struct GardenHousePart: Identifiable, Sendable {
-    let id: String
-    /// Centre of the patch in garden scene units.
-    let center: ScenePoint
-    let width: Double
-    let height: Double
-}
-
-/// Hit targets that together cover the cottage (roof, chimney, walls, door, porch).
+/// One continuous hit box over the whole cottage (chimney → porch).
 ///
-/// Split into parts so taps on any visible piece of the house step inside, without one
-/// giant rectangle stealing taps from the path and nearby beds.
+/// A single region so one tap anywhere on the house steps inside — no gaps between
+/// roof / wall / door patches.
 enum GardenHouseHotspot {
-    static let parts: [GardenHousePart] = [
-        GardenHousePart(id: "chimney", center: ScenePoint(xUnits: 14, yUnits: 32), width: 10, height: 12),
-        GardenHousePart(id: "roof-peak", center: ScenePoint(xUnits: 18, yUnits: 36), width: 16, height: 12),
-        GardenHousePart(id: "roof-main", center: ScenePoint(xUnits: 22, yUnits: 42), width: 24, height: 14),
-        GardenHousePart(id: "walls", center: ScenePoint(xUnits: 19, yUnits: 50), width: 22, height: 14),
-        GardenHousePart(id: "door", center: ScenePoint(xUnits: 16, yUnits: 55), width: 12, height: 12),
-        GardenHousePart(id: "porch", center: ScenePoint(xUnits: 22, yUnits: 57), width: 14, height: 10),
-        GardenHousePart(id: "wing", center: ScenePoint(xUnits: 28, yUnits: 48), width: 12, height: 16)
-    ]
+    /// Centre of the cottage silhouette in garden scene units.
+    static let center = ScenePoint(xUnits: 21, yUnits: 44)
+    /// Wide enough for chimney + roof wing; tall enough for peak → porch.
+    static let width: Double = 34
+    static let height: Double = 42
 }

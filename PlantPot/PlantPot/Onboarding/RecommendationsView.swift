@@ -145,12 +145,6 @@ struct RecommendationCard: View {
         return text.isEmpty ? plant.careLine : text
     }
 
-    private func confidenceLine(for recommendation: Recommendation) -> String {
-        let pct = Int((recommendation.confidence * 100).rounded())
-        let sources = recommendation.sources.joined(separator: ", ")
-        return "Confidence \(pct)% · \(sources)"
-    }
-
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             GardenPlantThumbnail(artName: plant.artName, side: 72)
@@ -164,15 +158,11 @@ struct RecommendationCard: View {
                             .font(.system(size: 13))
                             .foregroundStyle(GardenPalette.inkSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .lineLimit(2)
-                        Text(confidenceLine(for: recommendation))
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(GardenPalette.inkTertiary)
                         if let warning = recommendation.warnings.first {
                             Text(warning)
                                 .font(.system(size: 11))
                                 .foregroundStyle(GardenPalette.careInk)
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Spacer(minLength: 4)
