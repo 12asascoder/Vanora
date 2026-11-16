@@ -11,6 +11,8 @@ struct HomeView: View {
 
     @State private var showsStorm = false
     @State private var completions = 0
+    @State private var lastToggledTaskID: String?
+    @State private var lastToggleDate = Date.distantPast
 
     var body: some View {
         GeometryReader { proxy in
@@ -187,6 +189,13 @@ struct HomeView: View {
     }
 
     private func toggle(_ task: CareTask) {
+        let now = Date.now
+        if lastToggledTaskID == task.id && now.timeIntervalSince(lastToggleDate) < 0.45 {
+            return
+        }
+        lastToggledTaskID = task.id
+        lastToggleDate = now
+
         let wasDone = app.isDone(task)
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             app.toggle(task)

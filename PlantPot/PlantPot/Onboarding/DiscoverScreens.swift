@@ -114,15 +114,6 @@ struct BeginChoiceView: View {
             }
             .offset(y: 10)
         }
-        .overlay(alignment: .topLeading) {
-            Label("Identify with a photo", systemImage: "camera")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(GardenPalette.ink)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(GardenPalette.surface.opacity(0.92)))
-                .padding(12)
-        }
     }
 
     private func artImage(_ name: String) -> some View {

@@ -95,6 +95,19 @@ final class FertiliserStore {
         return step + 1 == recipe.steps.count
     }
 
+    /// Reverts the most recently completed step.
+    func undoCurrentStep(of batchID: FertiliserBatch.ID) {
+        guard let index = batches.firstIndex(where: { $0.id == batchID }) else {
+            return
+        }
+        let step = batches[index].currentStep
+        guard step > 0 else {
+            return
+        }
+        batches[index].finishedAt.removeValue(forKey: step - 1)
+        batches[index].currentStep = step - 1
+    }
+
     func removeAllBatches() {
         batches.removeAll()
     }

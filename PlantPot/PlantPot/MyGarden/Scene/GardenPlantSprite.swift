@@ -13,6 +13,8 @@ struct GardenPlantSprite: View {
     let order: Int
     let isSelected: Bool
     let hasAppeared: Bool
+    var isNewlyAdded: Bool = false
+    var onRippleFinished: () -> Void = {}
     let onTap: () -> Void
 
     /// The art's bottom-centre sits at this point of its frame.
@@ -21,13 +23,31 @@ struct GardenPlantSprite: View {
     var body: some View {
         let unitHeight = 13 * plant.scale
         let soilY = plant.base.yUnits + 0.04 * unitHeight
-        let frame = CGSize(width: viewport.length(1.8 * unitHeight), height: viewport.length(1.4 * unitHeight))
-        let center = viewport.worldPoint(ScenePoint(xUnits: plant.base.xUnits, yUnits: soilY - 0.6 * unitHeight))
+        let frame = CGSize(
+            width: viewport.length(1.8 * unitHeight),
+            height: viewport.length(1.4 * unitHeight)
+        )
+        let center = viewport.worldPoint(
+            ScenePoint(xUnits: plant.base.xUnits, yUnits: soilY - 0.6 * unitHeight)
+        )
 
         ZStack {
             GardenHealthHalo(health: plant.health, isSelected: isSelected, time: time)
-                .frame(width: viewport.length(isSelected ? 10 : 9), height: viewport.length(isSelected ? 3.9 : 2.8))
-                .position(x: frame.width / 2, y: frame.height * Self.footAnchor.y + viewport.length(0.6))
+                .frame(
+                    width: viewport.length(isSelected ? 10 : 9),
+                    height: viewport.length(isSelected ? 3.9 : 2.8)
+                )
+                .position(
+                    x: frame.width / 2,
+                    y: frame.height * Self.footAnchor.y + viewport.length(0.6)
+                )
+            if isNewlyAdded {
+                PlantRippleHighlightView(
+                    diameter: max(frame.width, frame.height) * 0.9,
+                    onFinished: onRippleFinished
+                )
+                .position(x: frame.width / 2, y: frame.height * 0.5)
+            }
             Image(plant.artName)
                 .resizable()
                 .frame(width: frame.width, height: frame.height)

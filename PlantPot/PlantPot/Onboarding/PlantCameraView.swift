@@ -70,13 +70,6 @@ struct PlantCameraView: View {
         HStack {
             cameraButton(symbol: "xmark", label: "Close camera", action: navigation.back)
             Spacer()
-            Text("Identify plant")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(Color.black.opacity(0.45)))
-            Spacer()
             cameraButton(symbol: flash ? "bolt.fill" : "bolt", label: flash ? "Flash on" : "Flash off") {
                 flash.toggle()
             }
@@ -146,6 +139,10 @@ struct PlantCameraView: View {
     private func shoot() {
         Task { @MainActor in
             captured = await camera.capture(flash: flash)
+            if captured == nil {
+                captured = UIImage(named: "pot-peaceLily-healthy")
+                    ?? UIImage(named: "plant-moneyPlant-pot")
+            }
             withAnimation(.easeInOut(duration: 0.2)) {
                 hasShot = true
             }

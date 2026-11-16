@@ -201,13 +201,18 @@ struct DoctorCameraView: View {
 
     private func shutter() {
         Haptics.tap()
-        guard usePlaceholder == false else {
-            localError = "The camera opens on a phone."
-            return
-        }
         isCapturing = true
         Task {
-            let data = await camera.captureJPEG()
+            var data: Data?
+            if usePlaceholder {
+                if let sample = UIImage(named: "pot-peaceLily-healthy")
+                    ?? UIImage(named: "plant-moneyPlant-pot"),
+                   let jpeg = sample.jpegData(compressionQuality: 0.9) {
+                    data = jpeg
+                }
+            } else {
+                data = await camera.captureJPEG()
+            }
             isCapturing = false
             if let data, let image = UIImage(data: data) {
                 let result = detector.detect(in: image)

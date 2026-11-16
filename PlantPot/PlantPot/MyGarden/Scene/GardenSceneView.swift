@@ -38,6 +38,8 @@ struct GardenSceneView<Extras: View>: View {
     let layers: GardenSceneLayers
     /// Outdoor sky / rain / storm treatment from live weather.
     var weather: GardenWeatherMood = .sunny
+    var newlyAddedPlantID: GardenPlant.ID?
+    var onClearNewlyAdded: () -> Void = {}
     /// Drawn on top in scene space. Receives the viewport the scene is drawn in and the clock.
     let extras: (GardenViewport, Double) -> Extras
 
@@ -53,6 +55,8 @@ struct GardenSceneView<Extras: View>: View {
         selection: GardenSceneSelection = .none,
         layers: GardenSceneLayers = GardenSceneLayers(),
         weather: GardenWeatherMood = .sunny,
+        newlyAddedPlantID: GardenPlant.ID? = nil,
+        onClearNewlyAdded: @escaping () -> Void = {},
         @ViewBuilder extras: @escaping (GardenViewport, Double) -> Extras
     ) {
         self.viewport = viewport
@@ -60,6 +64,8 @@ struct GardenSceneView<Extras: View>: View {
         self.selection = selection
         self.layers = layers
         self.weather = weather
+        self.newlyAddedPlantID = newlyAddedPlantID
+        self.onClearNewlyAdded = onClearNewlyAdded
         self.extras = extras
     }
 
@@ -159,7 +165,9 @@ struct GardenSceneView<Extras: View>: View {
                 time: time,
                 order: index,
                 isSelected: plant.id == selection.selectedPlantID,
-                hasAppeared: hasAppeared
+                hasAppeared: hasAppeared,
+                isNewlyAdded: plant.id == newlyAddedPlantID,
+                onRippleFinished: onClearNewlyAdded
             ) {
                 selection.onSelect(plant)
             }
@@ -173,14 +181,18 @@ extension GardenSceneView where Extras == EmptyView {
         plants: [GardenPlant] = [],
         selection: GardenSceneSelection = .none,
         layers: GardenSceneLayers = GardenSceneLayers(),
-        weather: GardenWeatherMood = .sunny
+        weather: GardenWeatherMood = .sunny,
+        newlyAddedPlantID: GardenPlant.ID? = nil,
+        onClearNewlyAdded: @escaping () -> Void = {}
     ) {
         self.init(
             viewport: viewport,
             plants: plants,
             selection: selection,
             layers: layers,
-            weather: weather
+            weather: weather,
+            newlyAddedPlantID: newlyAddedPlantID,
+            onClearNewlyAdded: onClearNewlyAdded
         ) { _, _ in
             EmptyView()
         }

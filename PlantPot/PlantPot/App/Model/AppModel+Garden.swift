@@ -28,6 +28,7 @@ extension AppModel {
             return nil
         }
         garden.plants.append(plant)
+        garden.newlyAddedPlantID = plant.id
         wishlist.removeAll { $0 == catalog.id }
         if placement == .custom, !customSpaces.contains(spot) {
             customSpaces.append(spot)
@@ -52,11 +53,27 @@ extension AppModel {
         guard let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
             return
         }
+        let previous = garden.plants[index].lastWatered
         garden.plants[index].waterEveryDays = 1
         garden.plants[index].lastWatered = .now
         if garden.plants[index].health == .needsCare {
             garden.plants[index].health = .thriving
         }
+
+        let today = Self.dayKey()
+        let taskID = "water-\(plantID)"
+        let task = CareTask(
+            id: taskID,
+            kind: .water(plantID: plantID),
+            title: "Water \(garden.plants[index].name)",
+            subtitle: "\(garden.plants[index].spot) · due every day",
+            artName: garden.plants[index].artName,
+            symbol: "drop"
+        )
+        if !completedTasks.contains(where: { $0.day == today && $0.task.id == taskID }) {
+            completedTasks.append(CompletedTask(day: today, task: task, previousWatering: previous))
+        }
+        updateStreak()
         save()
         rescheduleReminders()
     }

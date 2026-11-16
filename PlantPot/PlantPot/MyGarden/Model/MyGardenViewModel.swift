@@ -10,6 +10,22 @@ final class MyGardenViewModel {
     private(set) var filter: GardenFilter = .all
     private(set) var viewMode: GardenViewMode = .garden
     private(set) var selectedPlantID: GardenPlant.ID?
+    /// ID of a newly added plant highlighted with expanding ripple animation.
+    var newlyAddedPlantID: GardenPlant.ID?
+
+    var newlyAddedPlant: GardenPlant? {
+        guard let newlyAddedPlantID else { return nil }
+        return plants.first { $0.id == newlyAddedPlantID }
+    }
+
+    var hasNewlyAddedIndoorPlant: Bool {
+        guard let newlyAddedPlant else { return false }
+        return !newlyAddedPlant.isOutdoors && !newlyAddedPlant.isInClinic
+    }
+
+    func clearNewlyAdded() {
+        newlyAddedPlantID = nil
+    }
 
     init(
         ownerName: String = "Riya",

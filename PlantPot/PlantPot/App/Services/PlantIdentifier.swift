@@ -24,14 +24,15 @@ protocol PlantIdentifying: Sendable {
 /// demo matches from the designs, so the whole flow can be tried end to end.
 struct DemoPlantIdentifier: PlantIdentifying {
     func identify(_ image: UIImage?) async -> [PlantMatch] {
-        try? await Task.sleep(for: .seconds(1.8))
-        if let image, Self.brightness(of: image) < 0.12 {
-            return []
-        }
-        let ids = [("money", 94), ("philodendron", 4), ("arrowhead", 2)]
-        return ids.compactMap { pair in
+        try? await Task.sleep(for: .milliseconds(1400))
+        let ids = [("money", 94), ("philodendron", 74), ("arrowhead", 68)]
+        let matches = ids.compactMap { pair in
             PlantCatalog.plant(pair.0).map { PlantMatch(plant: $0, confidence: pair.1) }
         }
+        if !matches.isEmpty {
+            return matches
+        }
+        return PlantCatalog.all.prefix(3).map { PlantMatch(plant: $0, confidence: 90) }
     }
 
     /// Average brightness from 0 (black) to 1 (white).

@@ -192,6 +192,10 @@ struct NameView: View {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .strokeBorder(GardenPalette.forest, lineWidth: 2)
                 )
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    isFocused = true
+                }
                 .accessibilityLabel("Your first name")
                 .onChange(of: name) { _, newValue in
                     scheduleGateUpdate(newValue)
@@ -205,9 +209,14 @@ struct NameView: View {
                 .disabled(trimmed.isEmpty)
         }
         .onAppear {
+            isFocused = false
+            PlantPotKeyboard.dismiss()
             name = app.profile.name
             gateName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            isFocused = true
+        }
+        .task {
+            isFocused = false
+            PlantPotKeyboard.dismiss()
         }
         .onDisappear {
             gateUpdateTask?.cancel()

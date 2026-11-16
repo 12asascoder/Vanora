@@ -76,6 +76,8 @@ struct GardenIndoorScene: View {
     let plants: [GardenPlant]
     let selectedPlantID: GardenPlant.ID?
     var weather: GardenWeatherMood = .sunny
+    var newlyAddedPlantID: GardenPlant.ID?
+    var onClearNewlyAdded: () -> Void = {}
     let onSelect: (GardenPlant) -> Void
     let onBackgroundTap: () -> Void
 
@@ -136,10 +138,18 @@ struct GardenIndoorScene: View {
         )
         let sway = isStill ? 0 : 1.2 * GardenMotion.swing(time, period: 3.8, offset: Double(index) * 0.8)
         let isSelected = plant.id == selectedPlantID
+        let isNewlyAdded = plant.id == newlyAddedPlantID
         return Button {
             onSelect(plant)
         } label: {
             ZStack(alignment: .topTrailing) {
+                if isNewlyAdded {
+                    PlantRippleHighlightView(
+                        diameter: max(frame.width, frame.height) * 0.9,
+                        onFinished: onClearNewlyAdded
+                    )
+                    .position(x: frame.width / 2, y: frame.height * 0.5)
+                }
                 Image(plant.artName)
                     .resizable()
                     .frame(width: frame.width, height: frame.height)

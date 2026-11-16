@@ -90,9 +90,13 @@ struct MyGardenView: View {
         .onAppear {
             // Soft refresh — never blocks first paint; only hits network if cache is stale.
             actions.refreshWeather()
+            if model.hasNewlyAddedIndoorPlant {
+                space = .indoor
+            }
         }
         .onDisappear {
             enterTask?.cancel()
+            model.clearNewlyAdded()
         }
     }
 
@@ -127,6 +131,8 @@ struct MyGardenView: View {
                         plants: indoorPlants,
                         selectedPlantID: model.selectedPlantID,
                         weather: mood,
+                        newlyAddedPlantID: model.newlyAddedPlantID,
+                        onClearNewlyAdded: { model.clearNewlyAdded() },
                         onSelect: { select($0) },
                         onBackgroundTap: { clearSelection() }
                     )
@@ -167,13 +173,16 @@ struct MyGardenView: View {
                     onBackgroundTap: { clearSelection() }
                 ),
                 layers: GardenSceneLayers(decorPots: false, gardenerAsset: actions.gardenerAsset),
-                weather: mood
+                weather: mood,
+                newlyAddedPlantID: model.newlyAddedPlantID,
+                onClearNewlyAdded: { model.clearNewlyAdded() }
             )
             GardenTagLayer(viewport: viewport, model: model, plants: outdoorPlants) { plant in
                 select(plant)
             }
             GardenHotspotsView(
                 viewport: viewport,
+                showsHouseColorFill: model.hasNewlyAddedIndoorPlant,
                 onEnterHouse: enterHouse,
                 onOpenDoctor: actions.openDoctor,
                 onOpenFertiliser: actions.openFertiliser

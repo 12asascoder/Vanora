@@ -11,15 +11,40 @@ extension AppModel {
     /// Today's tasks: what's due, plus anything already ticked off today.
     var todaysTasks: [CareTask] {
         let today = Self.dayKey()
-        let done = completedTasks.filter { $0.day == today }.map(\.task)
-        let doneIDs = Set(done.map(\.id))
+        var done = completedTasks.filter { $0.day == today }.map(\.task)
+        var doneIDs = Set(done.map(\.id))
+
+        for plant in plants where plant.wasWateredToday() && !plant.isInClinic {
+            let taskID = "water-\(plant.id)"
+            if !doneIDs.contains(taskID) {
+                let task = CareTask(
+                    id: taskID,
+                    kind: .water(plantID: plant.id),
+                    title: "Water \(plant.name)",
+                    subtitle: "\(plant.spot) · due every day",
+                    artName: plant.artName,
+                    symbol: "drop"
+                )
+                done.append(task)
+                doneIDs.insert(taskID)
+            }
+        }
+
         let pending = dueTasks().filter { !doneIDs.contains($0.id) }
         return (pending + done).sorted { rank($0) < rank($1) }
     }
 
     func isDone(_ task: CareTask) -> Bool {
         let today = Self.dayKey()
-        return completedTasks.contains { $0.day == today && $0.task.id == task.id }
+        if completedTasks.contains(where: { $0.day == today && $0.task.id == task.id }) {
+            return true
+        }
+        if case .water(let plantID) = task.kind,
+           let plant = plants.first(where: { $0.id == plantID }),
+           plant.wasWateredToday() {
+            return true
+        }
+        return false
     }
 
     var doneCount: Int {
@@ -129,11 +154,7 @@ extension AppModel {
                 subtitle: plant.careSummary, artName: plant.artName, symbol: "heart.text.square"
             ))
         }
-        let skipForRain = weather?.rainTomorrow == true
         for plant in plants where !plant.isInClinic && reminders.watering && plant.daysUntilWatering() <= 0 {
-            if skipForRain && plant.isOutdoors {
-                continue
-            }
             tasks.append(CareTask(
                 id: "water-\(plant.id)", kind: .water(plantID: plant.id), title: "Water \(plant.name)",
                 subtitle: "\(plant.spot) · due every day", artName: plant.artName, symbol: "drop"
@@ -146,7 +167,18 @@ extension AppModel {
     }
 
     private func fertiliserTasks() -> [CareTask] {
-        fertiliser.activeBatches.compactMap { batch in
+        let today = Self.dayKey()
+        let doneBatchIDs = Set(completedTasks.filter { $0.day == today }.compactMap { entry -> FertiliserBatch.ID? in
+            if case .fertiliser(let batchID) = entry.task.kind {
+                return batchID
+            }
+            return nil
+        })
+
+        return fertiliser.activeBatches.compactMap { batch in
+            guard !doneBatchIDs.contains(batch.id) else {
+                return nil
+            }
             guard let recipe = fertiliser.recipe(batch.recipeID), batch.currentStep < recipe.steps.count else {
                 return nil
             }
@@ -205,11 +237,18 @@ extension AppModel {
     }
 
     private func undo(_ entry: CompletedTask) {
-        guard case .water(let plantID) = entry.task.kind, let previous = entry.previousWatering,
-              let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
-            return
+        switch entry.task.kind {
+        case .water(let plantID):
+            guard let index = garden.plants.firstIndex(where: { $0.id == plantID }) else {
+                return
+            }
+            let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now
+            garden.plants[index].lastWatered = entry.previousWatering ?? yesterday
+        case .fertiliser(let batchID):
+            fertiliser.undoCurrentStep(of: batchID)
+        case .checkIn, .storm:
+            break
         }
-        garden.plants[index].lastWatered = previous
     }
 
     private func updateStreak() {
