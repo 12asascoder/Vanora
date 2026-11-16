@@ -74,11 +74,13 @@ struct FeatureTourView: View {
     private var captionHeight: CGFloat { isLast ? 300 : 260 }
 
     var body: some View {
-        GeometryReader { proxy in
-            // Camera focus is relative to this band only. Using the full screen put the
-            // clinic / fertiliser corner under the cream caption, so those stops looked empty.
-            let gardenHeight = max(proxy.size.height - captionHeight + 28, 280)
-            ZStack(alignment: .top) {
+        ZStack(alignment: .top) {
+            GardenPalette.canvas.ignoresSafeArea()
+
+            GeometryReader { proxy in
+                // Camera focus is relative to this band only. Using the full screen put the
+                // clinic / fertiliser corner under the cream caption, so those stops looked empty.
+                let gardenHeight = max(proxy.size.height - captionHeight + 28, 280)
                 SetupGardenHeader(
                     focus: camera.focus,
                     unit: camera.unit,
@@ -90,46 +92,24 @@ struct FeatureTourView: View {
                 .frame(width: proxy.size.width, height: gardenHeight)
                 .clipped()
                 .animation(.easeInOut(duration: 1.1), value: camera)
-
-                vignette(gardenHeight: gardenHeight)
-                    .frame(width: proxy.size.width, height: gardenHeight)
-                    .allowsHitTesting(false)
-
-                VStack(spacing: 0) {
-                    topBar
-                    Spacer(minLength: 0)
-                    pageCaption
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height)
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                pageCaption
+            }
+            .ignoresSafeArea(edges: .bottom)
+
+            topBar
         }
-        .background(GardenPalette.canvas)
-        .ignoresSafeArea()
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: selection) { _, _ in
             stage = 0
         }
         .task(id: selection) {
             await playStages()
-        }
-    }
-
-    private func vignette(gardenHeight: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            LinearGradient(colors: [GardenPalette.skyTop.opacity(0.9), .clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: 110)
-            Spacer(minLength: 0)
-            LinearGradient(
-                gradient: Gradient(stops: [
-                    Gradient.Stop(color: GardenPalette.canvas.opacity(0), location: 0),
-                    Gradient.Stop(color: GardenPalette.canvas.opacity(0.85), location: 0.55),
-                    Gradient.Stop(color: GardenPalette.canvas, location: 1)
-                ]),
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: min(120, gardenHeight * 0.22))
         }
     }
 
