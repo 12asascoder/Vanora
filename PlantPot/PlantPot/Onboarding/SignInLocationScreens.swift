@@ -250,12 +250,12 @@ struct LocationStepView: View {
             .buttonStyle(SetupButtonStyle())
             Button("Enter my city") { phase = .manual }
                 .buttonStyle(SetupButtonStyle(kind: .secondary))
-            Button("Do it later") { navigation.push(.features) }
+            Button("Do it later") { navigation.push(.begin) }
                 .buttonStyle(SetupButtonStyle(kind: .tertiary))
         case .locating:
             EmptyView()
         case .found:
-            Button("Continue") { navigation.push(.features) }
+            Button("Continue") { navigation.push(.begin) }
                 .buttonStyle(SetupButtonStyle())
             Button("Change city") { phase = .manual }
                 .buttonStyle(SetupButtonStyle(kind: .tertiary))

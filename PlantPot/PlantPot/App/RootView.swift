@@ -22,6 +22,8 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.4), value: app.hasCompletedOnboarding)
+        .dismissKeyboardInteractively()
+        .plantPotDismissKeyboardGlobally()
         .environment(\.gardenAnimationsEnabled, app.preferences.gardenAnimations)
         .environment(\.gardenSceneActive, scenePhase == .active)
         .tint(GardenPalette.forest)

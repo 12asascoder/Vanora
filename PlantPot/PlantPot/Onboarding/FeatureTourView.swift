@@ -198,7 +198,7 @@ struct FeatureTourView: View {
             }
             Spacer()
             PlantPotSkipButton {
-                navigation.push(.begin)
+                navigation.push(.name)
             }
         }
         .padding(.horizontal, 20)
@@ -219,7 +219,7 @@ struct FeatureTourView: View {
 
     private var nextButton: some View {
         Button("Next") {
-            navigation.push(.begin)
+            navigation.push(.name)
         }
         .buttonStyle(SetupButtonStyle())
     }
@@ -234,16 +234,7 @@ struct FeatureTourView: View {
                 stage += 1
             }
         }
-        guard isLast == false else {
-            return
-        }
-        try? await Task.sleep(for: .seconds(1.1))
-        if Task.isCancelled {
-            return
-        }
-        withAnimation(.easeInOut(duration: 0.45)) {
-            selection = min(selection + 1, TourContent.stops.count - 1)
-        }
+        // Do not auto-advance between stops; let the user swipe manually.
     }
 }
 

@@ -24,7 +24,7 @@ enum SetupRoute: Hashable {
 
 /// Where the flow starts.
 enum SetupMode: Equatable {
-    /// First launch: splash, get started, name, sign in, location, tour, then plants.
+    /// First launch: splash, get started, tour, name, sign in, location, then plants.
     case onboarding
     /// From the + button: straight to "How should we begin".
     case addPlant

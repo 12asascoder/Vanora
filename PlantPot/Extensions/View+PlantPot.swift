@@ -18,6 +18,22 @@ extension View {
             .background(PlantPotChrome.cream.ignoresSafeArea())
     }
 
+    /// Dismiss the keyboard when the user taps outside a text field.
+    func dismissKeyboardOnTap() -> some View {
+        onTapGesture {
+            PlantPotKeyboard.dismiss()
+        }
+    }
+
+    /// A simultaneous tap gesture that dismisses the keyboard without blocking other interactions.
+    func dismissKeyboardInteractively() -> some View {
+        simultaneousGesture(
+            TapGesture().onEnded {
+                PlantPotKeyboard.dismiss()
+            }
+        )
+    }
+
     func onKeyboardVisible(_ isVisible: Binding<Bool>) -> some View {
         onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             isVisible.wrappedValue = true
@@ -52,6 +68,48 @@ extension View {
     func enablesInteractivePop() -> some View {
         plantPotInteractivePop()
     }
+
+    /// Globally enables tapping outside any text field to dismiss the keyboard.
+    func plantPotDismissKeyboardGlobally() -> some View {
+        background(KeyboardDismissEnabler())
+    }
+}
+
+struct KeyboardDismissEnabler: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller {
+        Controller()
+    }
+
+    func updateUIViewController(_ uiViewController: Controller, context: Context) {}
+
+    final class Controller: UIViewController, UIGestureRecognizerDelegate {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let window = view.window else { return }
+            let hasRecognizer = window.gestureRecognizers?.contains(where: { $0 is GlobalKeyboardDismissGestureRecognizer }) ?? false
+            if !hasRecognizer {
+                let tap = GlobalKeyboardDismissGestureRecognizer(target: self, action: #selector(handleTap))
+                tap.cancelsTouchesInView = false
+                tap.delegate = self
+                window.addGestureRecognizer(tap)
+            }
+        }
+
+        @objc private func handleTap() {
+            PlantPotKeyboard.dismiss()
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            if let targetView = touch.view {
+                if targetView is UIControl || targetView is UITextField || targetView is UITextView {
+                    return false
+                }
+            }
+            return true
+        }
+    }
+
+    final class GlobalKeyboardDismissGestureRecognizer: UITapGestureRecognizer {}
 }
 
 struct InteractivePopEnabler: UIViewControllerRepresentable {

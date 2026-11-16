@@ -135,7 +135,7 @@ struct GetStartedView: View {
                     Wordmark(size: 34)
                 }
                 Button("Get started") {
-                    navigation.push(.name)
+                    navigation.push(.features)
                 }
                 .buttonStyle(SetupButtonStyle())
             }
@@ -163,7 +163,7 @@ struct NameView: View {
 
     var body: some View {
         SetupScaffold(onBack: navigation.back, step: 1, headerHeight: 400, contentTop: 360) {
-            SetupGardenHeader(focus: ScenePoint(xUnits: 38, yUnits: 53), unit: 8.4) { viewport, _ in
+            SetupGardenHeader(focus: ScenePoint(xUnits: 48, yUnits: 58), unit: 8.4) { viewport, _ in
                 GardenGateSign(
                     text: "\(gateName.isEmpty ? "Your" : gateName)’s garden",
                     viewport: viewport

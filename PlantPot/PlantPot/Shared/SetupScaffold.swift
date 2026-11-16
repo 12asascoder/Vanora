@@ -25,6 +25,10 @@ struct SetupScaffold<Header: View, Content: View, Actions: View>: View {
                     .clipped()
                     .ignoresSafeArea(edges: .top)
                     .accessibilityHidden(true)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        PlantPotKeyboard.dismiss()
+                    }
             }
             contentArea
                 .padding(.top, contentTop)
@@ -50,6 +54,7 @@ struct SetupScaffold<Header: View, Content: View, Actions: View>: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
         if headerHeight > 0 {
             scroll.fertiliserSheet()
         } else {
