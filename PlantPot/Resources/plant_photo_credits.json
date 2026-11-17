@@ -510,7 +510,43 @@
   "zz plant": "photo-zamioculcas-zamiifolia",
   "zz plant dwarf": "photo-zamioculcas-zamiifolia",
   "zz raven": "photo-zamioculcas-zamiifolia",
-  "zz raven dwarf": "photo-zamioculcas-zamiifolia"
+  "zz raven dwarf": "photo-zamioculcas-zamiifolia",
+  "air plants": "photo-air-plants",
+  "bamboo lucky": "photo-dracaena-sanderiana",
+  "begonia": "photo-begonia",
+  "betel leaf": "photo-piper-betle",
+  "bitter gourd": "photo-momordica-charantia",
+  "boston fern": "photo-nephrolepis-exaltata",
+  "brahmi": "photo-bacopa-monnieri",
+  "cabbage": "photo-cabbage",
+  "celosia": "photo-celosia-argentea",
+  "christmas cactus": "photo-schlumbergera-truncata",
+  "coriander": "photo-coriandrum-sativum",
+  "croton": "photo-codiaeum-variegatum",
+  "duranta": "photo-duranta",
+  "fennel": "photo-fennel",
+  "garlic": "photo-allium-sativum",
+  "hoya": "photo-hoya-carnosa",
+  "lavender": "photo-lavandula-angustifolia",
+  "lipstick plant": "photo-lipstick-plant",
+  "maranta lemon lime": "photo-maranta-leuconeura",
+  "nervous plant": "photo-mimosa-pudica",
+  "orchid": "photo-orchid",
+  "orchid phalaenopsis": "photo-phalaenopsis-hybrid",
+  "pansy": "photo-viola",
+  "philodendron pink princess": "photo-philodendron-erubescens",
+  "plantain herb": "photo-plantago-major",
+  "ruellia": "photo-ruellia",
+  "sandalwood sapling": "photo-santalum-album",
+  "snapdragon": "photo-antirrhinum-majus",
+  "sprouts mung": "photo-vigna-radiata",
+  "strawberry": "photo-fragaria",
+  "stromanthe triostar": "photo-stromanthe-sanguinea",
+  "sunflower dwarf": "photo-helianthus-annuus",
+  "syngonium": "photo-syngonium-podophyllum",
+  "torenia": "photo-torenia",
+  "verbena": "photo-verbena",
+  "weeping fig": "photo-ficus-benjamina"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1976,6 +2012,72 @@
    "author": "User:WeFt",
    "license": "CC BY-SA 3.0",
    "article": "Zamioculcas"
+  },
+  "photo-air-plants": {
+   "file": "Tillandsia_bourgaei.jpg",
+   "author": "Bodofzt",
+   "license": "CC BY-SA 4.0",
+   "article": "Epiphyte"
+  },
+  "photo-begonia": {
+   "file": "B._aconitifolia_JV_250x242.jpg",
+   "author": "Begonial",
+   "license": "CC BY-SA 3.0",
+   "article": "Begonia"
+  },
+  "photo-cabbage": {
+   "file": "Cabbage_and_cross_section_on_white.jpg",
+   "author": "fir0002 flagstaffotos [at] gmail.com Canon 20D + Sigma 150mm f/2.8",
+   "license": "GFDL 1.2",
+   "article": "Cabbage"
+  },
+  "photo-duranta": {
+   "file": "Duranta_(2).jpg",
+   "author": "tanakawho from Tokyo, Japan",
+   "license": "CC BY 2.0",
+   "article": "Duranta"
+  },
+  "photo-fennel": {
+   "file": "Foeniculum_July_2011-1a.jpg",
+   "author": "Alvesgaspar",
+   "license": "CC BY-SA 3.0",
+   "article": "Fennel"
+  },
+  "photo-lipstick-plant": {
+   "file": "Aeschynanthus_pulcher,_Lipstick_Plant.jpg",
+   "author": "M.NABIL",
+   "license": "CC BY-SA 4.0",
+   "article": "Aeschynanthus"
+  },
+  "photo-orchid": {
+   "file": "Plant_Orchid_Cymbidium_aloifolium_P1110661_05_-_cropped.jpg",
+   "author": "Rohit Naniwadekar",
+   "license": "CC BY-SA 4.0",
+   "article": "Orchid"
+  },
+  "photo-ruellia": {
+   "file": "Ruella_tuberosa_in_Hyderabad,_AP_W_IMG_6628.jpg",
+   "author": "J.M.Garg",
+   "license": "CC BY-SA 3.0",
+   "article": "Ruellia"
+  },
+  "photo-vigna-radiata": {
+   "file": "Vigna_unguiculata_Blanco2.286-cropped.jpg",
+   "author": "Francisco Manuel Blanco (O.S.A.)",
+   "license": "Public domain",
+   "article": "Vigna"
+  },
+  "photo-torenia": {
+   "file": "Torenia_travancorica_at_Kadavoor.jpg",
+   "author": "Jeevan Jose, Kerala, India",
+   "license": "CC BY-SA 4.0",
+   "article": "Torenia"
+  },
+  "photo-verbena": {
+   "file": "Eisenkraut,_Passau.JPG",
+   "author": "Konrad Lackerbeck",
+   "license": "CC BY-SA 2.5",
+   "article": "Verbena"
   }
  }
 }

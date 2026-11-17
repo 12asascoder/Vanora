@@ -22,6 +22,17 @@ enum GardenWeatherMood: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
+    func symbolName(isNight: Bool) -> String {
+        guard isNight else {
+            return symbolName
+        }
+        switch self {
+        case .sunny: return "moon.stars.fill"
+        case .cloudy: return "cloud.moon.fill"
+        default: return symbolName
+        }
+    }
+
     var symbolName: String {
         switch self {
         case .sunny: return "sun.max.fill"

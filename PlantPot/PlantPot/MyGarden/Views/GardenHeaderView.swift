@@ -188,7 +188,7 @@ struct GardenWeatherChip: View {
     var body: some View {
         let mood = weather.gardenMood
         HStack(spacing: 5) {
-            Image(systemName: mood.symbolName)
+            Image(systemName: mood.symbolName(isNight: GardenTimeOfDay.isNight()))
                 .font(.system(size: 13, weight: .semibold))
             Text("\(Int(weather.temperature.rounded()))°")
                 .font(.system(size: 14, weight: .bold, design: .rounded))

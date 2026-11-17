@@ -17,6 +17,7 @@ struct GardenSkyLife: View {
     let size: CGSize
     let time: Double
     var weather: GardenWeatherMood = .sunny
+    var isNight = false
 
     private static let clouds = [
         GardenCloudSpec(widthShare: 0.22, topShare: 0.04, period: 120, offset: 0),
@@ -26,7 +27,11 @@ struct GardenSkyLife: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if weather == .sunny || weather == .cloudy {
+            if isNight {
+                if weather == .sunny || weather == .cloudy {
+                    GardenNightSky(size: size, time: time)
+                }
+            } else if weather == .sunny || weather == .cloudy {
                 sunGlow
             }
             ForEach(Self.clouds) { cloud in

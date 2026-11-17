@@ -38,6 +38,8 @@ struct GardenSceneView<Extras: View>: View {
     let layers: GardenSceneLayers
     /// Outdoor sky / rain / storm treatment from live weather.
     var weather: GardenWeatherMood = .sunny
+    /// Night look: deep blue tint, moon and stars instead of the sun.
+    var isNight = false
     var newlyAddedPlantID: GardenPlant.ID?
     var onClearNewlyAdded: () -> Void = {}
     /// Drawn on top in scene space. Receives the viewport the scene is drawn in and the clock.
@@ -55,6 +57,7 @@ struct GardenSceneView<Extras: View>: View {
         selection: GardenSceneSelection = .none,
         layers: GardenSceneLayers = GardenSceneLayers(),
         weather: GardenWeatherMood = .sunny,
+        isNight: Bool = false,
         newlyAddedPlantID: GardenPlant.ID? = nil,
         onClearNewlyAdded: @escaping () -> Void = {},
         @ViewBuilder extras: @escaping (GardenViewport, Double) -> Extras
@@ -64,6 +67,7 @@ struct GardenSceneView<Extras: View>: View {
         self.selection = selection
         self.layers = layers
         self.weather = weather
+        self.isNight = isNight
         self.newlyAddedPlantID = newlyAddedPlantID
         self.onClearNewlyAdded = onClearNewlyAdded
         self.extras = extras
@@ -84,7 +88,7 @@ struct GardenSceneView<Extras: View>: View {
                     TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
                         let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
                         ZStack(alignment: .topLeading) {
-                            GardenSkyLife(size: size, time: time, weather: weather)
+                            GardenSkyLife(size: size, time: time, weather: weather, isNight: isNight)
                             GardenTreesLayer(size: size, time: time)
                         }
                     }
@@ -118,7 +122,9 @@ struct GardenSceneView<Extras: View>: View {
                                 time: time,
                                 hasPatient: plants.contains { $0.isInClinic }
                             )
-                            GardenSunBeam(size: size, time: time, weather: weather)
+                            if !isNight {
+                                GardenSunBeam(size: size, time: time, weather: weather)
+                            }
                             GardenWeatherAtmosphere(size: size, mood: weather, time: time)
                                 .drawingGroup(opaque: false, colorMode: .linear)
                             extras(drawn, time)
@@ -128,6 +134,7 @@ struct GardenSceneView<Extras: View>: View {
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
                 .colorMultiply(artTint)
                 .animation(GardenAnim.weather, value: weather)
+                .animation(.easeInOut(duration: 1.2), value: isNight)
                 .environment(\.gardenPinScale, 1 / drawn.magnification)
                 .scaleEffect(drawn.magnification, anchor: .topLeading)
                 .offset(x: viewport.worldOrigin.x, y: viewport.worldOrigin.y)
@@ -149,6 +156,9 @@ struct GardenSceneView<Extras: View>: View {
     }
 
     private var artTint: Color {
+        if isNight {
+            return GardenTimeOfDay.nightTint
+        }
         switch weather {
         case .sunny: return .white
         case .cloudy: return Color(gardenHex: 0xD8DEE6)
@@ -228,9 +238,12 @@ extension EnvironmentValues {
 /// Fills the screen beyond the illustration: sky above, grass below.
 struct GardenSkyBackdrop: View {
     var weather: GardenWeatherMood = .sunny
+    var isNight = false
 
     var body: some View {
-        let colors = Self.colors(for: weather)
+        let colors = isNight
+            ? (top: Color(gardenHex: 0x1E2A48), bottom: Color(gardenHex: 0x2F4A3A))
+            : Self.colors(for: weather)
         LinearGradient(
             gradient: Gradient(stops: [
                 Gradient.Stop(color: colors.top, location: 0.5),
