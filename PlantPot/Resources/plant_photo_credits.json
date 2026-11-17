@@ -128,7 +128,60 @@
   "chrysanthemum": "photo-chrysanthemum-morifolium",
   "chrysanthemum dwarf": "photo-chrysanthemum-morifolium",
   "citronella": "photo-cymbopogon-nardus",
-  "citronella dwarf": "photo-cymbopogon-nardus"
+  "citronella dwarf": "photo-cymbopogon-nardus",
+  "clerodendrum": "photo-clerodendrum-thomsoniae",
+  "clerodendrum dwarf": "photo-clerodendrum-thomsoniae",
+  "coleus": "photo-plectranthus-scutellarioides",
+  "coleus dwarf": "photo-plectranthus-scutellarioides",
+  "comfrey": "photo-symphytum-officinale",
+  "comfrey dwarf": "photo-symphytum-officinale",
+  "cordyline": "photo-cordyline",
+  "coriander dwarf": "photo-coriandrum-sativum",
+  "corn plant": "photo-dracaena-fragrans",
+  "corn plant dwarf": "photo-dracaena-fragrans",
+  "corn sweet": "photo-zea-mays",
+  "cosmos": "photo-cosmos-bipinnatus",
+  "cosmos dwarf": "photo-cosmos-bipinnatus",
+  "cowpea": "photo-vigna-unguiculata",
+  "cowpea dwarf": "photo-vigna-unguiculata",
+  "creeping fig": "photo-creeping-fig",
+  "crossandra": "photo-crossandra-infundibuliformis",
+  "crossandra dwarf": "photo-crossandra-infundibuliformis",
+  "croton dwarf": "photo-codiaeum-variegatum",
+  "croton petra": "photo-codiaeum-variegatum",
+  "croton petra dwarf": "photo-codiaeum-variegatum",
+  "cucumber": "photo-cucumis-sativus",
+  "cucumber dwarf": "photo-cucumis-sativus",
+  "curry leaf": "photo-murraya-koenigii",
+  "curry leaf dwarf": "photo-murraya-koenigii",
+  "cyclamen": "photo-cyclamen",
+  "dahlia": "photo-dahlia-pinnata",
+  "dahlia dwarf": "photo-dahlia-pinnata",
+  "daisy african": "photo-osteospermum-ecklonis",
+  "daisy african dwarf": "photo-osteospermum-ecklonis",
+  "dieffenbachia": "photo-dieffenbachia-seguine",
+  "dieffenbachia dwarf": "photo-dieffenbachia-seguine",
+  "dieffenbachia tropic snow": "photo-dieffenbachia-seguine",
+  "dieffenbachia tropic snow dwarf": "photo-dieffenbachia-seguine",
+  "dill": "photo-anethum-graveolens",
+  "dracaena": "photo-dracaena-marginata",
+  "dracaena compacta": "photo-dracaena-deremensis",
+  "dracaena compacta dwarf": "photo-dracaena-deremensis",
+  "dracaena dwarf": "photo-dracaena-marginata",
+  "dracaena janet craig": "photo-dracaena-fragrans",
+  "dracaena janet craig dwarf": "photo-dracaena-fragrans",
+  "dracaena marginata": "photo-dracaena-marginata",
+  "dracaena marginata dwarf": "photo-dracaena-marginata",
+  "drumstick": "photo-moringa-oleifera",
+  "drumstick dwarf": "photo-moringa-oleifera",
+  "dumb cane": "photo-dieffenbachia-seguine",
+  "dumb cane dwarf": "photo-dieffenbachia-seguine",
+  "echeveria": "photo-echeveria-elegans",
+  "echeveria dwarf": "photo-echeveria-elegans",
+  "echinacea": "photo-echinacea-purpurea",
+  "echinacea dwarf": "photo-echinacea-purpurea",
+  "english ivy": "photo-hedera-helix",
+  "english ivy dwarf": "photo-hedera-helix"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -538,6 +591,156 @@
    "author": "James Steakley",
    "license": "CC BY-SA 3.0",
    "article": "Cymbopogon nardus"
+  },
+  "photo-clerodendrum-thomsoniae": {
+   "file": "Clerodendrum_trichotomum3.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 2.5",
+   "article": "Clerodendrum"
+  },
+  "photo-plectranthus-scutellarioides": {
+   "file": "Plectranthus_scutellarioides_-_El_Yunque_nat_park_PR_IMG_2120.JPG",
+   "author": "Bjoertvedt",
+   "license": "CC BY-SA 4.0",
+   "article": "Coleus scutellarioides"
+  },
+  "photo-symphytum-officinale": {
+   "file": "Symphytum_caucasicum_-_Curtis.jpg",
+   "author": "Unknown author",
+   "license": "Public domain",
+   "article": "Symphytum"
+  },
+  "photo-cordyline": {
+   "file": "Cordyline_australis_in_Abel_Tasman_NP_(1).jpg",
+   "author": "Krzysztof Golik",
+   "license": "CC BY-SA 4.0",
+   "article": "Cordyline"
+  },
+  "photo-coriandrum-sativum": {
+   "file": "Coriandrum_sativum_003.JPG",
+   "author": "H. Zell",
+   "license": "CC BY-SA 3.0",
+   "article": "Coriander"
+  },
+  "photo-dracaena-fragrans": {
+   "file": "Dracaena_fragrans_(2).jpg",
+   "author": "rojypala",
+   "license": "CC BY 2.0",
+   "article": "Dracaena fragrans"
+  },
+  "photo-zea-mays": {
+   "file": "Koeh-283.jpg",
+   "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+   "license": "Public domain",
+   "article": "Maize"
+  },
+  "photo-cosmos-bipinnatus": {
+   "file": "Monarch_Butterfly_on_a_Mexican_Aster_in_Maryland.jpg",
+   "author": "Hrlabel",
+   "license": "CC BY-SA 4.0",
+   "article": "Cosmos bipinnatus"
+  },
+  "photo-vigna-unguiculata": {
+   "file": "Lobia.jpg",
+   "author": "HeraldDesa at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "article": "Cowpea"
+  },
+  "photo-creeping-fig": {
+   "file": "Ficus_pumila_(Leafs).jpg",
+   "author": "Ixitixel",
+   "license": "CC BY-SA 3.0",
+   "article": "Ficus pumila"
+  },
+  "photo-crossandra-infundibuliformis": {
+   "file": "Crossandra_infundibuliformis_kanakambaram_Madhurawada_Visakhapatnam.JPG",
+   "author": "Adityamadhav83",
+   "license": "CC BY-SA 3.0",
+   "article": "Crossandra infundibuliformis"
+  },
+  "photo-codiaeum-variegatum": {
+   "file": "Colpfl05.jpg",
+   "author": "Louise Wolff --darina 23:22, 6 May 2005 (UTC)",
+   "license": "CC BY-SA 3.0",
+   "article": "Codiaeum variegatum"
+  },
+  "photo-cucumis-sativus": {
+   "file": "ARS_cucumber.jpg",
+   "author": "Stephen Ausmus, USDA ARS",
+   "license": "Public domain",
+   "article": "Cucumber"
+  },
+  "photo-murraya-koenigii": {
+   "file": "Curry_Trees.jpg",
+   "author": "Rantingsteve at English Wikipedia",
+   "license": "Public domain",
+   "article": "Curry tree"
+  },
+  "photo-cyclamen": {
+   "file": "Cyclamen_purpurascens_tuber.JPG",
+   "author": "Erutuon",
+   "license": "CC BY-SA 3.0",
+   "article": "Cyclamen"
+  },
+  "photo-dahlia-pinnata": {
+   "file": "Borboletas_em_Mini-Dálias.JPG",
+   "author": "Denis Conrado",
+   "license": "CC BY-SA 3.0",
+   "article": "Dahlia pinnata"
+  },
+  "photo-osteospermum-ecklonis": {
+   "file": "Cape_Marguerite.jpg",
+   "author": "Swastik Mazumder",
+   "license": "CC BY-SA 4.0",
+   "article": "Dimorphotheca ecklonis"
+  },
+  "photo-dieffenbachia-seguine": {
+   "file": "Starr_061212-2331_Dieffenbachia_seguine.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Dieffenbachia seguine"
+  },
+  "photo-anethum-graveolens": {
+   "file": "20141003Anethum_graveolens.jpg",
+   "author": "AnRo0002",
+   "license": "CC0",
+   "article": "Dill"
+  },
+  "photo-dracaena-marginata": {
+   "file": "Dracaena_reflexa.JPG",
+   "author": "No machine-readable author provided. B.navez assumed (based on copyright claims).",
+   "license": "CC BY-SA 3.0",
+   "article": "Dracaena reflexa"
+  },
+  "photo-dracaena-deremensis": {
+   "file": "Dracaena_fragrans_(2).jpg",
+   "author": "rojypala",
+   "license": "CC BY 2.0",
+   "article": "Dracaena fragrans"
+  },
+  "photo-moringa-oleifera": {
+   "file": "DrumstickFlower.jpg",
+   "author": "Venkatx5",
+   "license": "CC BY-SA 3.0",
+   "article": "Moringa oleifera"
+  },
+  "photo-echeveria-elegans": {
+   "file": "Flowering_Echeveria_Elegans.jpg",
+   "author": "Mqmay3",
+   "license": "CC BY-SA 4.0",
+   "article": "Echeveria elegans"
+  },
+  "photo-echinacea-purpurea": {
+   "file": "Echinacea_purpurea_Grandview_Prairie.jpg",
+   "author": "Eric Hunt",
+   "license": "CC BY-SA 4.0",
+   "article": "Echinacea purpurea"
+  },
+  "photo-hedera-helix": {
+   "file": "Hedera_helix_Dover.jpg",
+   "author": "kallerna",
+   "license": "CC BY-SA 4.0",
+   "article": "Hedera helix"
   }
  }
 }
