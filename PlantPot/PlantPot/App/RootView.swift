@@ -149,14 +149,6 @@ struct PlantPotTabView: View {
             addPlant: { setupMode = .addPlant },
             suggestPlants: { setupMode = .addPlant },
             openPlant: { plant in detailPlantID = plant.id },
-            performCare: { plant in
-                if plant.isInClinic || plant.health == .recovering {
-                    doctorRouter.pendingClinicPlantID = plant.id
-                    selection = .doctor
-                } else {
-                    app.water(plant.id)
-                }
-            },
             openDoctor: { selection = .doctor },
             openFertiliser: { selection = .fertiliser },
             refreshWeather: {

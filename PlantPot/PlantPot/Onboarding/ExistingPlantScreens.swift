@@ -242,7 +242,8 @@ struct IdentifyView: View {
                     artName: match.plant.artName,
                     title: match.plant.name,
                     subtitle: match.plant.careLine,
-                    isOn: match.id == selected?.id
+                    isOn: match.id == selected?.id,
+                    photoName: match.plant.name
                 ) {
                     MatchScore(confidence: match.confidence)
                 }

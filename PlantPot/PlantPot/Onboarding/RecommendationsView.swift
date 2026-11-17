@@ -147,7 +147,7 @@ struct RecommendationCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            GardenPlantThumbnail(artName: plant.artName, side: 72)
+            GardenPlantThumbnail(artName: plant.artName, side: 72, photoName: plant.name)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {

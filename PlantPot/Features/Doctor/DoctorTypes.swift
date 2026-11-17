@@ -102,6 +102,8 @@ struct RecoveryTrack: Hashable, Codable {
     var lastCondition: RecoveryCondition?
     /// My Garden plant id this plan is healing (`GardenPlant.id`).
     var linkedPlantID: String?
+    /// When today's tasks were all ticked; the plan moves to the next day on a later date.
+    var dayFinishedOn: Date?
 
     var hasLoggedToday: Bool {
         guard let lastLogDate else {

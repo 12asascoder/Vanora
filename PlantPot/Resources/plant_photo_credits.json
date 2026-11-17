@@ -1,0 +1,257 @@
+{
+ "byName": {
+  "adenium": "photo-adenium-obesum",
+  "adenium dwarf": "photo-adenium-obesum",
+  "african violet": "photo-african-violet",
+  "agave": "photo-agave",
+  "aglaonema": "photo-aglaonema",
+  "ajwain plant": "photo-trachyspermum-ammi",
+  "ajwain plant dwarf": "photo-trachyspermum-ammi",
+  "alocasia": "photo-alocasia",
+  "alocasia amazonica": "photo-alocasia",
+  "alocasia amazonica dwarf": "photo-alocasia",
+  "alocasia polly": "photo-alocasia-amazonica",
+  "alocasia polly dwarf": "photo-alocasia-amazonica",
+  "aloe chinensis": "photo-aloe-vera",
+  "aloe chinensis dwarf": "photo-aloe-vera",
+  "aloe vera": "photo-aloe-vera",
+  "aloe vera dwarf": "photo-aloe-vera",
+  "amaranth": "photo-amaranthus-tricolor",
+  "amaryllis": "photo-amaryllis",
+  "amla dwarf": "photo-phyllanthus-emblica",
+  "amla dwarf dwarf": "photo-phyllanthus-emblica",
+  "anthurium": "photo-anthurium-andraeanum",
+  "anthurium dwarf": "photo-anthurium-andraeanum",
+  "anthurium red": "photo-anthurium-andraeanum",
+  "anthurium red dwarf": "photo-anthurium-andraeanum",
+  "areca palm": "photo-dypsis-lutescens",
+  "areca palm dwarf": "photo-dypsis-lutescens",
+  "ashwagandha": "photo-withania-somnifera",
+  "ashwagandha dwarf": "photo-withania-somnifera",
+  "asparagus fern": "photo-asparagus-setaceus",
+  "asparagus fern dwarf": "photo-asparagus-setaceus",
+  "alternanthera": "photo-alternanthera",
+  "arnica": "photo-arnica-montana",
+  "arnica dwarf": "photo-arnica-montana",
+  "azalea": "photo-rhododendron-simsii",
+  "azalea dwarf": "photo-rhododendron-simsii",
+  "balsam": "photo-impatiens-balsamina",
+  "balsam dwarf": "photo-impatiens-balsamina",
+  "bamboo lucky dwarf": "photo-dracaena-sanderiana",
+  "bamboo palm": "photo-chamaedorea-seifrizii",
+  "bamboo palm dwarf": "photo-chamaedorea-seifrizii",
+  "banana dwarf": "photo-musa-acuminata",
+  "banana dwarf dwarf": "photo-musa-acuminata",
+  "basil": "photo-ocimum-basilicum",
+  "basil dwarf": "photo-ocimum-basilicum",
+  "bay leaf": "photo-laurus-nobilis",
+  "beans": "photo-beans",
+  "beetroot": "photo-beta-vulgaris",
+  "beetroot dwarf": "photo-beta-vulgaris",
+  "begonia rex": "photo-begonia-rex-cultorum",
+  "begonia rex dwarf": "photo-begonia-rex-cultorum",
+  "begonia wax": "photo-begonia-semperflorens",
+  "begonia wax dwarf": "photo-begonia-semperflorens",
+  "bell pepper": "photo-capsicum-annuum",
+  "bell pepper dwarf": "photo-capsicum-annuum",
+  "betel leaf dwarf": "photo-piper-betle",
+  "bird of paradise": "photo-strelitzia-reginae",
+  "bird of paradise dwarf": "photo-strelitzia-reginae",
+  "bird's nest fern": "photo-asplenium-nidus",
+  "bird's nest fern dwarf": "photo-asplenium-nidus"
+ },
+ "photos": {
+  "photo-adenium-obesum": {
+   "file": "Adenium_Obesum_Flower_Side_Macro_Mar22_D72_23052-58_ZS_P.jpg",
+   "author": "This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but please mention me as the author. I would much appreciate if you send me an email tagooty@yahoo.com or write on my talk page, for my information. Please contact me before commercial use. Please do not upload an edited image here without consulting me. I would like to make corrections only at my own source to ensure that the changes improve the image and are preserved.Otherwise you may upload an edited image with a new name. Please use one of the templates derivative or extract.",
+   "license": "CC BY-SA 4.0",
+   "article": "Adenium obesum"
+  },
+  "photo-african-violet": {
+   "file": "Saintpaulia_ionantha.jpg",
+   "author": "RobertoMM",
+   "license": "CC BY-SA 3.0",
+   "article": "Streptocarpus sect. Saintpaulia"
+  },
+  "photo-agave": {
+   "file": "Agave_americana_R01.jpg",
+   "author": "Marc Ryckaert (MJJR)",
+   "license": "CC BY-SA 3.0",
+   "article": "Agave"
+  },
+  "photo-aglaonema": {
+   "file": "Aglaonema_commutatum2.jpg",
+   "author": "Kurt Stüber [1]",
+   "license": "CC BY-SA 3.0",
+   "article": "Aglaonema"
+  },
+  "photo-trachyspermum-ammi": {
+   "file": "Carom_Flowers.jpg",
+   "author": "Bames24",
+   "license": "CC BY-SA 3.0",
+   "article": "Ajwain"
+  },
+  "photo-alocasia": {
+   "file": "Alocasia_macrorrhiza_-_Val_Rahmeh_-_DSC04449.JPG",
+   "author": "Daderot",
+   "license": "Public domain",
+   "article": "Alocasia"
+  },
+  "photo-alocasia-amazonica": {
+   "file": "Alocasia_x_amazonica_a1.jpg",
+   "author": "Jerzy Opioła",
+   "license": "CC BY-SA 4.0",
+   "article": "Alocasia × mortfontanensis"
+  },
+  "photo-aloe-vera": {
+   "file": "Aloe_arborescens_on_Monte_Vumba_(4387600468).jpg",
+   "author": "Ton Rulkens from Mozambique",
+   "license": "CC BY-SA 2.0",
+   "article": "Aloe"
+  },
+  "photo-amaranthus-tricolor": {
+   "file": "Amaranthus_tricolor0.jpg",
+   "author": "Kurt Stüber [1]",
+   "license": "CC BY-SA 3.0",
+   "article": "Amaranth"
+  },
+  "photo-amaryllis": {
+   "file": "March_lilly_grave_1.JPG",
+   "author": "Discott",
+   "license": "CC BY-SA 3.0",
+   "article": "Amaryllis"
+  },
+  "photo-phyllanthus-emblica": {
+   "file": "Phyllanthus_officinalis.jpg",
+   "author": "L. Shyamal",
+   "license": "CC BY 2.5",
+   "article": "Phyllanthus emblica"
+  },
+  "photo-anthurium-andraeanum": {
+   "file": "AnthuriumAndraenum.jpg",
+   "author": "Taken by Fanghong",
+   "license": "CC BY 2.5",
+   "article": "Anthurium andraeanum"
+  },
+  "photo-dypsis-lutescens": {
+   "file": "散尾葵Dypsis_lutescens_20210511145013_05.jpg",
+   "author": "Ping an Chang",
+   "license": "CC BY-SA 4.0",
+   "article": "Chrysalidocarpus lutescens"
+  },
+  "photo-withania-somnifera": {
+   "file": "WithaniaFruit.jpg",
+   "author": "Wowbobwow12",
+   "license": "CC BY-SA 3.0",
+   "article": "Withania somnifera"
+  },
+  "photo-asparagus-setaceus": {
+   "file": "Asparagus_setaceus_Leaves_2760px.jpg",
+   "author": "Photo by and (c)2006 Derek Ramsey (Ram-Man). Location credit to the Chanticleer Garden.",
+   "license": "CC BY-SA 3.0",
+   "article": "Asparagus setaceus"
+  },
+  "photo-alternanthera": {
+   "file": "Starr_030523-0122_Alternanthera_pungens.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Alternanthera"
+  },
+  "photo-arnica-montana": {
+   "file": "Arnica_montana_180605.jpg",
+   "author": "Bernd Haynold",
+   "license": "CC BY-SA 2.5",
+   "article": "Arnica montana"
+  },
+  "photo-rhododendron-simsii": {
+   "file": "Rhododendron_simsii-bunga_2-Lany_pirna.jpg",
+   "author": "Lany pirna",
+   "license": "CC BY-SA 4.0",
+   "article": "Rhododendron simsii"
+  },
+  "photo-impatiens-balsamina": {
+   "file": "Impatiens_balsamina_28_08_2009.JPG",
+   "author": "Joydeep",
+   "license": "CC BY-SA 3.0",
+   "article": "Impatiens balsamina"
+  },
+  "photo-dracaena-sanderiana": {
+   "file": "Dracaena_sanderiana_2.jpg",
+   "author": "Cataleirxs",
+   "license": "CC BY-SA 4.0",
+   "article": "Dracaena sanderiana"
+  },
+  "photo-chamaedorea-seifrizii": {
+   "file": "Chamaedorea_seifrizii7.jpg",
+   "author": "KENPEI",
+   "license": "CC BY-SA 3.0",
+   "article": "Chamaedorea seifrizii"
+  },
+  "photo-musa-acuminata": {
+   "file": "Musa_acuminata_in_india01.jpg",
+   "author": "Miya.m",
+   "license": "CC BY-SA 3.0",
+   "article": "Musa acuminata"
+  },
+  "photo-ocimum-basilicum": {
+   "file": "Xylocopa_pubescens_female_with_mite_1.JPG",
+   "author": "Gideon Pisanty (Gidip)",
+   "license": "CC BY 3.0",
+   "article": "Basil"
+  },
+  "photo-laurus-nobilis": {
+   "file": "Starr-071024-0195-Laurus_nobilis-leaves-Enchanting_Floral_Gardens_of_Kula-Maui_(24867859296).jpg",
+   "author": "Forest and Kim Starr",
+   "license": "CC BY 3.0 us",
+   "article": "Laurus nobilis"
+  },
+  "photo-beans": {
+   "file": "French_beans_J1.JPG",
+   "author": "Jamain",
+   "license": "CC BY-SA 3.0",
+   "article": "Bean"
+  },
+  "photo-beta-vulgaris": {
+   "file": "Koeh-167.jpg",
+   "author": "Walther Otto Müller",
+   "license": "Public domain",
+   "article": "Beta vulgaris"
+  },
+  "photo-begonia-rex-cultorum": {
+   "file": "Begonia_obliqua00.jpg",
+   "author": "Robert John Thornton (1768-1837)",
+   "license": "Public domain",
+   "article": "Begonia"
+  },
+  "photo-begonia-semperflorens": {
+   "file": "Begonia_cucullata_(17996084090).jpg",
+   "author": "Dick Culbert from Gibsons, B.C., Canada",
+   "license": "CC BY 2.0",
+   "article": "Begonia cucullata"
+  },
+  "photo-capsicum-annuum": {
+   "file": "Dundicut_Pepper_in_Behbahan,_Iran_III.jpg",
+   "author": "Persium",
+   "license": "CC BY-SA 4.0",
+   "article": "Capsicum annuum"
+  },
+  "photo-piper-betle": {
+   "file": "Piper_betle_plant.jpg",
+   "author": "No machine-readable author provided. Pamri assumed (based on copyright claims).",
+   "license": "Public domain",
+   "article": "Betel"
+  },
+  "photo-strelitzia-reginae": {
+   "file": "Ave-do-paraíso,_Strelitzia_reginae,_em_Bagé,_Rio_Grande_do_Sul,_Brasil_-_55211233712.jpg",
+   "author": "Gabriel Collares",
+   "license": "CC BY 4.0",
+   "article": "Strelitzia reginae"
+  },
+  "photo-asplenium-nidus": {
+   "file": "Asplenium_nidus_(Bukidnon,_Philippines)_02.jpg",
+   "author": "Obsidian Soul",
+   "license": "CC0",
+   "article": "Asplenium nidus"
+  }
+ }
+}

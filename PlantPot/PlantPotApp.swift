@@ -6,7 +6,15 @@ struct PlantPotApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["INDOOR_DEMO"] != nil {
+                ZZDebugIndoorDemo()
+            } else {
+                RootView(app: app)
+            }
+            #else
             RootView(app: app)
+            #endif
         }
     }
 }

@@ -135,11 +135,13 @@ struct ChoiceRow<Trailing: View>: View {
     let isOn: Bool
     var tint: UInt32?
     var italicSubtitle = false
+    /// Plant name for a bundled real photo; nil keeps the illustration.
+    var photoName: String?
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: 12) {
-            GardenPlantThumbnail(artName: artName, side: 58, tint: tint)
+            GardenPlantThumbnail(artName: artName, side: 58, tint: tint, photoName: photoName)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 17, weight: .semibold))
@@ -174,8 +176,10 @@ struct ChoiceRow<Trailing: View>: View {
 }
 
 extension ChoiceRow where Trailing == EmptyView {
-    init(artName: String, title: String, subtitle: String, isOn: Bool, tint: UInt32? = nil) {
-        self.init(artName: artName, title: title, subtitle: subtitle, isOn: isOn, tint: tint) {
+    init(
+        artName: String, title: String, subtitle: String, isOn: Bool, tint: UInt32? = nil, photoName: String? = nil
+    ) {
+        self.init(artName: artName, title: title, subtitle: subtitle, isOn: isOn, tint: tint, photoName: photoName) {
             EmptyView()
         }
     }

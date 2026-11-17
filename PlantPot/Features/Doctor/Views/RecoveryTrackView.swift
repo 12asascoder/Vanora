@@ -192,9 +192,9 @@ struct RecoveryTrackView: View {
         activeTaskID = nextID
     }
 
+    /// Keeps today marked done; the plan moves to the next day tomorrow.
     private func remindTomorrow() {
         Haptics.tap()
-        onFinishDay()
         showDayComplete = false
         activeTaskID = nil
         onBack()

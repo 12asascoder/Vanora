@@ -138,6 +138,7 @@ struct DoctorStack: View {
             onRetry: { Task { await model.startPlan(app: app, store: store, router: router) } },
             onBack: { model.returnToDoctorHub(router: router) }
         )
+        .onAppear { model.advanceIfNewDay(app: app, store: store) }
     }
 
     private func recordVoiceNote(_ deliver: @escaping (String) -> Void) {

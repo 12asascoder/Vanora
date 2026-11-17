@@ -141,17 +141,6 @@ struct GardenPlant: Identifiable, Hashable, Codable, Sendable {
     }
 
     var careSummary: String { "\(spot) · \(nextCare)" }
-
-    var primaryActionTitle: String {
-        switch health {
-        case .thriving:
-            return "Log care"
-        case .needsCare:
-            return "Water now"
-        case .recovering:
-            return "Do check-in"
-        }
-    }
 }
 
 // MARK: - Sample garden

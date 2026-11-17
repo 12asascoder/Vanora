@@ -16,6 +16,9 @@ extension DoctorViewModel {
         track.tasks[index].when = "Done"
         track.doneCount = track.tasks.filter(\.isDone).count
         track.experiencePoints += 5
+        if track.todayComplete {
+            track.dayFinishedOn = .now
+        }
         persist(track, app: app, store: store)
         Haptics.success()
     }
@@ -32,8 +35,18 @@ extension DoctorViewModel {
         for index in track.tasks.indices where track.tasks[index].day == track.day {
             track.tasks[index].when = "Today"
         }
+        track.dayFinishedOn = nil
         persist(track, app: app, store: store)
         Haptics.success()
+    }
+
+    /// A finished day stays finished until a later date, then the plan moves on by itself.
+    func advanceIfNewDay(app: AppModel, store: AppStore) {
+        guard let track, track.todayComplete, track.day < track.totalDays,
+              let finished = track.dayFinishedOn, Calendar.current.isDateInToday(finished) == false else {
+            return
+        }
+        finishCurrentDay(app: app, store: store)
     }
 
     @discardableResult

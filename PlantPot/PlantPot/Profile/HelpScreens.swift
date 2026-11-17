@@ -9,6 +9,7 @@ struct HelpView: View {
     @State private var feedback = ""
     @State private var didSend = false
     @State private var openGuide: HelpGuide?
+    @State private var showPhotoCredits = false
 
     var body: some View {
         ProfilePage(title: "Help & feedback", path: $path) {
@@ -63,6 +64,10 @@ struct HelpView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Pl@ntNet — image identification (attribution required).")
                 Text("Open-Meteo — weather data (CC BY 4.0).")
+                Button("Wikimedia Commons — plant photos. See photo credits") {
+                    showPhotoCredits = true
+                }
+                .foregroundStyle(GardenPalette.forest)
                 Text("Plant Pot seed — offline household catalogue; confidence capped until gold-set verification.")
                 Text("NASA Clean Air Study — air claims are modest and evidence-graded only.")
             }
@@ -77,6 +82,9 @@ struct HelpView: View {
         }
         .sheet(item: $openGuide) { guide in
             ReadingSheet(title: guide.title, paragraphs: guide.paragraphs)
+        }
+        .sheet(isPresented: $showPhotoCredits) {
+            ReadingSheet(title: "Photo credits", paragraphs: PlantPhotoLibrary.creditLines)
         }
     }
 }

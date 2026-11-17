@@ -60,7 +60,8 @@ struct PlantSearchView: View {
                     artName: plant.artName,
                     title: plant.name,
                     subtitle: plant.careLine,
-                    isOn: plant.id == selectedID
+                    isOn: plant.id == selectedID,
+                    photoName: plant.name
                 )
             }
             .buttonStyle(GardenPressStyle())

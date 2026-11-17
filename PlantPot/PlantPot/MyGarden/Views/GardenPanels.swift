@@ -79,6 +79,8 @@ struct GardenPlantThumbnail: View {
     let side: CGFloat
     /// Optional flat background instead of the default warm gradient.
     var tint: UInt32?
+    /// Shows the bundled real photo for this plant name instead of the illustration, when there is one.
+    var photoName: String?
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -91,10 +93,17 @@ struct GardenPlantThumbnail: View {
                     endPoint: .bottom
                 )
             }
-            Image(artName)
-                .resizable()
-                .frame(width: side * 1.44, height: side * 1.44 * 140 / 180)
-                .offset(x: -side * 0.22, y: -side * 0.12)
+            if let photo = PlantPhotoLibrary.asset(for: photoName) {
+                Image(photo)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: side, height: side)
+            } else {
+                Image(artName)
+                    .resizable()
+                    .frame(width: side * 1.44, height: side * 1.44 * 140 / 180)
+                    .offset(x: -side * 0.22, y: -side * 0.12)
+            }
         }
         .frame(width: side, height: side)
         .clipShape(RoundedRectangle(cornerRadius: side * 0.27, style: .continuous))

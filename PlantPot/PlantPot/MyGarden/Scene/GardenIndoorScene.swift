@@ -281,28 +281,10 @@ struct IndoorEmptySpot: View {
 struct GardenSteppingInsideOverlay: View {
     var body: some View {
         ZStack {
-            RadialGradient(
-                colors: [
-                    Color.white.opacity(0.95),
-                    Color(gardenHex: 0xFFE8A8).opacity(0.75),
-                    Color(gardenHex: 0xF7E8C8).opacity(0.35),
-                    Color.clear
-                ],
-                center: UnitPoint(x: 0.22, y: 0.28),
-                startRadius: 10,
-                endRadius: 420
-            )
-            .ignoresSafeArea()
-            VStack {
-                Spacer()
-                Text("Stepping inside…")
-                    .font(GardenFont.rounded(22))
-                    .foregroundStyle(GardenPalette.ink)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 12)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(.bottom, 120)
-            }
+            GardenPalette.canvas.ignoresSafeArea()
+            Text("Stepping inside…")
+                .font(GardenFont.rounded(22))
+                .foregroundStyle(GardenPalette.ink)
         }
         .allowsHitTesting(false)
         .transition(.opacity.animation(GardenAnim.soft))

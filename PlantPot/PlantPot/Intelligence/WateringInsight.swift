@@ -41,7 +41,6 @@ enum WateringInsightEngine {
             why.append("Rain expected outdoors — still check pots; skip only if soil is wet.")
         }
 
-        why.append("Confirm with a finger test before you pour.")
         let next = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
         return WateringInsight(
             amountMl: amount,

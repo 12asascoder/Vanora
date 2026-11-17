@@ -7,7 +7,6 @@ struct MyGardenActions {
     var addPlant: () -> Void = {}
     var suggestPlants: () -> Void = {}
     var openPlant: (GardenPlant) -> Void = { _ in }
-    var performCare: (GardenPlant) -> Void = { _ in }
     var openDoctor: () -> Void = {}
     var openFertiliser: () -> Void = {}
     /// Refresh local weather so the outdoor atmosphere stays in sync.
@@ -58,7 +57,7 @@ struct MyGardenView: View {
     }
 
     private var showsOutdoorChrome: Bool {
-        space == .outdoor || space == .steppingInside
+        space == .outdoor
     }
 
     var body: some View {
@@ -207,6 +206,8 @@ struct MyGardenView: View {
             Group {
                 if space == .indoor {
                     indoorBottomChrome
+                } else if space == .steppingInside {
+                    EmptyView()
                 } else if model.isEmpty {
                     GardenEmptyStateCard(onSuggest: actions.suggestPlants, onAdd: actions.addPlant)
                 } else if let plant = model.selectedPlant {
@@ -276,7 +277,6 @@ extension MyGardenView {
             plant: plant,
             spotLabel: spot.label,
             onClose: { clearSelection() },
-            onLogCare: { actions.performCare(plant) },
             onView: {
                 clearSelection()
                 actions.openPlant(plant)

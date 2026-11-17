@@ -5,7 +5,6 @@ struct IndoorPlantCard: View {
     let plant: GardenPlant
     let spotLabel: String
     let onClose: () -> Void
-    let onLogCare: () -> Void
     let onView: () -> Void
 
     var body: some View {
@@ -40,12 +39,8 @@ struct IndoorPlantCard: View {
                 .font(.system(size: 14))
                 .foregroundStyle(GardenPalette.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                Button("Log care", action: onLogCare)
-                    .buttonStyle(IndoorCardButtonStyle(isProminent: true))
-                Button("View plant", action: onView)
-                    .buttonStyle(IndoorCardButtonStyle(isProminent: false))
-            }
+            Button("View plant", action: onView)
+                .buttonStyle(IndoorCardButtonStyle(isProminent: true))
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white))
