@@ -51,7 +51,8 @@ enum PlantPotConfig {
     private static func allowsInsecure(_ url: URL) -> Bool {
         #if DEBUG
         let host = url.host ?? ""
-        if host == "127.0.0.1" || host == "localhost" {
+        // `.local` is the Mac's Bonjour name: stays the same when the Wi-Fi address changes.
+        if host == "127.0.0.1" || host == "localhost" || host.hasSuffix(".local") {
             return true
         }
         return host.hasPrefix("10.") || host.hasPrefix("192.168.") || host.hasPrefix("172.")
