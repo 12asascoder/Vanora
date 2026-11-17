@@ -326,7 +326,19 @@
   "orchid dendrobium dwarf": "photo-dendrobium-nobile",
   "orchid moth": "photo-phalaenopsis-amabilis",
   "orchid moth dwarf": "photo-phalaenopsis-amabilis",
-  "orchid phalaenopsis dwarf": "photo-phalaenopsis-hybrid"
+  "orchid phalaenopsis dwarf": "photo-phalaenopsis-hybrid",
+  "oregano": "photo-origanum-vulgare",
+  "oregano dwarf": "photo-origanum-vulgare",
+  "ornamental grass": "photo-ornamental-grass",
+  "oxalis triangularis": "photo-oxalis-triangularis",
+  "oxalis triangularis dwarf": "photo-oxalis-triangularis",
+  "palak": "photo-spinacia-oleracea",
+  "palak dwarf": "photo-spinacia-oleracea",
+  "pansy dwarf": "photo-viola",
+  "papaya dwarf": "photo-carica-papaya",
+  "papaya dwarf dwarf": "photo-carica-papaya",
+  "papaya leaf": "photo-carica-papaya",
+  "papaya leaf dwarf": "photo-carica-papaya"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1312,6 +1324,42 @@
    "author": "Unknown author",
    "license": "CC BY-SA 3.0",
    "article": "Phalaenopsis"
+  },
+  "photo-origanum-vulgare": {
+   "file": "Bombus_lucorum_-_Origanum_vulgare_-_Keila.jpg",
+   "author": "Ivar Leidus",
+   "license": "CC BY-SA 4.0",
+   "article": "Oregano"
+  },
+  "photo-ornamental-grass": {
+   "file": "Ornamental_Grass_(3052146417).jpg",
+   "author": "Dinesh Valke from Thane, India",
+   "license": "CC BY-SA 2.0",
+   "article": "Ornamental grass"
+  },
+  "photo-oxalis-triangularis": {
+   "file": "(MHNT)_Oxalis_triangularis_-_Leaves.jpg",
+   "author": "Didier Descouens",
+   "license": "CC BY-SA 4.0",
+   "article": "Oxalis triangularis"
+  },
+  "photo-spinacia-oleracea": {
+   "file": "Spinacia_oleracea_Spinazie_bloeiend.jpg",
+   "author": "Rasbak",
+   "license": "CC BY-SA 3.0",
+   "article": "Spinach"
+  },
+  "photo-viola": {
+   "file": "Bratsche.jpg",
+   "author": "Just plain Bill",
+   "license": "Public domain",
+   "article": "Viola"
+  },
+  "photo-carica-papaya": {
+   "file": "Koeh-029.jpg",
+   "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+   "license": "Public domain",
+   "article": "Papaya"
   }
  }
 }
