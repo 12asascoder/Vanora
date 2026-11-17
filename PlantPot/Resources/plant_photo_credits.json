@@ -321,7 +321,12 @@
   "olive dwarf dwarf": "photo-olea-europaea",
   "onion": "photo-onion",
   "onion multipliers": "photo-allium-cepa",
-  "onion multipliers dwarf": "photo-allium-cepa"
+  "onion multipliers dwarf": "photo-allium-cepa",
+  "orchid dendrobium": "photo-dendrobium-nobile",
+  "orchid dendrobium dwarf": "photo-dendrobium-nobile",
+  "orchid moth": "photo-phalaenopsis-amabilis",
+  "orchid moth dwarf": "photo-phalaenopsis-amabilis",
+  "orchid phalaenopsis dwarf": "photo-phalaenopsis-hybrid"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1289,6 +1294,24 @@
    "author": "Colin",
    "license": "CC BY-SA 3.0",
    "article": "Onion"
+  },
+  "photo-dendrobium-nobile": {
+   "file": "Dendrobium_kingianum_(labelled).jpg",
+   "author": "Geoff Derrin",
+   "license": "CC BY-SA 4.0",
+   "article": "Dendrobium"
+  },
+  "photo-phalaenopsis-amabilis": {
+   "file": "Phalaenopsis_amabilis_Orchi_198.jpg",
+   "author": "Orchi",
+   "license": "CC BY-SA 3.0",
+   "article": "Phalaenopsis amabilis"
+  },
+  "photo-phalaenopsis-hybrid": {
+   "file": "Phalaenopsis_philippinensis_NationalOrchidGarden-Singapore.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Phalaenopsis"
   }
  }
 }
