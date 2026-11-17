@@ -338,7 +338,17 @@
   "papaya dwarf": "photo-carica-papaya",
   "papaya dwarf dwarf": "photo-carica-papaya",
   "papaya leaf": "photo-carica-papaya",
-  "papaya leaf dwarf": "photo-carica-papaya"
+  "papaya leaf dwarf": "photo-carica-papaya",
+  "parlor palm": "photo-chamaedorea-elegans",
+  "parlor palm dwarf": "photo-chamaedorea-elegans",
+  "parsley": "photo-petroselinum-crispum",
+  "passion flower": "photo-passion-flower",
+  "peace lily": "photo-spathiphyllum-wallisii",
+  "peace lily dwarf": "photo-spathiphyllum-wallisii",
+  "peas": "photo-pisum-sativum",
+  "peas dwarf": "photo-pisum-sativum",
+  "pentas": "photo-pentas-lanceolata",
+  "pentas dwarf": "photo-pentas-lanceolata"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1360,6 +1370,42 @@
    "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
    "license": "Public domain",
    "article": "Papaya"
+  },
+  "photo-chamaedorea-elegans": {
+   "file": "Chamaedorea_elegans_02.jpg",
+   "author": "Pluume321",
+   "license": "CC BY-SA 3.0",
+   "article": "Chamaedorea elegans"
+  },
+  "photo-petroselinum-crispum": {
+   "file": "Petroselinum.jpg",
+   "author": "Jonathunder",
+   "license": "GFDL 1.2",
+   "article": "Parsley"
+  },
+  "photo-passion-flower": {
+   "file": "Sword-billed_Hummingbird_(Ensifera_ensifera).jpg",
+   "author": "Michael Woodruff from Spokane, Washington, USA",
+   "license": "CC BY-SA 2.0",
+   "article": "Passiflora"
+  },
+  "photo-spathiphyllum-wallisii": {
+   "file": "Peace_lily_-_1_-_cropped.jpg",
+   "author": "W.carter",
+   "license": "CC BY-SA 4.0",
+   "article": "Spathiphyllum wallisii"
+  },
+  "photo-pisum-sativum": {
+   "file": "Pisum_sativum_MHNT.BOT.2010.12.9.jpg",
+   "author": "Roger Culos",
+   "license": "CC BY-SA 3.0",
+   "article": "Pea"
+  },
+  "photo-pentas-lanceolata": {
+   "file": "Penta.JPG",
+   "author": "Cody Hough",
+   "license": "CC BY-SA 3.0",
+   "article": "Pentas lanceolata"
   }
  }
 }
