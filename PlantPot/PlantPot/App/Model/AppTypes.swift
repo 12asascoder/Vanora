@@ -281,6 +281,8 @@ struct CarePreferences: Codable, Equatable, Sendable {
 struct ReminderSettings: Codable, Equatable, Sendable {
     var dailyEnabled = true
     var hour = 8
+    /// Optional so settings saved before minutes existed still load (nil means :00).
+    var minute: Int?
     var watering = true
     var feeding = true
     var generalCare = false
@@ -289,14 +291,14 @@ struct ReminderSettings: Codable, Equatable, Sendable {
 
     static let hourChoices = [7, 8, 18]
 
-    static func label(forHour hour: Int) -> String {
+    static func label(forHour hour: Int, minute: Int = 0) -> String {
         let suffix = hour < 12 ? "am" : "pm"
         let shown = hour % 12 == 0 ? 12 : hour % 12
-        return "\(shown):00 \(suffix)"
+        return "\(shown):" + String(format: "%02d", minute) + " \(suffix)"
     }
 
     var summary: String {
-        dailyEnabled ? "Daily at \(Self.label(forHour: hour))" : "Off"
+        dailyEnabled ? "Daily at \(Self.label(forHour: hour, minute: minute ?? 0))" : "Off"
     }
 }
 

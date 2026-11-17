@@ -131,13 +131,15 @@ struct RemindersView: View {
             get: {
                 Calendar.current.date(
                     bySettingHour: app.reminders.hour,
-                    minute: 0,
+                    minute: app.reminders.minute ?? 0,
                     second: 0,
                     of: .now
                 ) ?? .now
             },
             set: { date in
-                app.reminders.hour = Calendar.current.component(.hour, from: date)
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                app.reminders.hour = parts.hour ?? app.reminders.hour
+                app.reminders.minute = parts.minute ?? 0
             }
         )
     }

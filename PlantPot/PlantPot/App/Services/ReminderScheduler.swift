@@ -40,7 +40,7 @@ enum ReminderScheduler {
         content.sound = .default
         var time = DateComponents()
         time.hour = settings.hour
-        time.minute = 0
+        time.minute = settings.minute ?? 0
         let trigger = UNCalendarNotificationTrigger(dateMatching: time, repeats: true)
         let request = UNNotificationRequest(identifier: dailyID, content: content, trigger: trigger)
         try? await center.add(request)

@@ -26,10 +26,13 @@ struct FertiliserFlowView: View {
                 FertiliserRecipeView(recipe: recipe, store: store, path: $path)
             }
         case .preparation(let batchID):
+            // Step-by-step screens have their own bottom button; the tab bar would cover it.
             FertiliserPrepView(store: store, batchID: batchID, path: $path)
+                .toolbarVisibility(.hidden, for: .tabBar)
         case .ready(let recipeID):
             if let recipe = store.recipe(recipeID) {
                 FertiliserReadyView(recipe: recipe, path: $path)
+                    .toolbarVisibility(.hidden, for: .tabBar)
             }
         }
     }

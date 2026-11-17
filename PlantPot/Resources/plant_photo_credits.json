@@ -259,7 +259,69 @@
   "lemon": "photo-citrus-limon",
   "lemon balm": "photo-melissa-officinalis",
   "lemon balm dwarf": "photo-melissa-officinalis",
-  "lemon dwarf": "photo-citrus-limon"
+  "lemon dwarf": "photo-citrus-limon",
+  "lemon thyme": "photo-thymus-citriodorus",
+  "lemon thyme dwarf": "photo-thymus-citriodorus",
+  "lemon verbena": "photo-lemon-verbena",
+  "lemongrass": "photo-cymbopogon-citratus",
+  "lemongrass dwarf": "photo-cymbopogon-citratus",
+  "lettuce": "photo-lettuce",
+  "lettuce butterhead": "photo-lactuca-sativa",
+  "lettuce butterhead dwarf": "photo-lactuca-sativa",
+  "lettuce romaine": "photo-lactuca-sativa",
+  "lettuce romaine dwarf": "photo-lactuca-sativa",
+  "lily": "photo-lily",
+  "lily asiatic": "photo-lilium-hybrid",
+  "lily asiatic dwarf": "photo-lilium-hybrid",
+  "lime": "photo-citrus-aurantiifolia",
+  "lime dwarf": "photo-citrus-aurantiifolia",
+  "maidenhair fern": "photo-adiantum-raddianum",
+  "maidenhair fern dwarf": "photo-adiantum-raddianum",
+  "majesty palm": "photo-majesty-palm",
+  "malabar spinach": "photo-basella-alba",
+  "maranta lemon lime dwarf": "photo-maranta-leuconeura",
+  "marigold": "photo-tagetes-erecta",
+  "marigold dwarf": "photo-tagetes-erecta",
+  "marigold french": "photo-tagetes-patula",
+  "marigold french dwarf": "photo-tagetes-patula",
+  "marjoram": "photo-marjoram",
+  "methi": "photo-trigonella-foenum-graecum",
+  "methi dwarf": "photo-trigonella-foenum-graecum",
+  "meyer lemon": "photo-meyer-lemon",
+  "microgreen mix": "photo-brassica-spp",
+  "mint": "photo-mentha-spicata",
+  "mint dwarf": "photo-mentha-spicata",
+  "mogra": "photo-jasminum-sambac",
+  "mogra dwarf": "photo-jasminum-sambac",
+  "money plant": "photo-epipremnum-aureum",
+  "money plant dwarf": "photo-epipremnum-aureum",
+  "money plant golden": "photo-epipremnum-aureum",
+  "money plant golden dwarf": "photo-epipremnum-aureum",
+  "monstera": "photo-monstera-deliciosa",
+  "monstera adansonii": "photo-monstera-adansonii",
+  "monstera adansonii dwarf": "photo-monstera-adansonii",
+  "monstera deliciosa": "photo-monstera-deliciosa",
+  "monstera deliciosa dwarf": "photo-monstera-deliciosa",
+  "monstera dwarf": "photo-monstera-deliciosa",
+  "moringa": "photo-moringa-oleifera",
+  "moringa dwarf": "photo-moringa-oleifera",
+  "neem": "photo-azadirachta-indica",
+  "neem dwarf": "photo-azadirachta-indica",
+  "nephrolepis green lady": "photo-nephrolepis-exaltata",
+  "nephrolepis green lady dwarf": "photo-nephrolepis-exaltata",
+  "nerve plant": "photo-nerve-plant",
+  "nerve plant white": "photo-fittonia-verschaffeltii",
+  "nerve plant white dwarf": "photo-fittonia-verschaffeltii",
+  "nervous plant dwarf": "photo-mimosa-pudica",
+  "night jasmine": "photo-cestrum-nocturnum",
+  "night jasmine dwarf": "photo-cestrum-nocturnum",
+  "okra": "photo-abelmoschus-esculentus",
+  "okra dwarf": "photo-abelmoschus-esculentus",
+  "olive dwarf": "photo-olea-europaea",
+  "olive dwarf dwarf": "photo-olea-europaea",
+  "onion": "photo-onion",
+  "onion multipliers": "photo-allium-cepa",
+  "onion multipliers dwarf": "photo-allium-cepa"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1047,6 +1109,186 @@
    "author": "Amitchell125",
    "license": "CC BY-SA 4.0",
    "article": "Lemon balm"
+  },
+  "photo-thymus-citriodorus": {
+   "file": "Illu_thymus.jpg",
+   "author": "Unknown author",
+   "license": "Public domain",
+   "article": "Thymus"
+  },
+  "photo-lemon-verbena": {
+   "file": "Aloysia_citriodora_002.jpg",
+   "author": "H. Zell",
+   "license": "CC BY-SA 3.0",
+   "article": "Aloysia citrodora"
+  },
+  "photo-cymbopogon-citratus": {
+   "file": "Gardenology.org-IMG_2892_rbgs11jan.jpg",
+   "author": "Raffi Kojian",
+   "license": "CC BY-SA 3.0",
+   "article": "Cymbopogon citratus"
+  },
+  "photo-lettuce": {
+   "file": "Kropsla_vruchten_(Lactuca_sativa_fruits).jpg",
+   "author": "Rasbak",
+   "license": "CC BY-SA 3.0",
+   "article": "Lettuce"
+  },
+  "photo-lactuca-sativa": {
+   "file": "Iceberg_lettuce_in_SB.jpg",
+   "author": "en:User:Geographer",
+   "license": "CC BY 1.0",
+   "article": "Lettuce"
+  },
+  "photo-lily": {
+   "file": "Lilium_candidum_1.jpg",
+   "author": "Stan Shebs",
+   "license": "CC BY-SA 3.0",
+   "article": "Lilium"
+  },
+  "photo-lilium-hybrid": {
+   "file": "Lilium_candidum_1.jpg",
+   "author": "Stan Shebs",
+   "license": "CC BY-SA 3.0",
+   "article": "Lilium"
+  },
+  "photo-citrus-aurantiifolia": {
+   "file": "Citrus_×_aurantiifolia_(Christm.)_Swingle_(51906868474).jpg",
+   "author": "Dinesh Valke from Thane, India",
+   "license": "CC BY-SA 2.0",
+   "article": "Key lime"
+  },
+  "photo-adiantum-raddianum": {
+   "file": "Adiantum_pedatum_09905.JPG",
+   "author": "Walter Siegmund",
+   "license": "CC BY 2.5",
+   "article": "Adiantum"
+  },
+  "photo-majesty-palm": {
+   "file": "Ravenearivularis.jpg",
+   "author": "Stickpen",
+   "license": "Public domain",
+   "article": "Ravenea rivularis"
+  },
+  "photo-basella-alba": {
+   "file": "Basella_alba-2.JPG",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Basella alba"
+  },
+  "photo-maranta-leuconeura": {
+   "file": "Maranta_leuconeura3.jpg",
+   "author": "Kurt Stüber [1]",
+   "license": "CC BY-SA 3.0",
+   "article": "Maranta leuconeura"
+  },
+  "photo-tagetes-erecta": {
+   "file": "Tagetes_x_erecta1.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Tagetes erecta"
+  },
+  "photo-tagetes-patula": {
+   "file": "French_marigold_Tagetes_patula.jpg",
+   "author": "Muhammad Mahdi Karim",
+   "license": "GFDL 1.2",
+   "article": "Tagetes patula"
+  },
+  "photo-marjoram": {
+   "file": "Majoram_spice.jpg",
+   "author": "Rfc1394 at English Wikipedia",
+   "license": "Public domain",
+   "article": "Marjoram"
+  },
+  "photo-meyer-lemon": {
+   "file": "Meyer_Lemon.jpg",
+   "author": "Debra Roby",
+   "license": "CC BY 2.0",
+   "article": "Meyer lemon"
+  },
+  "photo-brassica-spp": {
+   "file": "Brassica_rapa_plant.jpg",
+   "author": "TeunSpaans",
+   "license": "CC BY-SA 3.0",
+   "article": "Brassica"
+  },
+  "photo-mentha-spicata": {
+   "file": "Mentha_spicata-IMG_6186.jpg",
+   "author": "C T Johansson",
+   "license": "CC BY-SA 3.0",
+   "article": "Mentha"
+  },
+  "photo-epipremnum-aureum": {
+   "file": "Money_Plant_(Epipremnum_aureum)_4.jpg",
+   "author": "Mokkie",
+   "license": "CC BY-SA 3.0",
+   "article": "Epipremnum aureum"
+  },
+  "photo-monstera-deliciosa": {
+   "file": "Monstera_deliciosa2.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Monstera deliciosa"
+  },
+  "photo-monstera-adansonii": {
+   "file": "Monstera_adansonii_79319231.jpg",
+   "author": "Aitor",
+   "license": "CC BY 4.0",
+   "article": "Monstera adansonii"
+  },
+  "photo-azadirachta-indica": {
+   "file": "Neem_Tree_in_Rajasthan,_India.jpg",
+   "author": "TheSlumPanda",
+   "license": "CC BY-SA 4.0",
+   "article": "Azadirachta indica"
+  },
+  "photo-nerve-plant": {
+   "file": "Acanthaceae_leaf.jpg",
+   "author": "No machine-readable author provided. NathanBeach assumed (based on copyright claims).",
+   "license": "CC BY-SA 3.0",
+   "article": "Fittonia"
+  },
+  "photo-fittonia-verschaffeltii": {
+   "file": "Colpfl25.jpg",
+   "author": "Louise Wolff --darina 00:12, 7 May 2005 (UTC)",
+   "license": "CC BY-SA 3.0",
+   "article": "Fittonia albivenis"
+  },
+  "photo-mimosa-pudica": {
+   "file": "Mimosa_pudica_in_September_month.jpg",
+   "author": "Suyash.dwivedi",
+   "license": "CC BY-SA 4.0",
+   "article": "Mimosa pudica"
+  },
+  "photo-cestrum-nocturnum": {
+   "file": "Cestrum_nocturnum_(2464189820).jpg",
+   "author": "Dinesh Valke from Thane, India",
+   "license": "CC BY-SA 2.0",
+   "article": "Cestrum nocturnum"
+  },
+  "photo-abelmoschus-esculentus": {
+   "file": "Hong_Kong_Okra_Aug_25_2012.JPG",
+   "author": "Earth100",
+   "license": "CC BY-SA 3.0",
+   "article": "Okra"
+  },
+  "photo-olea-europaea": {
+   "file": "Olive-tree-fruit-august-0.jpg",
+   "author": "Rodrigo Nuno Bragança da Cunha",
+   "license": "CC BY-SA 3.0",
+   "article": "Olea"
+  },
+  "photo-onion": {
+   "file": "Mixed_onions.jpg",
+   "author": "Colin",
+   "license": "CC BY-SA 3.0",
+   "article": "Onion"
+  },
+  "photo-allium-cepa": {
+   "file": "Mixed_onions.jpg",
+   "author": "Colin",
+   "license": "CC BY-SA 3.0",
+   "article": "Onion"
   }
  }
 }
