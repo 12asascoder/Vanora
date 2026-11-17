@@ -65,7 +65,7 @@ struct MyGardenView: View {
         ZStack {
             sceneArea
             if space == .steppingInside {
-                GardenSteppingInsideOverlay()
+                GardenSteppingInsideOverlay(isNight: isNight)
                     .transition(.opacity)
             }
             VStack(spacing: 0) {
@@ -82,7 +82,7 @@ struct MyGardenView: View {
             }
             bottomPanel
         }
-        .background(GardenPalette.canvas)
+        .background(isNight ? GardenTimeOfDay.nightSky : GardenPalette.canvas)
         .animation(GardenAnim.door, value: space)
         .animation(GardenAnim.weather, value: mood)
         .sensoryFeedback(.selection, trigger: model.selectedPlantID)
@@ -116,6 +116,7 @@ struct MyGardenView: View {
                 IndoorGardenHeader(
                     plantCount: indoorPlants.count,
                     hint: indoorHint,
+                    isNight: isNight,
                     onBack: { exitHouse() }
                 )
                 if let selected = selectedIndoor, selected.spot.cardOnTop {
@@ -129,6 +130,7 @@ struct MyGardenView: View {
             GardenHeaderView(
                 model: model,
                 weather: weather,
+                isNight: isNight,
                 onAddPlant: actions.addPlant
             )
             .transition(.move(edge: .top).combined(with: .opacity))

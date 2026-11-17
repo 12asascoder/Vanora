@@ -79,6 +79,9 @@ struct GardenIndoorScene: View {
                 }
             }
             .frame(width: size.width, height: size.height)
+            // Night dims the whole room — furniture, plants and spots alike.
+            .colorMultiply(isNight ? Color(gardenHex: 0x7E80A6) : .white)
+            .animation(.easeInOut(duration: 1.2), value: isNight)
         }
         .frame(width: size.width, height: size.height)
         .clipped()
@@ -280,12 +283,14 @@ struct IndoorEmptySpot: View {
 
 /// Full-screen flare while the camera moves from the yard into the cottage.
 struct GardenSteppingInsideOverlay: View {
+    var isNight = false
+
     var body: some View {
         ZStack {
-            GardenPalette.canvas.ignoresSafeArea()
+            (isNight ? GardenTimeOfDay.nightSky : GardenPalette.canvas).ignoresSafeArea()
             Text("Stepping inside…")
                 .font(GardenFont.rounded(22))
-                .foregroundStyle(GardenPalette.ink)
+                .foregroundStyle(isNight ? GardenPalette.surface : GardenPalette.ink)
         }
         .allowsHitTesting(false)
         .transition(.opacity.animation(GardenAnim.soft))

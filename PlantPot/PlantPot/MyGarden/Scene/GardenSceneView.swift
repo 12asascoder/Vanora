@@ -84,6 +84,16 @@ struct GardenSceneView<Extras: View>: View {
                 // Animated bands sit between them so depth order matches the illustration.
                 ZStack(alignment: .topLeading) {
                     GardenArtLayer(name: "garden-back", size: size)
+                    if isNight {
+                        // The painted sky is pale; cover it so the whole sky reads as night.
+                        LinearGradient(
+                            colors: [GardenTimeOfDay.nightSky, GardenTimeOfDay.nightSky.opacity(0)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(width: size.width, height: size.height * 0.42)
+                        .allowsHitTesting(false)
+                    }
 
                     TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
                         let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
@@ -157,7 +167,7 @@ struct GardenSceneView<Extras: View>: View {
 
     private var artTint: Color {
         if isNight {
-            return GardenTimeOfDay.nightTint
+            return GardenTimeOfDay.nightTint(for: weather)
         }
         switch weather {
         case .sunny: return .white
@@ -244,7 +254,7 @@ struct GardenSkyBackdrop: View {
 
     var body: some View {
         let colors = isNight
-            ? (top: Color(gardenHex: 0x1E2A48), bottom: Color(gardenHex: 0x2F4A3A))
+            ? (top: GardenTimeOfDay.nightSky, bottom: Color(gardenHex: 0x2F4A3A))
             : Self.colors(for: weather)
         LinearGradient(
             gradient: Gradient(stops: [

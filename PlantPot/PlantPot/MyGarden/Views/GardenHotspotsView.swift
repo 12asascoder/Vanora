@@ -58,6 +58,7 @@ struct IndoorGardenHeader: View {
     let plantCount: Int
     /// Helper line under the title; hidden while a plant card is open.
     var hint: String?
+    var isNight = false
     let onBack: () -> Void
 
     var body: some View {
@@ -83,10 +84,10 @@ struct IndoorGardenHeader: View {
                     Text("INDOOR GARDEN · \(plantCount) \(plantCount == 1 ? "PLANT" : "PLANTS")")
                         .font(.system(size: 11, weight: .bold))
                         .tracking(0.6)
-                        .foregroundStyle(GardenPalette.inkSecondary)
+                        .foregroundStyle(isNight ? GardenPalette.surface.opacity(0.7) : GardenPalette.inkSecondary)
                     Text("Living room")
                         .font(GardenFont.rounded(28))
-                        .foregroundStyle(GardenPalette.ink)
+                        .foregroundStyle(isNight ? GardenPalette.surface : GardenPalette.ink)
                 }
                 Spacer(minLength: 0)
             }
@@ -113,8 +114,8 @@ struct IndoorGardenHeader: View {
         .background(alignment: .top) {
             LinearGradient(
                 colors: [
-                    Color(gardenHex: 0xFBF6EC).opacity(0.97),
-                    Color(gardenHex: 0xFBF6EC).opacity(0)
+                    (isNight ? GardenTimeOfDay.nightSky : Color(gardenHex: 0xFBF6EC)).opacity(0.97),
+                    (isNight ? GardenTimeOfDay.nightSky : Color(gardenHex: 0xFBF6EC)).opacity(0)
                 ],
                 startPoint: .top,
                 endPoint: .bottom

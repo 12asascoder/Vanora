@@ -16,8 +16,18 @@ enum GardenTimeOfDay {
         return hour >= 19 || hour < 6
     }
 
-    /// Deep blue the garden art is multiplied by at night.
-    static let nightTint = Color(gardenHex: 0x6676A8)
+    static let nightSky = Color(gardenHex: 0x1E2A48)
+
+    /// Deep blue the garden art is multiplied by at night — darker under heavier weather,
+    /// so a clear night, an overcast night and a stormy night still look different.
+    static func nightTint(for weather: GardenWeatherMood) -> Color {
+        switch weather {
+        case .sunny: return Color(gardenHex: 0x6676A8)
+        case .cloudy: return Color(gardenHex: 0x5D6890)
+        case .rainy: return Color(gardenHex: 0x535E7E)
+        case .stormy: return Color(gardenHex: 0x454D66)
+        }
+    }
 }
 
 // MARK: - Night sky
@@ -29,8 +39,8 @@ struct GardenNightSky: View {
 
     /// Star positions as shares of the sky (x, y) — fixed so they don't jump between frames.
     private static let stars: [(CGFloat, CGFloat)] = [
-        (0.08, 0.05), (0.18, 0.12), (0.27, 0.03), (0.36, 0.09), (0.45, 0.02), (0.52, 0.13),
-        (0.60, 0.06), (0.92, 0.16), (0.97, 0.04), (0.14, 0.19), (0.40, 0.17), (0.73, 0.18)
+        (0.08, 0.16), (0.18, 0.21), (0.27, 0.14), (0.36, 0.19), (0.45, 0.13), (0.52, 0.22),
+        (0.60, 0.16), (0.92, 0.26), (0.97, 0.15), (0.14, 0.25), (0.40, 0.24), (0.68, 0.25)
     ]
 
     var body: some View {
@@ -49,7 +59,7 @@ struct GardenNightSky: View {
                 .fill(Color(gardenHex: 0xFFF6D8).opacity(0.25))
                 .frame(width: moon * 2.6, height: moon * 2.6)
                 .blur(radius: moon * 0.4)
-                .position(x: size.width * 0.8, y: size.height * 0.08)
+                .position(x: size.width * 0.8, y: size.height * 0.2)
             Circle()
                 .fill(Color(gardenHex: 0xFFF6D8))
                 .frame(width: moon, height: moon)
@@ -59,7 +69,7 @@ struct GardenNightSky: View {
                         .frame(width: moon * 0.22, height: moon * 0.22)
                         .offset(x: -moon * 0.15, y: moon * 0.1)
                 )
-                .position(x: size.width * 0.8, y: size.height * 0.08)
+                .position(x: size.width * 0.8, y: size.height * 0.2)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .allowsHitTesting(false)

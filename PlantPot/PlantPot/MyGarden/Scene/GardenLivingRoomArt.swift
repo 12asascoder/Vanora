@@ -26,9 +26,6 @@ struct GardenLivingRoomArt: View {
             RoomCoffeeTable(size: size)
         }
         .frame(width: size.width, height: size.height)
-        // Evening light: the room dims a little; the window shows the night sky.
-        .colorMultiply(isNight ? Color(gardenHex: 0xC9C5DA) : .white)
-        .animation(.easeInOut(duration: 1.2), value: isNight)
         .allowsHitTesting(false)
     }
 }

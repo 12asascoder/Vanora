@@ -6,6 +6,7 @@ import SwiftUI
 struct GardenHeaderView: View {
     let model: MyGardenViewModel
     var weather: WeatherSnapshot?
+    var isNight = false
     let onAddPlant: () -> Void
 
     var body: some View {
@@ -33,6 +34,9 @@ struct GardenHeaderView: View {
     }
 
     private var headerSky: Color {
+        if isNight {
+            return GardenTimeOfDay.nightSky
+        }
         guard let weather else {
             return GardenPalette.skyTop
         }
@@ -43,7 +47,7 @@ struct GardenHeaderView: View {
         HStack(alignment: .center, spacing: 10) {
             Text(model.title)
                 .font(GardenFont.rounded(28))
-                .foregroundStyle(GardenPalette.ink)
+                .foregroundStyle(isNight ? GardenPalette.surface : GardenPalette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .accessibilityAddTraits(.isHeader)
