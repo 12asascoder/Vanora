@@ -430,7 +430,31 @@
   "sansevieria star dwarf": "photo-dracaena-trifasciata",
   "schefflera": "photo-schefflera-arboricola",
   "schefflera dwarf": "photo-schefflera-arboricola",
-  "sedum": "photo-sedum"
+  "sedum": "photo-sedum",
+  "self heal": "photo-prunella-vulgaris",
+  "self heal dwarf": "photo-prunella-vulgaris",
+  "shatavari": "photo-shatavari",
+  "snake plant": "photo-dracaena-trifasciata",
+  "snake plant cylindrical": "photo-dracaena-angolensis",
+  "snake plant cylindrical dwarf": "photo-dracaena-angolensis",
+  "snake plant dwarf": "photo-dracaena-trifasciata",
+  "snake plant laurentii": "photo-dracaena-trifasciata",
+  "snake plant laurentii dwarf": "photo-dracaena-trifasciata",
+  "snake plant moonshine": "photo-dracaena-trifasciata",
+  "snake plant moonshine dwarf": "photo-dracaena-trifasciata",
+  "snapdragon dwarf": "photo-antirrhinum-majus",
+  "spearmint": "photo-mentha-spicata",
+  "spearmint dwarf": "photo-mentha-spicata",
+  "spider plant": "photo-chlorophytum-comosum",
+  "spider plant dwarf": "photo-chlorophytum-comosum",
+  "spinach": "photo-spinacia-oleracea",
+  "spinach dwarf": "photo-spinacia-oleracea",
+  "spring onion": "photo-allium-fistulosum",
+  "spring onion dwarf": "photo-allium-fistulosum",
+  "staghorn fern": "photo-platycerium-bifurcatum",
+  "staghorn fern dwarf": "photo-platycerium-bifurcatum",
+  "stevia": "photo-stevia-rebaudiana",
+  "stevia dwarf": "photo-stevia-rebaudiana"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1698,6 +1722,48 @@
    "author": "Ivar Leidus",
    "license": "CC BY-SA 4.0",
    "article": "Sedum"
+  },
+  "photo-prunella-vulgaris": {
+   "file": "Common_self-heal_(Prunella_vulgaris)_--_leaf.JPG",
+   "author": "Jesse Taylor",
+   "license": "CC BY-SA 3.0",
+   "article": "Prunella vulgaris"
+  },
+  "photo-shatavari": {
+   "file": "Asparagus_racemosus.JPG",
+   "author": "Neha.Vindhya",
+   "license": "CC BY-SA 3.0",
+   "article": "Asparagus racemosus"
+  },
+  "photo-dracaena-angolensis": {
+   "file": "Sansevieria_cylindrica_flowers_7.jpg",
+   "author": "Mokkie",
+   "license": "CC BY-SA 3.0",
+   "article": "Dracaena angolensis"
+  },
+  "photo-antirrhinum-majus": {
+   "file": "Antirrhinum_majus_BCBG_(02).jpg",
+   "author": "Craig Franklin",
+   "license": "CC BY-SA 3.0 au",
+   "article": "Antirrhinum majus"
+  },
+  "photo-allium-fistulosum": {
+   "file": "Welsh_onion.jpg",
+   "author": "Farm",
+   "license": "CC BY-SA 3.0",
+   "article": "Allium fistulosum"
+  },
+  "photo-platycerium-bifurcatum": {
+   "file": "Platycerium_bifurcatum_612351086.jpg",
+   "author": "themaskedlapwing",
+   "license": "CC0",
+   "article": "Platycerium bifurcatum"
+  },
+  "photo-stevia-rebaudiana": {
+   "file": "Stevia_rebaudiana_flowers.jpg",
+   "author": "Ethel Aardvark",
+   "license": "CC BY 3.0",
+   "article": "Stevia rebaudiana"
   }
  }
 }
