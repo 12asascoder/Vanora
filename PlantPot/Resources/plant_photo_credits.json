@@ -373,7 +373,19 @@
   "pilea peperomioides": "photo-pilea-peperomioides",
   "pilea peperomioides dwarf": "photo-pilea-peperomioides",
   "plantain herb dwarf": "photo-plantago-major",
-  "plumbago": "photo-plumbago"
+  "plumbago": "photo-plumbago",
+  "plumeria dwarf": "photo-plumeria-rubra",
+  "plumeria dwarf dwarf": "photo-plumeria-rubra",
+  "poinsettia": "photo-poinsettia",
+  "polka dot plant": "photo-hypoestes-phyllostachya",
+  "polka dot plant dwarf": "photo-hypoestes-phyllostachya",
+  "pomegranate": "photo-punica-granatum",
+  "pomegranate dwarf": "photo-punica-granatum",
+  "pomegranate dwarf dwarf": "photo-punica-granatum",
+  "ponytail palm": "photo-beaucarnea-recurvata",
+  "ponytail palm dwarf": "photo-beaucarnea-recurvata",
+  "portulaca": "photo-portulaca-grandiflora",
+  "portulaca dwarf": "photo-portulaca-grandiflora"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1485,6 +1497,42 @@
    "author": "No machine-readable author provided. Calvin Teo assumed (based on copyright claims).",
    "license": "CC BY-SA 2.5",
    "article": "Plumbago"
+  },
+  "photo-plumeria-rubra": {
+   "file": "Plumeria_rubra-4.JPG",
+   "author": "Varun Pabrai",
+   "license": "CC BY-SA 4.0",
+   "article": "Plumeria"
+  },
+  "photo-poinsettia": {
+   "file": "Weihnachtsstern_-_groß.jpg",
+   "author": "André Karwath aka Aka",
+   "license": "CC BY-SA 2.5",
+   "article": "Poinsettia"
+  },
+  "photo-hypoestes-phyllostachya": {
+   "file": "Starr_080117-1693_Hypoestes_phyllostachya.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Hypoestes phyllostachya"
+  },
+  "photo-punica-granatum": {
+   "file": "Pomegranate_fruit.jpg",
+   "author": "fir0002 flagstaffotos [at] gmail.com Canon 20D + Tamron 28-75mm f/2.8",
+   "license": "GFDL 1.2",
+   "article": "Punica"
+  },
+  "photo-beaucarnea-recurvata": {
+   "file": "Beaucarnea_recurvata,_Ocampo,_Tamaulipas,_Mexico_1.jpg",
+   "author": "juancruzado",
+   "license": "CC BY-SA 4.0",
+   "article": "Beaucarnea recurvata"
+  },
+  "photo-portulaca-grandiflora": {
+   "file": "PortulacaGrandiflora.jpg",
+   "author": "Anshik Kumar Tiwari",
+   "license": "CC BY-SA 4.0",
+   "article": "Portulaca grandiflora"
   }
  }
 }
