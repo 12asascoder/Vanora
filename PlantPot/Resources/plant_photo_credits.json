@@ -485,7 +485,32 @@
   "tradescantia": "photo-tradescantia-zebrina",
   "tradescantia dwarf": "photo-tradescantia-zebrina",
   "tradescantia zebrina": "photo-tradescantia-zebrina",
-  "tradescantia zebrina dwarf": "photo-tradescantia-zebrina"
+  "tradescantia zebrina dwarf": "photo-tradescantia-zebrina",
+  "tuberose": "photo-agave-amica",
+  "tuberose dwarf": "photo-agave-amica",
+  "tulsi": "photo-ocimum-tenuiflorum",
+  "tulsi dwarf": "photo-ocimum-tenuiflorum",
+  "turmeric": "photo-curcuma-longa",
+  "turmeric dwarf": "photo-curcuma-longa",
+  "vinca": "photo-catharanthus-roseus",
+  "vinca dwarf": "photo-catharanthus-roseus",
+  "viola": "photo-viola-tricolor",
+  "viola dwarf": "photo-viola-tricolor",
+  "weeping fig dwarf": "photo-ficus-benjamina",
+  "wheatgrass": "photo-wheatgrass",
+  "yarrow": "photo-achillea-millefolium",
+  "yarrow dwarf": "photo-achillea-millefolium",
+  "yucca": "photo-yucca-elephantipes",
+  "yucca dwarf": "photo-yucca-elephantipes",
+  "zebra cactus": "photo-haworthia-attenuata",
+  "zebra cactus dwarf": "photo-haworthia-attenuata",
+  "zinnia": "photo-zinnia-elegans",
+  "zinnia dwarf": "photo-zinnia-elegans",
+  "zucchini": "photo-cucurbita-pepo",
+  "zz plant": "photo-zamioculcas-zamiifolia",
+  "zz plant dwarf": "photo-zamioculcas-zamiifolia",
+  "zz raven": "photo-zamioculcas-zamiifolia",
+  "zz raven dwarf": "photo-zamioculcas-zamiifolia"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1879,6 +1904,78 @@
    "author": "“Jon Zander (Digon3)\"",
    "license": "CC BY-SA 3.0",
    "article": "Tradescantia"
+  },
+  "photo-agave-amica": {
+   "file": "Agave_americana_R01.jpg",
+   "author": "Marc Ryckaert (MJJR)",
+   "license": "CC BY-SA 3.0",
+   "article": "Agave"
+  },
+  "photo-curcuma-longa": {
+   "file": "Turmeric_inflorescence.jpg",
+   "author": "SKsiddhartthan",
+   "license": "CC BY-SA 4.0",
+   "article": "Turmeric"
+  },
+  "photo-catharanthus-roseus": {
+   "file": "Vinca_major_closeup.jpg",
+   "author": "Sleddog116 at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "article": "Vinca"
+  },
+  "photo-viola-tricolor": {
+   "file": "Violatricolorarvensis.jpg",
+   "author": "Carl Axel Magnus Lindman",
+   "license": "Public domain",
+   "article": "Viola tricolor"
+  },
+  "photo-ficus-benjamina": {
+   "file": "Starr-080608-7576-Ficus_benjamina-habit_with_Laysan_albatross-Gym_Sand_Island-Midway_Atoll_(24823189861).jpg",
+   "author": "Forest and Kim Starr",
+   "license": "CC BY 3.0 us",
+   "article": "Ficus benjamina"
+  },
+  "photo-wheatgrass": {
+   "file": "Wheatgrass.jpg",
+   "author": "Anthon01 at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "article": "Wheatgrass"
+  },
+  "photo-achillea-millefolium": {
+   "file": "Achillea_millefolium_leaves_-_Tumalo_State_Park.jpg",
+   "author": "UpdateNerd",
+   "license": "CC0",
+   "article": "Achillea millefolium"
+  },
+  "photo-yucca-elephantipes": {
+   "file": "Yucca_gigantea_-_Jardín_Botánico_Canario_Viera_y_Clavijo_-_Gran_Canaria.jpg",
+   "author": "H. Zell",
+   "license": "CC BY-SA 3.0",
+   "article": "Yucca gigantea"
+  },
+  "photo-haworthia-attenuata": {
+   "file": "Winterbourne_-_Haworthia_attenuata_(6120983526).jpg",
+   "author": "stephen boisvert from Chicago, United States",
+   "license": "CC BY 2.0",
+   "article": "Haworthiopsis attenuata"
+  },
+  "photo-zinnia-elegans": {
+   "file": "Zinnienblüte_Zinnia_elegans_stack15_20190722-RM-7222254.jpg",
+   "author": "Ermell",
+   "license": "CC BY-SA 4.0",
+   "article": "Zinnia elegans"
+  },
+  "photo-cucurbita-pepo": {
+   "file": "Squashes_at_Kew_Gardens_IncrEdibles_2013.jpg",
+   "author": "Chiswick Chap",
+   "license": "CC BY-SA 4.0",
+   "article": "Cucurbita"
+  },
+  "photo-zamioculcas-zamiifolia": {
+   "file": "Zamioculcas_zamiifolia_1.jpg",
+   "author": "User:WeFt",
+   "license": "CC BY-SA 3.0",
+   "article": "Zamioculcas"
   }
  }
 }
