@@ -454,7 +454,38 @@
   "staghorn fern": "photo-platycerium-bifurcatum",
   "staghorn fern dwarf": "photo-platycerium-bifurcatum",
   "stevia": "photo-stevia-rebaudiana",
-  "stevia dwarf": "photo-stevia-rebaudiana"
+  "stevia dwarf": "photo-stevia-rebaudiana",
+  "strawberry dwarf": "photo-fragaria",
+  "string of hearts": "photo-ceropegia-woodii",
+  "string of hearts dwarf": "photo-ceropegia-woodii",
+  "string of pearls": "photo-curio-rowleyanus",
+  "string of pearls dwarf": "photo-curio-rowleyanus",
+  "stromanthe triostar dwarf": "photo-stromanthe-sanguinea",
+  "succulent mix": "photo-crassulaceae-mix",
+  "succulent mix dwarf": "photo-crassulaceae-mix",
+  "succulents": "photo-succulents",
+  "sunflower": "photo-sunflower",
+  "sunflower dwarf dwarf": "photo-helianthus-annuus",
+  "sweet potato greens": "photo-ipomoea-batatas",
+  "sweet potato vine": "photo-sweet-potato-vine",
+  "swiss chard": "photo-beta-vulgaris",
+  "swiss chard dwarf": "photo-beta-vulgaris",
+  "syngonium dwarf": "photo-syngonium-podophyllum",
+  "syngonium pink": "photo-syngonium-podophyllum",
+  "syngonium pink dwarf": "photo-syngonium-podophyllum",
+  "thai basil": "photo-ocimum-basilicum",
+  "thai basil dwarf": "photo-ocimum-basilicum",
+  "thyme": "photo-thymus-vulgaris",
+  "thyme dwarf": "photo-thymus-vulgaris",
+  "tomato": "photo-tomato",
+  "tomato cherry": "photo-solanum-lycopersicum",
+  "tomato cherry dwarf": "photo-solanum-lycopersicum",
+  "tomato roma": "photo-solanum-lycopersicum",
+  "tomato san marzano": "photo-solanum-lycopersicum",
+  "tradescantia": "photo-tradescantia-zebrina",
+  "tradescantia dwarf": "photo-tradescantia-zebrina",
+  "tradescantia zebrina": "photo-tradescantia-zebrina",
+  "tradescantia zebrina dwarf": "photo-tradescantia-zebrina"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1764,6 +1795,90 @@
    "author": "Ethel Aardvark",
    "license": "CC BY 3.0",
    "article": "Stevia rebaudiana"
+  },
+  "photo-fragaria": {
+   "file": "103_Fragaria_vesca_L.jpg",
+   "author": "Amédée Masclef",
+   "license": "Public domain",
+   "article": "Fragaria"
+  },
+  "photo-ceropegia-woodii": {
+   "file": "Ceropegia_linearis_subsp_woodii.jpg",
+   "author": "Photo: Dr. David Midgley",
+   "license": "CC BY-SA 2.5",
+   "article": "Ceropegia"
+  },
+  "photo-curio-rowleyanus": {
+   "file": "Senecio_rowleyanus_leaves.jpg",
+   "author": "Flickr user Forest and Kim Starr",
+   "license": "CC BY 2.0",
+   "article": "Curio rowleyanus"
+  },
+  "photo-stromanthe-sanguinea": {
+   "file": "Stromanthe_sanguinea_in_garden_in_Manaus,_Brazil.jpg",
+   "author": "Aleph500Dadamz",
+   "license": "CC BY-SA 4.0",
+   "article": "Stromanthe thalia"
+  },
+  "photo-crassulaceae-mix": {
+   "file": "Toxomerus_on_Sempervivum.jpg",
+   "author": "Gilles Gonthier",
+   "license": "CC BY 2.0",
+   "article": "Crassulaceae"
+  },
+  "photo-succulents": {
+   "file": "Split_Aloe.jpg",
+   "author": "Raul654",
+   "license": "CC BY-SA 3.0",
+   "article": "Succulent plant"
+  },
+  "photo-sunflower": {
+   "file": "Sunflower_sky_backdrop.jpg",
+   "author": "Fir0002",
+   "license": "GFDL 1.2",
+   "article": "Common sunflower"
+  },
+  "photo-helianthus-annuus": {
+   "file": "Sunflower_sky_backdrop.jpg",
+   "author": "Fir0002",
+   "license": "GFDL 1.2",
+   "article": "Common sunflower"
+  },
+  "photo-ipomoea-batatas": {
+   "file": "Ipomoea_batatas_006.JPG",
+   "author": "Llez",
+   "license": "CC BY-SA 3.0",
+   "article": "Sweet potato"
+  },
+  "photo-sweet-potato-vine": {
+   "file": "Ipomoea_batatas_006.JPG",
+   "author": "Llez",
+   "license": "CC BY-SA 3.0",
+   "article": "Sweet potato"
+  },
+  "photo-syngonium-podophyllum": {
+   "file": "Zingiber_malaysianum.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Syngonium podophyllum"
+  },
+  "photo-thymus-vulgaris": {
+   "file": "Thymus_vulgaris1.JPG",
+   "author": "Henry Brisse (upload by user:Abalg)",
+   "license": "CC BY-SA 3.0",
+   "article": "Thymus vulgaris"
+  },
+  "photo-tomato": {
+   "file": "Tomato_je.jpg",
+   "author": "Softeis",
+   "license": "CC BY-SA 3.0",
+   "article": "Tomato"
+  },
+  "photo-tradescantia-zebrina": {
+   "file": "Spiderwort_Blue_Flower_2.JPG",
+   "author": "“Jon Zander (Digon3)\"",
+   "license": "CC BY-SA 3.0",
+   "article": "Tradescantia"
   }
  }
 }
