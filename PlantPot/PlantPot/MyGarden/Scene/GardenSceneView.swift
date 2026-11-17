@@ -192,6 +192,7 @@ extension GardenSceneView where Extras == EmptyView {
         selection: GardenSceneSelection = .none,
         layers: GardenSceneLayers = GardenSceneLayers(),
         weather: GardenWeatherMood = .sunny,
+        isNight: Bool = false,
         newlyAddedPlantID: GardenPlant.ID? = nil,
         onClearNewlyAdded: @escaping () -> Void = {}
     ) {
@@ -201,6 +202,7 @@ extension GardenSceneView where Extras == EmptyView {
             selection: selection,
             layers: layers,
             weather: weather,
+            isNight: isNight,
             newlyAddedPlantID: newlyAddedPlantID,
             onClearNewlyAdded: onClearNewlyAdded
         ) { _, _ in

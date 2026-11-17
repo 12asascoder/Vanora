@@ -30,6 +30,7 @@ struct MyGardenView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var space: GardenSpace = .outdoor
+    @State private var isNight = GardenTimeOfDay.isNight()
     @State private var enterTask: Task<Void, Never>?
 
     init(
@@ -97,6 +98,13 @@ struct MyGardenView: View {
             enterTask?.cancel()
             model.clearNewlyAdded()
         }
+        .task {
+            // Re-check once a minute so the garden turns to night (and back) on its own.
+            while !Task.isCancelled {
+                isNight = GardenTimeOfDay.isNight()
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
     }
 
     // MARK: - Header
@@ -138,6 +146,7 @@ struct MyGardenView: View {
                         plants: indoorPlants,
                         selectedPlantID: model.selectedPlantID,
                         weather: mood,
+                        isNight: isNight,
                         newlyAddedPlantID: model.newlyAddedPlantID,
                         onClearNewlyAdded: { model.clearNewlyAdded() },
                         onAddPlant: actions.addPlant,
@@ -171,7 +180,7 @@ struct MyGardenView: View {
     private func outdoorScene(size: CGSize) -> some View {
         let viewport = GardenViewport(size: size)
         return ZStack(alignment: .topLeading) {
-            GardenSkyBackdrop(weather: mood)
+            GardenSkyBackdrop(weather: mood, isNight: isNight)
             GardenSceneView(
                 viewport: viewport,
                 plants: outdoorPlants,
@@ -182,6 +191,7 @@ struct MyGardenView: View {
                 ),
                 layers: GardenSceneLayers(decorPots: false, gardenerAsset: actions.gardenerAsset),
                 weather: mood,
+                isNight: isNight,
                 newlyAddedPlantID: model.newlyAddedPlantID,
                 onClearNewlyAdded: { model.clearNewlyAdded() }
             )

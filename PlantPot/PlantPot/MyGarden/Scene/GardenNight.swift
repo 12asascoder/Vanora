@@ -6,6 +6,12 @@ enum GardenTimeOfDay {
     /// Night from 7 pm to 6 am on the phone's clock.
     /// ponytail: fixed hours; switch to Open-Meteo `daily=sunrise,sunset` if it should follow the seasons.
     static func isNight(_ date: Date = .now) -> Bool {
+        #if DEBUG
+        // Demo override from the scheme: GARDEN_NIGHT=1 forces night, 0 forces day.
+        if let forced = ProcessInfo.processInfo.environment["GARDEN_NIGHT"] {
+            return forced == "1"
+        }
+        #endif
         let hour = Calendar.current.component(.hour, from: date)
         return hour >= 19 || hour < 6
     }

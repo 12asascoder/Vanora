@@ -54,6 +54,7 @@ struct GardenIndoorScene: View {
     let plants: [GardenPlant]
     let selectedPlantID: GardenPlant.ID?
     var weather: GardenWeatherMood = .sunny
+    var isNight = false
     var newlyAddedPlantID: GardenPlant.ID?
     var onClearNewlyAdded: () -> Void = {}
     var onAddPlant: () -> Void = {}
@@ -71,7 +72,7 @@ struct GardenIndoorScene: View {
         TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
             let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
             ZStack(alignment: .topLeading) {
-                GardenLivingRoomArt(size: size, weather: weather, time: time)
+                GardenLivingRoomArt(size: size, weather: weather, isNight: isNight, time: time)
                 emptySpots
                 ForEach(Array(plants.enumerated()), id: \.element.id) { index, plant in
                     indoorPlant(plant, spot: IndoorLayout.spot(for: index), index: index, time: time)

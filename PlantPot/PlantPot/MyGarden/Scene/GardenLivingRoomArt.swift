@@ -7,13 +7,16 @@ import SwiftUI
 struct GardenLivingRoomArt: View {
     let size: CGSize
     let weather: GardenWeatherMood
+    var isNight = false
     let time: Double
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoomShell(size: size)
-            RoomWindow(size: size, weather: weather, time: time)
-            RoomLightBeam(size: size)
+            RoomWindow(size: size, weather: weather, isNight: isNight, time: time)
+            if !isNight {
+                RoomLightBeam(size: size)
+            }
             RoomHangingBracket(size: size)
             RoomWallShelf(size: size)
             RoomPlantStand(size: size)
@@ -23,6 +26,9 @@ struct GardenLivingRoomArt: View {
             RoomCoffeeTable(size: size)
         }
         .frame(width: size.width, height: size.height)
+        // Evening light: the room dims a little; the window shows the night sky.
+        .colorMultiply(isNight ? Color(gardenHex: 0xC9C5DA) : .white)
+        .animation(.easeInOut(duration: 1.2), value: isNight)
         .allowsHitTesting(false)
     }
 }
@@ -110,6 +116,7 @@ private struct RoomShell: View {
 private struct RoomWindow: View {
     let size: CGSize
     let weather: GardenWeatherMood
+    var isNight = false
     let time: Double
 
     var body: some View {
@@ -125,7 +132,13 @@ private struct RoomWindow: View {
             // Only the sky and today's weather show through the glass.
             ZStack {
                 LinearGradient(colors: skyColors, startPoint: .top, endPoint: .bottom)
-                GardenWindowWeather(size: glass.size, weather: weather, time: time)
+                if isNight, weather == .sunny || weather == .cloudy {
+                    GardenNightSky(size: glass.size, time: time)
+                }
+                // By day this draws the sun; at night only clouds and rain.
+                if !isNight || weather != .sunny {
+                    GardenWindowWeather(size: glass.size, weather: weather, time: time)
+                }
                 Rectangle().fill(RoomInk.frame).frame(width: 6)
             }
             .frame(width: glass.width, height: glass.height)
@@ -141,6 +154,9 @@ private struct RoomWindow: View {
     }
 
     private var skyColors: [Color] {
+        if isNight {
+            return [Color(gardenHex: 0x18223F), Color(gardenHex: 0x2E3F66)]
+        }
         switch weather {
         case .sunny:
             return [Color(gardenHex: 0xCFE6F1), Color(gardenHex: 0xE9F3EA)]
@@ -379,8 +395,4 @@ private struct RoomCoffeeTable: View {
                 .roomRect(0.6, 0.737, 0.62, 0.748, in: size)
         }
     }
-}
-
-#Preview("Living room art") {
-    GardenLivingRoomArt(size: CGSize(width: 393, height: 852), weather: .sunny, time: 0)
 }
