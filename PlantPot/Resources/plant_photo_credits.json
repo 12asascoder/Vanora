@@ -102,7 +102,33 @@
   "capsicum chilli": "photo-capsicum-annuum",
   "capsicum chilli dwarf": "photo-capsicum-annuum",
   "carnation": "photo-dianthus-caryophyllus",
-  "carnation dwarf": "photo-dianthus-caryophyllus"
+  "carnation dwarf": "photo-dianthus-caryophyllus",
+  "carrot": "photo-daucus-carota",
+  "carrot dwarf": "photo-daucus-carota",
+  "cast iron plant": "photo-aspidistra-elatior",
+  "cast iron plant dwarf": "photo-aspidistra-elatior",
+  "catnip": "photo-catnip",
+  "cauliflower": "photo-cauliflower",
+  "celosia dwarf": "photo-celosia-argentea",
+  "chamomile": "photo-matricaria-chamomilla",
+  "chamomile dwarf": "photo-matricaria-chamomilla",
+  "cherry tomato": "photo-solanum-lycopersicum",
+  "cherry tomato dwarf": "photo-solanum-lycopersicum",
+  "chilli": "photo-capsicum-annuum",
+  "chilli bird's eye": "photo-capsicum-annuum",
+  "chilli dwarf": "photo-capsicum-annuum",
+  "chinese evergreen": "photo-aglaonema-commutatum",
+  "chinese evergreen dwarf": "photo-aglaonema-commutatum",
+  "chinese money plant": "photo-pilea-peperomioides",
+  "chinese money plant dwarf": "photo-pilea-peperomioides",
+  "chives": "photo-chives",
+  "chlorophytum variegatum": "photo-chlorophytum-comosum",
+  "chlorophytum variegatum dwarf": "photo-chlorophytum-comosum",
+  "christmas cactus dwarf": "photo-schlumbergera-truncata",
+  "chrysanthemum": "photo-chrysanthemum-morifolium",
+  "chrysanthemum dwarf": "photo-chrysanthemum-morifolium",
+  "citronella": "photo-cymbopogon-nardus",
+  "citronella dwarf": "photo-cymbopogon-nardus"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -434,6 +460,84 @@
    "author": "草花写真館",
    "license": "CC BY-SA 3.0",
    "article": "Dianthus caryophyllus"
+  },
+  "photo-daucus-carota": {
+   "file": "Daucus_carota0.jpg",
+   "author": "Kurt Stüber [1]",
+   "license": "CC BY-SA 3.0",
+   "article": "Daucus"
+  },
+  "photo-aspidistra-elatior": {
+   "file": "Aspidistra_elatior1.jpg",
+   "author": "KENPEI",
+   "license": "CC BY-SA 3.0",
+   "article": "Aspidistra elatior"
+  },
+  "photo-catnip": {
+   "file": "Catnip_flowers.jpg",
+   "author": "D. Gordon E. Robertson",
+   "license": "CC BY-SA 3.0",
+   "article": "Catnip"
+  },
+  "photo-cauliflower": {
+   "file": "Chou-fleur_02.jpg",
+   "author": "Coyau",
+   "license": "CC BY-SA 3.0",
+   "article": "Cauliflower"
+  },
+  "photo-celosia-argentea": {
+   "file": "Celosia_argentea_flowering_q1.jpg",
+   "author": "Quadell (talk) (Uploads)",
+   "license": "CC BY-SA 3.0",
+   "article": "Celosia argentea"
+  },
+  "photo-matricaria-chamomilla": {
+   "file": "Matricaria_February_2008-1.jpg",
+   "author": "Alvesgaspar",
+   "license": "CC BY-SA 3.0",
+   "article": "Matricaria chamomilla"
+  },
+  "photo-aglaonema-commutatum": {
+   "file": "Aglaonema_commutatum_kz1.jpg",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "license": "CC BY-SA 4.0",
+   "article": "Aglaonema commutatum"
+  },
+  "photo-pilea-peperomioides": {
+   "file": "Pilea_and_Achudemia.jpg",
+   "author": "Alexandre K. Monro, Yi-Gang Wei and Long-Fei Fu.",
+   "license": "CC BY 4.0",
+   "article": "Pilea"
+  },
+  "photo-chives": {
+   "file": "Allium_schoenoprasum_-_Bombus_lapidarius_-_Tootsi.jpg",
+   "author": "Ivar Leidus",
+   "license": "CC BY-SA 4.0",
+   "article": "Chives"
+  },
+  "photo-chlorophytum-comosum": {
+   "file": "Hierbabuena_0611_Revised.jpg",
+   "author": "Hierbabuena_0611.JPG: Dtarazona derivative work: Peter coxhead (talk)",
+   "license": "Public domain",
+   "article": "Chlorophytum comosum"
+  },
+  "photo-schlumbergera-truncata": {
+   "file": "Cactus_de_noël_rev.jpg",
+   "author": "Cactus_de_noël.jpg: Empereur Day derivative work: Peter coxhead (talk)",
+   "license": "CC BY-SA 3.0",
+   "article": "Schlumbergera"
+  },
+  "photo-chrysanthemum-morifolium": {
+   "file": "Chrysanthemum.JPG",
+   "author": "Aruna at Malayalam Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "article": "Chrysanthemum × morifolium"
+  },
+  "photo-cymbopogon-nardus": {
+   "file": "Cymbopogon_nardus_(DITSL).JPG",
+   "author": "James Steakley",
+   "license": "CC BY-SA 3.0",
+   "article": "Cymbopogon nardus"
   }
  }
 }
