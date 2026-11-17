@@ -385,7 +385,52 @@
   "ponytail palm": "photo-beaucarnea-recurvata",
   "ponytail palm dwarf": "photo-beaucarnea-recurvata",
   "portulaca": "photo-portulaca-grandiflora",
-  "portulaca dwarf": "photo-portulaca-grandiflora"
+  "portulaca dwarf": "photo-portulaca-grandiflora",
+  "potato": "photo-solanum-tuberosum",
+  "pothos": "photo-epipremnum-aureum",
+  "pothos dwarf": "photo-epipremnum-aureum",
+  "pothos marble queen": "photo-epipremnum-aureum",
+  "pothos marble queen dwarf": "photo-epipremnum-aureum",
+  "pothos neon": "photo-epipremnum-aureum",
+  "pothos neon dwarf": "photo-epipremnum-aureum",
+  "prayer plant": "photo-maranta-leuconeura",
+  "prayer plant dwarf": "photo-maranta-leuconeura",
+  "pumpkin": "photo-cucurbita-moschata",
+  "purple shamrock": "photo-purple-shamrock",
+  "radish": "photo-raphanus-sativus",
+  "radish dwarf": "photo-raphanus-sativus",
+  "rama tulsi": "photo-ocimum-sanctum",
+  "rama tulsi dwarf": "photo-ocimum-sanctum",
+  "rex begonia": "photo-begonia-rex",
+  "rex begonia dwarf": "photo-begonia-rex",
+  "rhaphidophora tetrasperma": "photo-rhaphidophora-tetrasperma",
+  "rhaphidophora tetrasperma dwarf": "photo-rhaphidophora-tetrasperma",
+  "ridge gourd": "photo-luffa-acutangula",
+  "ridge gourd dwarf": "photo-luffa-acutangula",
+  "rocket": "photo-eruca-vesicaria",
+  "rocket dwarf": "photo-eruca-vesicaria",
+  "rose": "photo-rose",
+  "rose miniature": "photo-rosa-chinensis",
+  "rose miniature dwarf": "photo-rosa-chinensis",
+  "rosemary": "photo-salvia-rosmarinus",
+  "rosemary dwarf": "photo-salvia-rosmarinus",
+  "rubber plant": "photo-ficus-elastica",
+  "rubber plant dwarf": "photo-ficus-elastica",
+  "rubber tree burgundy": "photo-ficus-elastica",
+  "rubber tree burgundy dwarf": "photo-ficus-elastica",
+  "sage": "photo-salvia-officinalis",
+  "sage dwarf": "photo-salvia-officinalis",
+  "sago palm": "photo-sago-palm",
+  "salvia": "photo-salvia-splendens",
+  "salvia dwarf": "photo-salvia-splendens",
+  "sandalwood sapling dwarf": "photo-santalum-album",
+  "sansevieria hahnii": "photo-dracaena-trifasciata",
+  "sansevieria hahnii dwarf": "photo-dracaena-trifasciata",
+  "sansevieria star": "photo-dracaena-trifasciata",
+  "sansevieria star dwarf": "photo-dracaena-trifasciata",
+  "schefflera": "photo-schefflera-arboricola",
+  "schefflera dwarf": "photo-schefflera-arboricola",
+  "sedum": "photo-sedum"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1533,6 +1578,126 @@
    "author": "Anshik Kumar Tiwari",
    "license": "CC BY-SA 4.0",
    "article": "Portulaca grandiflora"
+  },
+  "photo-solanum-tuberosum": {
+   "file": "Potatoes_for_sale_in_a_market_in_France.jpg",
+   "author": "FrogsLegs71",
+   "license": "CC BY-SA 3.0",
+   "article": "Potato"
+  },
+  "photo-cucurbita-moschata": {
+   "file": "Cucurbita_moschata_Butternut_2012_G2.jpg",
+   "author": "George Chernilevsky",
+   "license": "Public domain",
+   "article": "Cucurbita moschata"
+  },
+  "photo-purple-shamrock": {
+   "file": "Oxalis_triangularis6.jpg",
+   "author": "KENPEI",
+   "license": "CC BY-SA 3.0",
+   "article": "Oxalis triangularis"
+  },
+  "photo-raphanus-sativus": {
+   "file": "Green_radish_(34758437621).jpg",
+   "author": "Tim Evanson from Cleveland Heights, Ohio, USA",
+   "license": "CC BY-SA 2.0",
+   "article": "Radish"
+  },
+  "photo-ocimum-sanctum": {
+   "file": "Tulsi_or_Tulasi_Holy_basil.jpg",
+   "author": "Shashidhara halady",
+   "license": "CC BY-SA 3.0",
+   "article": "Ocimum tenuiflorum"
+  },
+  "photo-begonia-rex": {
+   "file": "Painted_Leaved_Begonia._Begonia_rex_Putz._Flore_des_serres_et_des_jardins_de_l'Europe_v.12_(1857).jpg",
+   "author": "Swallowtail Garden Seeds",
+   "license": "Public domain",
+   "article": "Begonia rex"
+  },
+  "photo-rhaphidophora-tetrasperma": {
+   "file": "Rhaphidophora_tetrasperma.jpg",
+   "author": "Theoperatingsystem",
+   "license": "CC BY-SA 4.0",
+   "article": "Rhaphidophora tetrasperma"
+  },
+  "photo-luffa-acutangula": {
+   "file": "Luffa_acutangula_Chinese_okra_male_flower.jpg",
+   "author": "Nayan j Nath",
+   "license": "CC BY-SA 4.0",
+   "article": "Luffa acutangula"
+  },
+  "photo-eruca-vesicaria": {
+   "file": "Eruca_vesicaria_BM010755249.jpg",
+   "author": "Unknown authorUnknown author",
+   "license": "CC0",
+   "article": "Eruca vesicaria"
+  },
+  "photo-rose": {
+   "file": "Rosa_rubiginosa_1.jpg",
+   "author": "Stan Shebs",
+   "license": "CC BY-SA 3.0",
+   "article": "Rose"
+  },
+  "photo-rosa-chinensis": {
+   "file": "Rosa_chinensis.jpg",
+   "author": "Sakurai Midori",
+   "license": "CC BY-SA 3.0",
+   "article": "Rosa chinensis"
+  },
+  "photo-salvia-rosmarinus": {
+   "file": "(MHNT)_Salvia_officinalis_flowers.jpg",
+   "author": "Didier Descouens",
+   "license": "CC BY-SA 4.0",
+   "article": "Salvia"
+  },
+  "photo-ficus-elastica": {
+   "file": "Ficus_elastica_leaves_02.JPG",
+   "author": "B.navez",
+   "license": "CC BY-SA 3.0",
+   "article": "Ficus elastica"
+  },
+  "photo-salvia-officinalis": {
+   "file": "(MHNT)_Salvia_officinalis_flowers.jpg",
+   "author": "Didier Descouens",
+   "license": "CC BY-SA 4.0",
+   "article": "Salvia officinalis"
+  },
+  "photo-sago-palm": {
+   "file": "C00sagopalme.jpg",
+   "author": "Tom Lück",
+   "license": "CC BY 3.0",
+   "article": "Sago palm"
+  },
+  "photo-salvia-splendens": {
+   "file": "Mudas_de_alegrias-de-jardim,_ou_sálvia_01.jpg",
+   "author": "Gabriel Collares",
+   "license": "CC BY 4.0",
+   "article": "Salvia splendens"
+  },
+  "photo-santalum-album": {
+   "file": "檀香_Santalum_album_20210712091332_04.jpg",
+   "author": "Ping an Chang",
+   "license": "CC BY-SA 4.0",
+   "article": "Santalum album"
+  },
+  "photo-dracaena-trifasciata": {
+   "file": "Snake_Plant_(Sansevieria_trifasciata_'Laurentii').jpg",
+   "author": "Mokkie",
+   "license": "CC BY-SA 3.0",
+   "article": "Dracaena trifasciata"
+  },
+  "photo-schefflera-arboricola": {
+   "file": "Starr_071024-0388_Schefflera_arboricola.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Heptapleurum arboricola"
+  },
+  "photo-sedum": {
+   "file": "Sedum_acre_single_-_Niitvälja.jpg",
+   "author": "Ivar Leidus",
+   "license": "CC BY-SA 4.0",
+   "article": "Sedum"
   }
  }
 }
