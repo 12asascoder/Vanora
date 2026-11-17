@@ -348,7 +348,32 @@
   "peas": "photo-pisum-sativum",
   "peas dwarf": "photo-pisum-sativum",
   "pentas": "photo-pentas-lanceolata",
-  "pentas dwarf": "photo-pentas-lanceolata"
+  "pentas dwarf": "photo-pentas-lanceolata",
+  "peperomia": "photo-peperomia-obtusifolia",
+  "peperomia dwarf": "photo-peperomia-obtusifolia",
+  "peperomia obtusifolia": "photo-peperomia-obtusifolia",
+  "peperomia obtusifolia dwarf": "photo-peperomia-obtusifolia",
+  "peperomia watermelon": "photo-peperomia-argyreia",
+  "peperomia watermelon dwarf": "photo-peperomia-argyreia",
+  "peppermint": "photo-mentha",
+  "peppermint dwarf": "photo-mentha",
+  "petunia": "photo-petunia",
+  "petunia dwarf": "photo-petunia",
+  "philodendron": "photo-philodendron-hederaceum",
+  "philodendron brazil": "photo-philodendron-hederaceum",
+  "philodendron brazil dwarf": "photo-philodendron-hederaceum",
+  "philodendron dwarf": "photo-philodendron-hederaceum",
+  "philodendron heartleaf": "photo-philodendron-hederaceum",
+  "philodendron heartleaf dwarf": "photo-philodendron-hederaceum",
+  "philodendron pink princess dwarf": "photo-philodendron-erubescens",
+  "philodendron selloum": "photo-thaumatophyllum-bipinnatifidum",
+  "philodendron selloum dwarf": "photo-thaumatophyllum-bipinnatifidum",
+  "pilea": "photo-pilea-peperomioides",
+  "pilea dwarf": "photo-pilea-peperomioides",
+  "pilea peperomioides": "photo-pilea-peperomioides",
+  "pilea peperomioides dwarf": "photo-pilea-peperomioides",
+  "plantain herb dwarf": "photo-plantago-major",
+  "plumbago": "photo-plumbago"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -1406,6 +1431,60 @@
    "author": "Cody Hough",
    "license": "CC BY-SA 3.0",
    "article": "Pentas lanceolata"
+  },
+  "photo-peperomia-obtusifolia": {
+   "file": "Peperomia_trifolia_2011-01-17.jpg",
+   "author": "James Steakley",
+   "license": "CC BY-SA 3.0",
+   "article": "Peperomia"
+  },
+  "photo-peperomia-argyreia": {
+   "file": "Peperomia_argyreia.jpg",
+   "author": "James Steakley",
+   "license": "CC BY-SA 3.0",
+   "article": "Peperomia argyreia"
+  },
+  "photo-mentha": {
+   "file": "Mentha_spicata-IMG_6186.jpg",
+   "author": "C T Johansson",
+   "license": "CC BY-SA 3.0",
+   "article": "Mentha"
+  },
+  "photo-petunia": {
+   "file": "Petúnia_(do_tupi_petyma,_'tabaco').jpg",
+   "author": "Gabriel Collares",
+   "license": "CC BY 4.0",
+   "article": "Petunia"
+  },
+  "photo-philodendron-hederaceum": {
+   "file": "Philodendron_scandens_subsp_oxycardium2.jpg",
+   "author": "KENPEI",
+   "license": "CC BY-SA 3.0",
+   "article": "Philodendron hederaceum"
+  },
+  "photo-philodendron-erubescens": {
+   "file": "Philodendron_erubescens_-_Leaves.jpg",
+   "author": "Alialb",
+   "license": "CC BY-SA 4.0",
+   "article": "Philodendron erubescens"
+  },
+  "photo-thaumatophyllum-bipinnatifidum": {
+   "file": "Tree1.JPG",
+   "author": "VSA.bing",
+   "license": "Public domain",
+   "article": "Philodendron bipinnatifidum"
+  },
+  "photo-plantago-major": {
+   "file": "Grote_weegbree_bloeiwijze_Plantago_major_subsp._major.jpg",
+   "author": "Rasbak",
+   "license": "CC BY-SA 3.0",
+   "article": "Plantago major"
+  },
+  "photo-plumbago": {
+   "file": "Plumbago.jpg",
+   "author": "No machine-readable author provided. Calvin Teo assumed (based on copyright claims).",
+   "license": "CC BY-SA 2.5",
+   "article": "Plumbago"
   }
  }
 }
