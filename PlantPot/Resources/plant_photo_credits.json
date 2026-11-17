@@ -181,7 +181,85 @@
   "echinacea": "photo-echinacea-purpurea",
   "echinacea dwarf": "photo-echinacea-purpurea",
   "english ivy": "photo-hedera-helix",
-  "english ivy dwarf": "photo-hedera-helix"
+  "english ivy dwarf": "photo-hedera-helix",
+  "fenugreek": "photo-trigonella-foenum-graecum",
+  "fenugreek dwarf": "photo-trigonella-foenum-graecum",
+  "fern boston": "photo-nephrolepis-exaltata",
+  "fern boston dwarf": "photo-nephrolepis-exaltata",
+  "fiddle leaf fig": "photo-ficus-lyrata",
+  "fiddle leaf fig dwarf": "photo-ficus-lyrata",
+  "fittonia": "photo-fittonia-albivenis",
+  "fittonia dwarf": "photo-fittonia-albivenis",
+  "french beans": "photo-phaseolus-vulgaris",
+  "french beans dwarf": "photo-phaseolus-vulgaris",
+  "fuchsia": "photo-fuchsia",
+  "gaillardia": "photo-gaillardia-pulchella",
+  "gaillardia dwarf": "photo-gaillardia-pulchella",
+  "gardenia": "photo-gardenia-jasminoides",
+  "gardenia dwarf": "photo-gardenia-jasminoides",
+  "garlic chives": "photo-allium-tuberosum",
+  "garlic chives dwarf": "photo-allium-tuberosum",
+  "garlic dwarf": "photo-allium-sativum",
+  "geranium": "photo-pelargonium",
+  "geranium dwarf": "photo-pelargonium",
+  "gerbera": "photo-gerbera-jamesonii",
+  "gerbera dwarf": "photo-gerbera-jamesonii",
+  "giloy": "photo-tinospora-cordifolia",
+  "giloy dwarf": "photo-tinospora-cordifolia",
+  "ginger": "photo-zingiber-officinale",
+  "ginger dwarf": "photo-zingiber-officinale",
+  "gladiolus": "photo-gladiolus-hybridus",
+  "gladiolus dwarf": "photo-gladiolus-hybridus",
+  "gomphrena": "photo-gomphrena",
+  "gotu kola": "photo-centella-asiatica",
+  "gotu kola dwarf": "photo-centella-asiatica",
+  "guava dwarf": "photo-psidium-guajava",
+  "guava dwarf dwarf": "photo-psidium-guajava",
+  "guava leaf": "photo-psidium-guajava",
+  "guava leaf dwarf": "photo-psidium-guajava",
+  "haworthia": "photo-haworthia-fasciata",
+  "haworthia dwarf": "photo-haworthia-fasciata",
+  "henna": "photo-lawsonia-inermis",
+  "henna dwarf": "photo-lawsonia-inermis",
+  "hibiscus": "photo-hibiscus-rosa-sinensis",
+  "hibiscus dwarf": "photo-hibiscus-rosa-sinensis",
+  "hibiscus tea": "photo-hibiscus-sabdariffa",
+  "hibiscus tea dwarf": "photo-hibiscus-sabdariffa",
+  "holy basil thai": "photo-ocimum-tenuiflorum",
+  "holy basil thai dwarf": "photo-ocimum-tenuiflorum",
+  "homalomena": "photo-homalomena",
+  "hoya carnosa": "photo-hoya-carnosa",
+  "hoya carnosa dwarf": "photo-hoya-carnosa",
+  "hoya dwarf": "photo-hoya-carnosa",
+  "hoya kerrii": "photo-hoya-kerrii",
+  "hoya kerrii dwarf": "photo-hoya-kerrii",
+  "hydrangea": "photo-hydrangea",
+  "impatiens": "photo-impatiens-walleriana",
+  "impatiens dwarf": "photo-impatiens-walleriana",
+  "ivy english": "photo-hedera-helix",
+  "ivy english dwarf": "photo-hedera-helix",
+  "ixora": "photo-ixora-coccinea",
+  "ixora dwarf": "photo-ixora-coccinea",
+  "jade plant": "photo-crassula-ovata",
+  "jade plant dwarf": "photo-crassula-ovata",
+  "jasmine": "photo-jasminum-sambac",
+  "jasmine dwarf": "photo-jasminum-sambac",
+  "kalanchoe": "photo-kalanchoe",
+  "kale": "photo-brassica-oleracea",
+  "kale dwarf": "photo-brassica-oleracea",
+  "kentia palm": "photo-howea-forsteriana",
+  "kentia palm dwarf": "photo-howea-forsteriana",
+  "krishna tulsi": "photo-ocimum-tenuiflorum",
+  "krishna tulsi dwarf": "photo-ocimum-tenuiflorum",
+  "lady palm": "photo-rhapis-excelsa",
+  "lady palm dwarf": "photo-rhapis-excelsa",
+  "lantana": "photo-lantana-camara",
+  "lantana dwarf": "photo-lantana-camara",
+  "lavender dwarf": "photo-lavandula-angustifolia",
+  "lemon": "photo-citrus-limon",
+  "lemon balm": "photo-melissa-officinalis",
+  "lemon balm dwarf": "photo-melissa-officinalis",
+  "lemon dwarf": "photo-citrus-limon"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -741,6 +819,234 @@
    "author": "kallerna",
    "license": "CC BY-SA 4.0",
    "article": "Hedera helix"
+  },
+  "photo-trigonella-foenum-graecum": {
+   "file": "Aesthetic_bunch_of_fenugreek_greens.jpg",
+   "author": "Thamizhpparithi Maari",
+   "license": "CC BY-SA 4.0",
+   "article": "Fenugreek"
+  },
+  "photo-ficus-lyrata": {
+   "file": "Starr_031108-0130_Ficus_lyrata.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Ficus lyrata"
+  },
+  "photo-fittonia-albivenis": {
+   "file": "Colpfl25.jpg",
+   "author": "Louise Wolff --darina 00:12, 7 May 2005 (UTC)",
+   "license": "CC BY-SA 3.0",
+   "article": "Fittonia albivenis"
+  },
+  "photo-phaseolus-vulgaris": {
+   "file": "Starr_080914-9907_Phaseolus_vulgaris.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Phaseolus vulgaris"
+  },
+  "photo-fuchsia": {
+   "file": "Brincos_De_Princesa.jpg",
+   "author": "Gold Bernard",
+   "license": "CC BY-SA 3.0",
+   "article": "Fuchsia"
+  },
+  "photo-gaillardia-pulchella": {
+   "file": "Gaillardia_in_Aspen_(91273).jpg",
+   "author": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "article": "Gaillardia pulchella"
+  },
+  "photo-gardenia-jasminoides": {
+   "file": "Gardenia_jasminoides_flower_Argentina.jpg",
+   "author": "Adriel anv00",
+   "license": "CC BY-SA 4.0",
+   "article": "Gardenia jasminoides"
+  },
+  "photo-allium-tuberosum": {
+   "file": "Allium_tuberosum_kz01.jpg",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "license": "CC BY-SA 4.0",
+   "article": "Allium tuberosum"
+  },
+  "photo-allium-sativum": {
+   "file": "Allium_sativum_Woodwill_1793.jpg",
+   "author": "Unknown author",
+   "license": "Public domain",
+   "article": "Garlic"
+  },
+  "photo-pelargonium": {
+   "file": "Red_Geranium_in_Nepal.jpg",
+   "author": "Ravana",
+   "license": "CC BY-SA 4.0",
+   "article": "Geranium"
+  },
+  "photo-gerbera-jamesonii": {
+   "file": "Gerbera_jamesonii_(Asteraceae).jpg",
+   "author": "Alexey Yakovlev",
+   "license": "CC BY-SA 4.0",
+   "article": "Gerbera jamesonii"
+  },
+  "photo-tinospora-cordifolia": {
+   "file": "Tinospora_cordifolia.jpg",
+   "author": "Tmd at Thai Wikipedia",
+   "license": "Public domain",
+   "article": "Tinospora cordifolia"
+  },
+  "photo-zingiber-officinale": {
+   "file": "Gingerfield.jpg",
+   "author": "Rajbrijesh at en.wikipedia",
+   "license": "CC BY-SA 3.0",
+   "article": "Ginger"
+  },
+  "photo-gladiolus-hybridus": {
+   "file": "0_Gladiolus_italicus_-_Samoëns_(1).JPG",
+   "author": "Jean-Pol GRANDMONT",
+   "license": "CC BY-SA 3.0",
+   "article": "Gladiolus"
+  },
+  "photo-gomphrena": {
+   "file": "橙花千日紅_20190608191116.jpg",
+   "author": "Ping an Chang",
+   "license": "CC BY-SA 4.0",
+   "article": "Gomphrena"
+  },
+  "photo-centella-asiatica": {
+   "file": "Centella_asiatica_(থানকুনি)_(3).jpg",
+   "author": "Shahidul Hasan Roman",
+   "license": "CC BY-SA 4.0",
+   "article": "Centella asiatica"
+  },
+  "photo-psidium-guajava": {
+   "file": "Starr_020803-0117_Psidium_guajava.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Psidium"
+  },
+  "photo-haworthia-fasciata": {
+   "file": "1_Haworthia_fasciata_-MBB_Kabeljouws_River.jpg",
+   "author": "Abu Shawka",
+   "license": "CC BY-SA 4.0",
+   "article": "Haworthiopsis fasciata"
+  },
+  "photo-lawsonia-inermis": {
+   "file": "Lawsonia_inermis_(3709419835).jpg",
+   "author": "Dinesh Valke from Thane, India",
+   "license": "CC BY-SA 2.0",
+   "article": "Lawsonia inermis"
+  },
+  "photo-hibiscus-rosa-sinensis": {
+   "file": "Hibiscus_flower_TZ.jpg",
+   "author": "Muhammad Mahdi Karim",
+   "license": "GFDL 1.2",
+   "article": "Hibiscus"
+  },
+  "photo-hibiscus-sabdariffa": {
+   "file": "Roselle,_Hibiscus_sabdariffa,_2014_01.JPG",
+   "author": "Invertzoo",
+   "license": "CC BY-SA 4.0",
+   "article": "Roselle (plant)"
+  },
+  "photo-ocimum-tenuiflorum": {
+   "file": "Tulsi_or_Tulasi_Holy_basil.jpg",
+   "author": "Shashidhara halady",
+   "license": "CC BY-SA 3.0",
+   "article": "Ocimum tenuiflorum"
+  },
+  "photo-homalomena": {
+   "file": "Homalomena_rubescens_(Philippines)_01.jpg",
+   "author": "Obsidian Soul",
+   "license": "CC0",
+   "article": "Homalomena"
+  },
+  "photo-hoya-carnosa": {
+   "file": "NKN-2007-06-13_114250_Hoya_Carnosa_(Yvan_Leduc_author_for_Wikipedia).jpg",
+   "author": "Yvan leduc",
+   "license": "CC BY-SA 3.0",
+   "article": "Hoya carnosa"
+  },
+  "photo-hoya-kerrii": {
+   "file": "Hoya-kerrii_flowers_op.jpg",
+   "author": "Hobbykafe",
+   "license": "CC BY-SA 3.0",
+   "article": "Hoya kerrii"
+  },
+  "photo-hydrangea": {
+   "file": "Hydrangea_arborescens_139866012.jpg",
+   "author": "Jacob Malcom",
+   "license": "CC BY-SA 4.0",
+   "article": "Hydrangea"
+  },
+  "photo-impatiens-walleriana": {
+   "file": "Impatiens_scapiflora.jpg",
+   "author": "Cj.samson",
+   "license": "CC BY-SA 3.0",
+   "article": "Impatiens"
+  },
+  "photo-ixora-coccinea": {
+   "file": "Ixora_coccinea.jpg",
+   "author": "User:Kokkarani",
+   "license": "CC BY-SA 3.0",
+   "article": "Ixora coccinea"
+  },
+  "photo-crassula-ovata": {
+   "file": "Crassula_ovata_700.jpg",
+   "author": "author is sannse.",
+   "license": "CC BY-SA 3.0",
+   "article": "Crassula ovata"
+  },
+  "photo-jasminum-sambac": {
+   "file": "Common_Jasmine.jpg",
+   "author": "Jim Evans",
+   "license": "CC BY-SA 4.0",
+   "article": "Jasmine"
+  },
+  "photo-kalanchoe": {
+   "file": "Kalanchoe.blossfeldiana.jpg",
+   "author": "Cdpanic at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "article": "Kalanchoe"
+  },
+  "photo-brassica-oleracea": {
+   "file": "Brassica_oleracea0.jpg",
+   "author": "MPF",
+   "license": "CC BY 2.5",
+   "article": "Brassica oleracea"
+  },
+  "photo-howea-forsteriana": {
+   "file": "Howea-2-species.jpg",
+   "author": "Kahuroa",
+   "license": "Public domain",
+   "article": "Howea"
+  },
+  "photo-rhapis-excelsa": {
+   "file": "Arya_-_Rhapis_excelsa_at_hotel_citradream_Cirebon_2019_0.jpg",
+   "author": "Aris riyanto",
+   "license": "CC BY-SA 4.0",
+   "article": "Rhapis excelsa"
+  },
+  "photo-lantana-camara": {
+   "file": "LantanaFlowerLeaves.jpg",
+   "author": "Alvesgaspar",
+   "license": "CC BY-SA 3.0",
+   "article": "Lantana camara"
+  },
+  "photo-lavandula-angustifolia": {
+   "file": "Lavande_off_FR_2012.jpg",
+   "author": "JLPC",
+   "license": "CC BY-SA 3.0",
+   "article": "Lavandula angustifolia"
+  },
+  "photo-citrus-limon": {
+   "file": "P1030323.JPG",
+   "author": "Elena Chochkova",
+   "license": "CC BY-SA 4.0",
+   "article": "Lemon"
+  },
+  "photo-melissa-officinalis": {
+   "file": "Lemon_balm_plant.jpg",
+   "author": "Amitchell125",
+   "license": "CC BY-SA 4.0",
+   "article": "Lemon balm"
   }
  }
 }

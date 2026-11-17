@@ -16,7 +16,8 @@ enum WeatherService {
         guard let url = parts?.url else {
             throw URLError(.badURL)
         }
-        let (data, _) = try await URLSession.shared.data(from: url)
+        // A short timeout so a dead network fails fast and can be retried, instead of spinning for a minute.
+        let (data, _) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
         let response = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
         let sunSeconds = response.daily.sunshine.first.flatMap { $0 } ?? 0
         let rainChance = response.daily.rainChance.dropFirst().first.flatMap { $0 } ?? 0

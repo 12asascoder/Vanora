@@ -5,7 +5,6 @@ import SwiftUI
 /// Tappable cottage (full silhouette), clinic shed and fertiliser station.
 struct GardenHotspotsView: View {
     let viewport: GardenViewport
-    var showsHouseColorFill: Bool = false
     let onEnterHouse: () -> Void
     let onOpenDoctor: () -> Void
     let onOpenFertiliser: () -> Void
@@ -38,30 +37,7 @@ struct GardenHotspotsView: View {
     /// Whole cottage — one tap anywhere on roof, walls, door or porch steps inside.
     private var houseHotspot: some View {
         Button(action: onEnterHouse) {
-            ZStack {
-                if showsHouseColorFill {
-                    RoundedRectangle(cornerRadius: viewport.length(6), style: .continuous)
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color(gardenHex: 0xFFF3C4).opacity(0.85),
-                                    Color(gardenHex: 0xFFA726).opacity(0.60),
-                                    Color(gardenHex: 0xE65100).opacity(0.35)
-                                ],
-                                center: .center,
-                                startRadius: viewport.length(2),
-                                endRadius: viewport.length(22)
-                            )
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: viewport.length(6), style: .continuous)
-                                .stroke(Color(gardenHex: 0xFFE082).opacity(0.75), lineWidth: 2)
-                        )
-                        .shadow(color: Color(gardenHex: 0xFFA726).opacity(0.55), radius: 14)
-                } else {
-                    Color.clear
-                }
-            }
+            Color.clear
             .frame(
                 width: viewport.length(GardenHouseHotspot.width),
                 height: viewport.length(GardenHouseHotspot.height)

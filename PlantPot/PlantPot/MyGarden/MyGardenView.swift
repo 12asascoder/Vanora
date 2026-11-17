@@ -190,7 +190,6 @@ struct MyGardenView: View {
             }
             GardenHotspotsView(
                 viewport: viewport,
-                showsHouseColorFill: model.hasNewlyAddedIndoorPlant,
                 onEnterHouse: enterHouse,
                 onOpenDoctor: actions.openDoctor,
                 onOpenFertiliser: actions.openFertiliser

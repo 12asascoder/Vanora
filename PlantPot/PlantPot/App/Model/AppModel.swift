@@ -172,18 +172,25 @@ final class AppModel {
     // MARK: - Services
 
     @MainActor
-    func refreshWeather(force: Bool = false) async {
+    /// Fetches the weather, retrying a couple of times on a flaky network. True when weather is available.
+    @discardableResult
+    func refreshWeather(force: Bool = false) async -> Bool {
         guard let latitude = profile.latitude, let longitude = profile.longitude else {
-            return
+            return weather != nil
         }
         // Re-fetch when the cache is old, or when it lacks a WMO code (needed for garden atmosphere).
         if !force, let weather, weather.updated.timeIntervalSinceNow > -3600, weather.weatherCode != nil {
-            return
+            return true
         }
-        if let fresh = try? await WeatherService.snapshot(latitude: latitude, longitude: longitude) {
-            weather = fresh
-            save()
+        for attempt in 0..<3 {
+            if let fresh = try? await WeatherService.snapshot(latitude: latitude, longitude: longitude) {
+                weather = fresh
+                save()
+                return true
+            }
+            try? await Task.sleep(for: .seconds(1.5 * Double(attempt + 1)))
         }
+        return weather != nil
     }
 
     func rescheduleReminders() {

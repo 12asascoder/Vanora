@@ -1,3 +1,4 @@
+import ImageIO
 import PhotosUI
 import SwiftUI
 
@@ -16,6 +17,8 @@ struct DoctorCameraView: View {
     @State private var pickerItem: PhotosPickerItem?
     @State private var isCapturing = false
     @State private var isChecking = false
+    @State private var checkingText = "Checking plant…"
+    @State private var checkingPhoto: UIImage?
     @State private var localError: String?
 
     var body: some View {
@@ -32,7 +35,12 @@ struct DoctorCameraView: View {
                 shutterBar
             }
             .padding(Theme.pad)
+            if isChecking {
+                checkingOverlay
+                    .transition(.opacity)
+            }
         }
+        .animation(.easeInOut(duration: 0.2), value: isChecking)
         .toolbar(.hidden, for: .navigationBar)
         .toolbarVisibility(.hidden, for: .tabBar)
         .enablesInteractivePop()
@@ -78,11 +86,40 @@ struct DoctorCameraView: View {
         }
     }
 
-    private var message: String? {
-        if isChecking {
-            return "Checking plant…"
+    /// Full-screen "working on it" state, so a slow photo never looks like nothing happened.
+    private var checkingOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.6).ignoresSafeArea()
+            VStack(spacing: 18) {
+                if let checkingPhoto {
+                    Image(uiImage: checkingPhoto)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 220, height: 220)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .stroke(Color.white.opacity(0.6), lineWidth: 2)
+                        )
+                }
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(.white)
+                Text(checkingText)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Text("This can take a few seconds.")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.75))
+            }
+            .padding(24)
         }
-        return localError ?? camera.errorMessage ?? setup.errorMessage ?? setup.hint
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(checkingText)
+    }
+
+    private var message: String? {
+        localError ?? camera.errorMessage ?? setup.errorMessage ?? setup.hint
     }
 
     private func hintLabel(_ text: String) -> some View {
@@ -166,9 +203,15 @@ struct DoctorCameraView: View {
         }
         Haptics.tap()
         pickerItem = nil
+        // Show progress straight away: big or iCloud photos can take a while to load.
+        localError = nil
+        checkingPhoto = nil
+        checkingText = "Opening photo…"
+        isChecking = true
         if let data = try? await item.loadTransferable(type: Data.self) {
             await check(data)
         } else {
+            isChecking = false
             localError = "That photo could not be opened."
         }
     }
@@ -176,13 +219,37 @@ struct DoctorCameraView: View {
     /// Only plant photos move on to detection; anything else stays here with an error.
     private func check(_ data: Data) async {
         localError = nil
+        checkingText = "Checking plant…"
         isChecking = true
-        let error = await onPhoto(data)
+        // Full-resolution photos make every step slow (decode, plant check, upload): shrink once, off the main thread.
+        let small = await Task.detached(priority: .userInitiated) { Self.shrunk(data) }.value
+        checkingPhoto = UIImage(data: small)
+        let error = await onPhoto(small)
         isChecking = false
+        checkingPhoto = nil
         if let error {
             Haptics.warning()
             localError = error
         }
+    }
+}
+
+extension DoctorCameraView {
+    /// JPEG no larger than 1600 px on its longest side, decoded straight to that size by ImageIO.
+    nonisolated static func shrunk(_ data: Data, maxPixel: Int = 1600) -> Data {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return data
+        }
+        let options = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ] as CFDictionary
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options),
+              let jpeg = UIImage(cgImage: image).jpegData(compressionQuality: 0.85) else {
+            return data
+        }
+        return jpeg
     }
 }
 

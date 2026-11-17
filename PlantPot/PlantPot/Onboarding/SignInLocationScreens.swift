@@ -320,6 +320,8 @@ struct LocationStepView: View {
 struct LocationWeatherTiles: View {
     let app: AppModel
 
+    @State private var loadFailed = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let weather = app.weather {
@@ -330,6 +332,19 @@ struct LocationWeatherTiles: View {
                 }
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(GardenPalette.surface))
+            } else if loadFailed {
+                HStack(spacing: 10) {
+                    Image(systemName: "wifi.exclamationmark")
+                        .foregroundStyle(GardenPalette.inkSecondary)
+                    Text("Couldn’t load the weather.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(GardenPalette.inkSecondary)
+                    Button("Try again") {
+                        Task { await load() }
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(GardenPalette.forest)
+                }
             } else {
                 HStack(spacing: 10) {
                     ProgressView()
@@ -342,6 +357,15 @@ struct LocationWeatherTiles: View {
                 .font(.system(size: 13))
                 .foregroundStyle(GardenPalette.inkSecondary)
         }
+        .task(id: app.profile.city ?? "") { await load() }
+    }
+
+    private func load() async {
+        guard app.weather == nil else {
+            return
+        }
+        loadFailed = false
+        loadFailed = await app.refreshWeather(force: true) == false
     }
 
     private func tile(_ label: String, _ value: String) -> some View {
