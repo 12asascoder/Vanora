@@ -58,7 +58,51 @@
   "bird of paradise": "photo-strelitzia-reginae",
   "bird of paradise dwarf": "photo-strelitzia-reginae",
   "bird's nest fern": "photo-asplenium-nidus",
-  "bird's nest fern dwarf": "photo-asplenium-nidus"
+  "bird's nest fern dwarf": "photo-asplenium-nidus",
+  "bitter gourd dwarf": "photo-momordica-charantia",
+  "bonsai": "photo-bonsai",
+  "boston fern dwarf": "photo-nephrolepis-exaltata",
+  "bottle gourd": "photo-lagenaria-siceraria",
+  "bottle gourd dwarf": "photo-lagenaria-siceraria",
+  "bougainvillea": "photo-bougainvillea-glabra",
+  "bougainvillea dwarf": "photo-bougainvillea-glabra",
+  "bougainvillea pink": "photo-bougainvillea-spectabilis",
+  "bougainvillea pink dwarf": "photo-bougainvillea-spectabilis",
+  "brahmi dwarf": "photo-bacopa-monnieri",
+  "brinjal": "photo-solanum-melongena",
+  "brinjal dwarf": "photo-solanum-melongena",
+  "bromeliad": "photo-guzmania-lingulata",
+  "bromeliad dwarf": "photo-guzmania-lingulata",
+  "bunny cactus": "photo-opuntia-microdasys",
+  "bunny cactus dwarf": "photo-opuntia-microdasys",
+  "bunny ear cactus": "photo-opuntia-microdasys",
+  "bunny ear cactus dwarf": "photo-opuntia-microdasys",
+  "bush tomato": "photo-solanum-lycopersicum",
+  "bush tomato dwarf": "photo-solanum-lycopersicum",
+  "button fern": "photo-pellaea-rotundifolia",
+  "button fern dwarf": "photo-pellaea-rotundifolia",
+  "cactus": "photo-cactus",
+  "cactus medicinal": "photo-opuntia-ficus-indica",
+  "cactus medicinal dwarf": "photo-opuntia-ficus-indica",
+  "caladium": "photo-caladium-bicolor",
+  "caladium dwarf": "photo-caladium-bicolor",
+  "calathea": "photo-calathea-ornata",
+  "calathea dwarf": "photo-calathea-ornata",
+  "calathea medallion": "photo-calathea-veitchiana",
+  "calathea medallion dwarf": "photo-calathea-veitchiana",
+  "calathea orbifolia": "photo-calathea-orbifolia",
+  "calathea orbifolia dwarf": "photo-calathea-orbifolia",
+  "calendula": "photo-calendula-officinalis",
+  "calendula dwarf": "photo-calendula-officinalis",
+  "camellia": "photo-camellia-japonica",
+  "camellia dwarf": "photo-camellia-japonica",
+  "canna lily": "photo-canna-indica",
+  "canna lily dwarf": "photo-canna-indica",
+  "capsicum": "photo-capsicum",
+  "capsicum chilli": "photo-capsicum-annuum",
+  "capsicum chilli dwarf": "photo-capsicum-annuum",
+  "carnation": "photo-dianthus-caryophyllus",
+  "carnation dwarf": "photo-dianthus-caryophyllus"
  },
  "photos": {
   "photo-adenium-obesum": {
@@ -252,6 +296,144 @@
    "author": "Obsidian Soul",
    "license": "CC0",
    "article": "Asplenium nidus"
+  },
+  "photo-momordica-charantia": {
+   "file": "Leaf_of_bitter_gourd.jpg",
+   "author": "Sanu N",
+   "license": "CC BY-SA 4.0",
+   "article": "Momordica charantia"
+  },
+  "photo-bonsai": {
+   "file": "Bonsai,_Kenshin_Toge.jpg",
+   "author": "Order of the Rose (薔薇騎士団)",
+   "license": "CC BY 4.0",
+   "article": "Bonsai"
+  },
+  "photo-nephrolepis-exaltata": {
+   "file": "Nephrolepis_exaltata_indoor0705c.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Nephrolepis"
+  },
+  "photo-lagenaria-siceraria": {
+   "file": "Courge_encore_verte.jpg",
+   "author": "撮影者はカールおじさんです。",
+   "license": "CC BY-SA 3.0",
+   "article": "Calabash"
+  },
+  "photo-bougainvillea-glabra": {
+   "file": "Bugenwilla.Długo_kwitnaca_roslina.jpg",
+   "author": "Zbigniew Niepokój",
+   "license": "CC BY-SA 4.0",
+   "article": "Bougainvillea glabra"
+  },
+  "photo-bougainvillea-spectabilis": {
+   "file": "Starr_030418-0061_Bougainvillea_spectabilis.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Bougainvillea spectabilis"
+  },
+  "photo-bacopa-monnieri": {
+   "file": "Starr_010818-0007_Bacopa_monnieri.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Bacopa monnieri"
+  },
+  "photo-solanum-melongena": {
+   "file": "Solanum_melongena_24_08_2012_(1).JPG",
+   "author": "Joydeep",
+   "license": "CC BY-SA 3.0",
+   "article": "Eggplant"
+  },
+  "photo-guzmania-lingulata": {
+   "file": "Bromeliaceae03.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Guzmania lingulata"
+  },
+  "photo-opuntia-microdasys": {
+   "file": "Opuntia_littoralis_var_vaseyi_4.jpg",
+   "author": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "article": "Opuntia"
+  },
+  "photo-solanum-lycopersicum": {
+   "file": "Tomato_je.jpg",
+   "author": "Softeis",
+   "license": "CC BY-SA 3.0",
+   "article": "Tomato"
+  },
+  "photo-pellaea-rotundifolia": {
+   "file": "Pellaea_rotundifolia_kz8.jpg",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "license": "CC BY-SA 4.0",
+   "article": "Pellaea rotundifolia"
+  },
+  "photo-cactus": {
+   "file": "Various_Cactaceae.jpg",
+   "author": "G. Mütrel, Leipzig ; Berlin ; Wien : F.A. Brockhaus",
+   "license": "Public domain",
+   "article": "Cactus"
+  },
+  "photo-opuntia-ficus-indica": {
+   "file": "Dikenli_İncir_(Opuntia_ficus-indica)_Gaziantep_Turkey.IMG_1104.jpg",
+   "author": "YG01",
+   "license": "CC BY 4.0",
+   "article": "Opuntia ficus-indica"
+  },
+  "photo-caladium-bicolor": {
+   "file": "Caladium_bicolor_2.jpg",
+   "author": "Nativeplants garden",
+   "license": "CC BY-SA 4.0",
+   "article": "Caladium bicolor"
+  },
+  "photo-calathea-ornata": {
+   "file": "Starr_080716-9470_Calathea_crotalifera.jpg",
+   "author": "Forest &amp; Kim Starr",
+   "license": "CC BY 3.0",
+   "article": "Calathea"
+  },
+  "photo-calathea-veitchiana": {
+   "file": "Goeppertia_veitchiana.jpg",
+   "author": "Alan Rockefeller",
+   "license": "CC BY 4.0",
+   "article": "Goeppertia veitchiana"
+  },
+  "photo-calathea-orbifolia": {
+   "file": "Calathea_orbifolia_2.jpg",
+   "author": "Fregisseur",
+   "license": "CC BY-SA 4.0",
+   "article": "Goeppertia orbifolia"
+  },
+  "photo-calendula-officinalis": {
+   "file": "Calendula_officinalis,_pot_marigold.JPG",
+   "author": "Betty Cai",
+   "license": "CC BY-SA 4.0",
+   "article": "Calendula officinalis"
+  },
+  "photo-camellia-japonica": {
+   "file": "Camellia_sasanqua1JAM343.jpg",
+   "author": "junichiro aoyama from Kyoto, Japan",
+   "license": "CC BY 2.0",
+   "article": "Camellia"
+  },
+  "photo-canna-indica": {
+   "file": "Cinnamon-bellied_flowerpiercer_(Diglossa_baritula)_male_on_Indian_shot_(Canna_indica)_Finca_El_Pilar.jpg",
+   "author": "Charles J. Sharp",
+   "license": "CC BY-SA 4.0",
+   "article": "Canna indica"
+  },
+  "photo-capsicum": {
+   "file": "Red_capsicum_and_cross_section.jpg",
+   "author": "fir0002 flagstaffotos [at] gmail.com Canon 20D + Sigma 150mm f/2.8",
+   "license": "GFDL 1.2",
+   "article": "Capsicum"
+  },
+  "photo-dianthus-caryophyllus": {
+   "file": "W_carnation4051.jpg",
+   "author": "草花写真館",
+   "license": "CC BY-SA 3.0",
+   "article": "Dianthus caryophyllus"
   }
  }
 }
