@@ -103,10 +103,7 @@ struct HomeView: View {
                         .foregroundStyle(GardenPalette.ink)
                     Spacer()
                     if !app.todaysTasks.isEmpty {
-                        Text("\(app.doneCount) of \(app.todaysTasks.count) done")
-                            .font(.system(size: 13))
-                            .foregroundStyle(GardenPalette.inkSecondary)
-                            .contentTransition(.numericText())
+                        MarkAllDoneButton(pendingCount: app.pendingTodayTasks.count, action: completeAll)
                     }
                 }
                 .padding(.top, 4)
@@ -220,6 +217,26 @@ struct HomeView: View {
             }
         } else {
             recentlyCompletedTaskIDs.remove(task.id)
+        }
+    }
+
+    /// Completes every task still pending today, including any below the visible part of the list.
+    /// Rows tick over briefly, then fade out together, as they do when ticked one by one.
+    private func completeAll() {
+        let pendingIDs = Set(app.pendingTodayTasks.map(\.id))
+        guard !pendingIDs.isEmpty else {
+            return
+        }
+        recentlyCompletedTaskIDs.formUnion(pendingIDs)
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            app.completeAllPendingTasks()
+        }
+        completions += 1
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            withAnimation(.easeInOut(duration: 0.3)) {
+                recentlyCompletedTaskIDs.subtract(pendingIDs)
+            }
         }
     }
 
