@@ -20,7 +20,8 @@ struct MyGardenActions {
 /// The My Garden screen: the user's plants growing in the illustrated garden, or as a list.
 ///
 /// Outdoor weather drives sky / rain / storm atmosphere. Tapping the cottage steps inside
-/// to an indoor living-room scene for plants kept indoors.
+/// to an indoor living-room scene for plants kept indoors. When the outdoor beds fill up,
+/// two more beds are added below and the garden scrolls vertically.
 struct MyGardenView: View {
     /// Shared with `AppModel.garden` — must not be copied into `@State` or list/scene diverge.
     @Bindable var model: MyGardenViewModel
@@ -32,6 +33,7 @@ struct MyGardenView: View {
     @State private var space: GardenSpace = .outdoor
     @State private var isNight = GardenTimeOfDay.isNight()
     @State private var enterTask: Task<Void, Never>?
+    @State private var scrollPosition = ScrollPosition(edge: .top)
 
     init(
         model: MyGardenViewModel = MyGardenViewModel(),
@@ -55,6 +57,11 @@ struct MyGardenView: View {
 
     private var indoorPlants: [GardenPlant] {
         model.listedPlants.filter { !$0.isOutdoors && !$0.isInClinic }
+    }
+
+    /// Pairs of beds added below the original four (from all plants, so filters never shrink the garden).
+    private var extraRows: Int {
+        GardenSlots.extraRows(for: model.plants)
     }
 
     private var showsOutdoorChrome: Bool {
@@ -180,8 +187,19 @@ struct MyGardenView: View {
     }
 
     private func outdoorScene(size: CGSize) -> some View {
-        let viewport = GardenViewport(size: size)
-        return ZStack(alignment: .topLeading) {
+        GardenScrollContainer(
+            size: size,
+            extraRows: extraRows,
+            revealedPlant: model.newlyAddedPlantID.flatMap { id in outdoorPlants.first { $0.id == id } },
+            position: $scrollPosition
+        ) { viewport in
+            outdoorContent(viewport: viewport)
+        }
+        .background(GardenSkyBackdrop(weather: mood, isNight: isNight))
+    }
+
+    private func outdoorContent(viewport: GardenViewport) -> some View {
+        ZStack(alignment: .topLeading) {
             GardenSkyBackdrop(weather: mood, isNight: isNight)
             GardenSceneView(
                 viewport: viewport,
@@ -191,7 +209,11 @@ struct MyGardenView: View {
                     onSelect: { select($0) },
                     onBackgroundTap: { clearSelection() }
                 ),
-                layers: GardenSceneLayers(decorPots: false, gardenerAsset: actions.gardenerAsset),
+                layers: GardenSceneLayers(
+                    decorPots: false,
+                    gardenerAsset: actions.gardenerAsset,
+                    arrangement: .expandable
+                ),
                 weather: mood,
                 isNight: isNight,
                 newlyAddedPlantID: model.newlyAddedPlantID,
@@ -320,6 +342,8 @@ extension MyGardenView {
             return
         }
         clearSelection()
+        // The step-inside zoom is aimed at the cottage, which is at the top of the garden.
+        scrollPosition.scrollTo(edge: .top)
         if model.viewMode == .list {
             withAnimation(GardenAnim.snappy) {
                 model.show(.garden)

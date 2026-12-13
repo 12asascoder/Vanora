@@ -105,10 +105,10 @@ struct RecommendationsView: View {
         if app.isInGarden(catalogID: plant.id) {
             app.removeLatestPlant(catalogID: plant.id)
             flash("\(plant.name) removed from your garden")
-        } else if app.addPlant(plant, placement: app.defaultPlacement) != nil {
-            flash("\(plant.name) planted ·")
         } else {
-            flash("Your garden is full. Remove a plant to make room.")
+            // Always succeeds: a full garden gets two new raised beds.
+            app.addPlant(plant, placement: app.defaultPlacement)
+            flash("\(plant.name) planted ·")
         }
     }
 

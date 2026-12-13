@@ -21,9 +21,10 @@ struct AnalysingView: View {
     var body: some View {
         // The scene fills everything above the sheet, so no empty band is left between them.
         VStack(spacing: -28) {
+            // The plant clinic beside the cottage, with the patient in the stall.
             SetupGardenHeader(
-                focus: ScenePoint(xUnits: 23, yUnits: 136),
-                unit: 8.6,
+                focus: GardenStations.clinicCenter,
+                unit: 10.5,
                 plants: [
                     GardenPlant(
                         id: "analyse-lily",
@@ -31,8 +32,9 @@ struct AnalysingView: View {
                         kind: .peaceLily,
                         health: .needsCare,
                         spot: "Plant clinic",
-                        base: ScenePoint(xUnits: 21, yUnits: 134.9),
-                        tagY: 122,
+                        base: GardenSlots.clinic,
+                        scale: GardenSlots.clinicScale,
+                        tagY: GardenSlots.clinicTagY,
                         isPotted: true,
                         clinicDay: 1
                     )

@@ -53,11 +53,15 @@ struct DoctorHomeView: View {
         }
     }
 
-    /// Same plant-clinic camera framing as onboarding Feature Tour stop 3.
+    /// The plant clinic beside the cottage. The focus sits a little below the stall because the
+    /// sheet covers the lower part of this band, which keeps the stall centred in what stays visible.
     private var clinicBackdrop: some View {
         SetupGardenHeader(
-            focus: ScenePoint(xUnits: 23, yUnits: 140),
-            unit: 9.2,
+            focus: ScenePoint(
+                xUnits: GardenStations.clinicCenter.xUnits,
+                yUnits: GardenStations.clinicCenter.yUnits + 2.5
+            ),
+            unit: 11,
             plants: clinicPlants,
             showsGardener: false
         ) { _, _ in

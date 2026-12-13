@@ -11,13 +11,15 @@ struct GardenFlowerSpec: Sendable {
 struct GardenFlowersView: View {
     let viewport: GardenViewport
     let time: Double
+    var flowers: [GardenFlowerSpec] = GardenFlowersView.classicFlowers
 
     /// Flower height in scene units.
     private static let height: CGFloat = 6.2
     private static let stemColor = Color(gardenHex: 0x5B8C45)
     private static let leafColor = Color(gardenHex: 0x6FA34A)
 
-    private static let flowers = [
+    /// The flowers of the original illustration.
+    static let classicFlowers = [
         GardenFlowerSpec(xUnits: 14, footY: 66, petal: 0xF4B996),
         GardenFlowerSpec(xUnits: 18.5, footY: 69, petal: 0xFBF3E0),
         GardenFlowerSpec(xUnits: 23, footY: 66.5, petal: 0xE88B8B),
@@ -38,10 +40,39 @@ struct GardenFlowersView: View {
         GardenFlowerSpec(xUnits: 96, footY: 108, petal: 0xE88B8B)
     ]
 
+    /// Flowers in the strip where the clinic stall, compost corner and props now stand.
+    private static func isUnderStations(_ flower: GardenFlowerSpec) -> Bool {
+        flower.xUnits >= 50 && flower.footY < 75
+    }
+
+    /// Replacements for those flowers, on open grass below the props.
+    private static let besideStations = [
+        GardenFlowerSpec(xUnits: 89, footY: 74.5, petal: 0xC9A7E0),
+        GardenFlowerSpec(xUnits: 96, footY: 75.5, petal: 0xFBF3E0)
+    ]
+
+    /// The flowers for an arrangement. In the expandable garden, flowers below the beds move down
+    /// with the bottom fence, and the ones where the stations now stand move beside them.
+    static func flowers(for arrangement: GardenArrangement, extraRows: Int) -> [GardenFlowerSpec] {
+        guard arrangement == .expandable else {
+            return classicFlowers
+        }
+        let shift = CGFloat(GardenExpansion.shift(extraRows: extraRows))
+        let cut = CGFloat(GardenExpansion.cutY)
+        let moved = classicFlowers
+            .filter { !isUnderStations($0) }
+            .map { flower in
+                flower.footY > cut
+                    ? GardenFlowerSpec(xUnits: flower.xUnits, footY: flower.footY + shift, petal: flower.petal)
+                    : flower
+            }
+        return moved + besideStations
+    }
+
     var body: some View {
         Canvas { context, _ in
             context.scaleBy(x: viewport.unit, y: viewport.unit)
-            for (index, flower) in Self.flowers.enumerated() {
+            for (index, flower) in flowers.enumerated() {
                 let rhythm = Double(index % 5)
                 let lean = 4.5 * GardenMotion.swing(time, period: 2.6 + rhythm * 0.35, offset: Double(index) * 0.7)
                 let nod = 6 * GardenMotion.swing(time, period: 1.9 + rhythm * 0.25, offset: Double(index) * 0.4)

@@ -24,9 +24,11 @@ struct GardenParticleSpec: Sendable {
 
 /// Chimney smoke, compost steam, bubbling fertiliser bucket and the stirring stick.
 /// Drawn in one Canvas in scene units, so it stays smooth and cheap.
+/// Positions are those of the original artwork; `stations` moves the compost effects with the compost corner.
 struct GardenStationLife: View {
     let viewport: GardenViewport
     let time: Double
+    var stations: GardenStations = .classic
 
     private static let steam = [
         GardenParticleSpec(center: CGPoint(x: 82.7, y: 127.2), size: 2.4),
@@ -47,9 +49,11 @@ struct GardenStationLife: View {
         Canvas { context, _ in
             context.scaleBy(x: viewport.unit, y: viewport.unit)
             drawChimneySmoke(in: context)
-            drawCompostSteam(in: context)
-            drawBucketBubbles(in: context)
-            drawStirringStick(in: context)
+            var compost = context
+            stations.compost.apply(to: &compost)
+            drawCompostSteam(in: compost)
+            drawBucketBubbles(in: compost)
+            drawStirringStick(in: compost)
         }
         .frame(width: viewport.worldSize.width, height: viewport.worldSize.height)
         .allowsHitTesting(false)
@@ -107,10 +111,12 @@ struct GardenStationLife: View {
 // MARK: - Plant clinic
 
 /// Healing rings and sparkles around the patient, and light glinting across the clinic's medical sign.
+/// Positions are those of the original artwork; `stations` moves them with the clinic stall.
 struct GardenClinicLife: View {
     let viewport: GardenViewport
     let time: Double
     let hasPatient: Bool
+    var stations: GardenStations = .classic
 
     private static let sparkles = [
         GardenParticleSpec(center: CGPoint(x: 20.1, y: 128.1), size: 2.2),
@@ -124,11 +130,13 @@ struct GardenClinicLife: View {
     var body: some View {
         Canvas { context, _ in
             context.scaleBy(x: viewport.unit, y: viewport.unit)
+            var clinic = context
+            stations.clinic.apply(to: &clinic)
             if hasPatient {
-                drawHealingRings(in: context)
-                drawSparkles(in: context)
+                drawHealingRings(in: clinic)
+                drawSparkles(in: clinic)
             }
-            drawSignGlint(in: context)
+            drawSignGlint(in: clinic)
         }
         .frame(width: viewport.worldSize.width, height: viewport.worldSize.height)
         .allowsHitTesting(false)
@@ -145,7 +153,7 @@ struct GardenClinicLife: View {
             layer.stroke(
                 GardenShapes.disc(center, diameter: diameter),
                 with: .color(GardenPalette.forest.opacity(0.45)),
-                lineWidth: 2 / viewport.unit
+                lineWidth: 2 / (viewport.unit * stations.clinic.scale)
             )
         }
     }

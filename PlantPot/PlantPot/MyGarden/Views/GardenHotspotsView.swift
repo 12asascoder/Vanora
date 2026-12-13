@@ -2,12 +2,17 @@ import SwiftUI
 
 // MARK: - Garden hotspots
 
-/// Tappable cottage (full silhouette), clinic shed and fertiliser station.
+/// Tappable cottage (full silhouette), clinic stall and fertiliser station.
+/// Both stations stand beside the cottage, so their targets stay put when beds are added below.
 struct GardenHotspotsView: View {
     let viewport: GardenViewport
     let onEnterHouse: () -> Void
     let onOpenDoctor: () -> Void
     let onOpenFertiliser: () -> Void
+
+    /// The stations are drawn smaller beside the cottage; this keeps each target easy to tap
+    /// without reaching over the neighbouring station.
+    private static let stationTarget: CGFloat = 56
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -15,20 +20,20 @@ struct GardenHotspotsView: View {
 
             Button(action: onOpenDoctor) {
                 Color.clear
-                    .frame(width: 72, height: 72)
+                    .frame(width: Self.stationTarget, height: Self.stationTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .position(viewport.screenPoint(ScenePoint(xUnits: 18, yUnits: 128)))
+            .position(viewport.screenPoint(GardenStations.clinicHotspot))
             .accessibilityLabel("Open plant doctor")
 
             Button(action: onOpenFertiliser) {
                 Color.clear
-                    .frame(width: 72, height: 72)
+                    .frame(width: Self.stationTarget, height: Self.stationTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .position(viewport.screenPoint(ScenePoint(xUnits: 78, yUnits: 128)))
+            .position(viewport.screenPoint(GardenStations.compostHotspot))
             .accessibilityLabel("Open fertiliser")
         }
         .frame(width: viewport.size.width, height: viewport.size.height, alignment: .topLeading)

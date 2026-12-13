@@ -85,7 +85,9 @@ struct FeatureTourView: View {
                     focus: camera.focus,
                     unit: camera.unit,
                     plants: tourPlants,
-                    showsGardener: false
+                    showsGardener: false,
+                    // The tour's close-ups are choreographed on the original clinic and compost corner.
+                    arrangement: .classic
                 ) { viewport, time in
                     TourOverlays(stopIndex: selection, stage: stage, viewport: viewport, time: time)
                 }

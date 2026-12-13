@@ -110,19 +110,26 @@ struct SetupGardenHeader<Extras: View>: View {
     var plants: [GardenPlant] = []
     /// Turn off when `extras` places its own gardener.
     var showsGardener = true
+    /// Matches My Garden by default: stations beside the cottage and extra beds for larger gardens.
+    var arrangement: GardenArrangement = .expandable
     /// Drawn in scene space. Receives the viewport the scene is drawn in and the clock.
     @ViewBuilder var extras: (GardenViewport, Double) -> Extras
 
     var body: some View {
         GeometryReader { proxy in
-            let viewport = GardenViewport(size: proxy.size, focus: focus, referenceUnit: unit)
+            let viewport = GardenViewport(
+                size: proxy.size,
+                focus: focus,
+                referenceUnit: unit,
+                extraRows: arrangement == .expandable ? GardenSlots.extraRows(for: plants) : 0
+            )
             ZStack(alignment: .topLeading) {
                 GardenSkyBackdrop()
                     .frame(width: proxy.size.width, height: proxy.size.height)
                 GardenSceneView(
                     viewport: viewport,
                     plants: plants,
-                    layers: GardenSceneLayers(gardener: showsGardener)
+                    layers: GardenSceneLayers(gardener: showsGardener, arrangement: arrangement)
                 ) { drawn, time in
                     extras(drawn, time)
                 }

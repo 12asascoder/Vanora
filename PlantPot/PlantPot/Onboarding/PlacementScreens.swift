@@ -9,7 +9,6 @@ struct PlacementView: View {
     let navigation: SetupNavigation
     let canGoBack: Bool
 
-    @State private var isGardenFull = false
     @FocusState private var isNaming: Bool
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
@@ -63,11 +62,6 @@ struct PlacementView: View {
             }
             .buttonStyle(SetupButtonStyle())
             .disabled(!canAdd)
-        }
-        .alert("Your garden is full", isPresented: $isGardenFull) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Every bed and pot has a plant. Remove one from My Garden to make room.")
         }
     }
 
@@ -125,11 +119,8 @@ struct PlacementView: View {
             return
         }
         let spot = session.placement == .custom ? session.customSpot : nil
-        guard let added = app.addPlant(plant, placement: session.placement, spotName: spot) else {
-            isGardenFull = true
-            return
-        }
-        session.lastAdded = added
+        // Always succeeds: a full garden gets two new raised beds.
+        session.lastAdded = app.addPlant(plant, placement: session.placement, spotName: spot)
         navigation.push(.added)
     }
 }

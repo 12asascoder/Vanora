@@ -172,7 +172,8 @@ extension GardenPlant {
         ),
         GardenPlant(
             id: "lily", name: "Peace lily", kind: .peaceLily, health: .recovering, spot: "Plant clinic",
-            base: ScenePoint(xUnits: 21, yUnits: 134.9), scale: 0.72, tagY: 125.5, isPotted: true, clinicDay: 6,
+            base: GardenSlots.clinic, scale: GardenSlots.clinicScale, tagY: GardenSlots.clinicTagY, isPotted: true,
+            clinicDay: 6,
             isOutdoors: false
         )
     ]
@@ -227,6 +228,6 @@ struct GardenBrew: Hashable, Sendable {
     static let bananaPeelTea = GardenBrew(
         name: "Banana peel tea",
         status: "Brewing · ready in 3 days",
-        tagPoint: ScenePoint(xUnits: 76, yUnits: 124.5)
+        tagPoint: GardenStations.brewTag
     )
 }

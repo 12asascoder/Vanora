@@ -3,9 +3,11 @@ import SwiftUI
 
 // MARK: - Viewport
 
-/// Maps garden scene units (100 × 150) onto the screen, like a camera over the garden.
+/// Maps garden scene units (100 × 150, taller when beds are added) onto the screen,
+/// like a camera over the garden.
 struct GardenViewport: Equatable {
     static let sceneWidth: CGFloat = 100
+    /// Height of the original illustration.
     static let sceneHeight: CGFloat = 150
     /// My Garden keeps this scene point at the centre of the screen.
     static let gardenFocus = ScenePoint(xUnits: 50, yUnits: 78.8)
@@ -18,11 +20,26 @@ struct GardenViewport: Equatable {
     /// How much the drawn scene is enlarged on screen. Scenes are drawn at a capped size and
     /// zoomed with a transform, so camera moves never redraw the artwork.
     var magnification: CGFloat = 1
+    /// Pairs of raised beds added below the original four. Each pair makes the scene 26 units taller.
+    let extraRows: Int
+    /// Fixed top-left corner of the scene, used when the garden scrolls. Overrides `focus`.
+    var pinnedOrigin: CGPoint?
 
-    init(size: CGSize, focus: ScenePoint = GardenViewport.gardenFocus, referenceUnit: CGFloat = 4.5) {
+    init(
+        size: CGSize,
+        focus: ScenePoint = GardenViewport.gardenFocus,
+        referenceUnit: CGFloat = 4.5,
+        extraRows: Int = 0
+    ) {
         self.size = size
         self.focus = focus
         self.referenceUnit = referenceUnit
+        self.extraRows = max(extraRows, 0)
+    }
+
+    /// Scene height in units, including any added rows of beds.
+    var sceneHeight: CGFloat {
+        CGFloat(GardenExpansion.sceneHeight(extraRows: extraRows))
     }
 
     /// Points per scene unit for this view.
@@ -31,6 +48,11 @@ struct GardenViewport: Equatable {
     }
 
     var worldSize: CGSize {
+        CGSize(width: Self.sceneWidth * unit, height: sceneHeight * unit)
+    }
+
+    /// Size of the original 100 × 150 illustration. Full-scene art layers are drawn at this size.
+    var baseWorldSize: CGSize {
         CGSize(width: Self.sceneWidth * unit, height: Self.sceneHeight * unit)
     }
 
@@ -40,6 +62,9 @@ struct GardenViewport: Equatable {
     /// drawn world is large enough — otherwise an off-centre focus (e.g. location step)
     /// leaves a strip of empty canvas on the opposite edge.
     var worldOrigin: CGPoint {
+        if let pinnedOrigin {
+            return pinnedOrigin
+        }
         let raw = CGPoint(
             x: size.width / 2 - CGFloat(focus.xUnits) * unit,
             y: size.height / 2 - CGFloat(focus.yUnits) * unit
@@ -83,8 +108,9 @@ struct GardenViewport: Equatable {
     /// The viewport the scene is actually drawn in: the same view, capped at `maxDrawingUnit`.
     var drawing: GardenViewport {
         let capped = min(referenceUnit, Self.maxDrawingUnit)
-        var drawn = GardenViewport(size: size, focus: focus, referenceUnit: capped)
+        var drawn = GardenViewport(size: size, focus: focus, referenceUnit: capped, extraRows: extraRows)
         drawn.magnification = referenceUnit / capped
+        drawn.pinnedOrigin = pinnedOrigin
         return drawn
     }
 }

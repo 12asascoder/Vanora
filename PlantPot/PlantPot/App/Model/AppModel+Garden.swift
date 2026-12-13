@@ -18,15 +18,13 @@ extension AppModel {
         plants.contains { $0.catalogID == catalogID }
     }
 
-    /// Adds a plant to My Garden in the next free slot. Returns nil if the garden is full.
+    /// Adds a plant to My Garden in the next free slot. When every bed is taken, two new beds
+    /// are added below the others, so this always succeeds.
     @discardableResult
-    func addPlant(_ catalog: CatalogPlant, placement: PlantPlacement, spotName: String? = nil) -> GardenPlant? {
+    func addPlant(_ catalog: CatalogPlant, placement: PlantPlacement, spotName: String? = nil) -> GardenPlant {
         let name = spotName?.trimmingCharacters(in: .whitespacesAndNewlines)
         let spot = (name?.isEmpty == false ? name : nil) ?? placement.title
-        let made = GardenSlots.makePlant(from: catalog, placement: placement, spotName: spot, existing: plants)
-        guard let plant = made else {
-            return nil
-        }
+        let plant = GardenSlots.makePlant(from: catalog, placement: placement, spotName: spot, existing: plants)
         garden.plants.append(plant)
         garden.newlyAddedPlantID = plant.id
         wishlist.removeAll { $0 == catalog.id }
@@ -135,9 +133,7 @@ extension AppModel {
         guard let catalog = Self.catalogMatch(named: name) ?? Self.catalogMatch(named: rawName) else {
             return nil
         }
-        guard var plant = addPlant(catalog, placement: defaultPlacement) else {
-            return nil
-        }
+        var plant = addPlant(catalog, placement: defaultPlacement)
         if let index = garden.plants.firstIndex(where: { $0.id == plant.id }) {
             garden.plants[index].health = .needsCare
             plant = garden.plants[index]
@@ -163,11 +159,32 @@ extension AppModel {
         plant.clinicDay = max(day, 1)
         plant.spot = "Plant clinic"
         plant.base = GardenSlots.clinic
-        plant.scale = 0.72
-        plant.tagY = GardenSlots.clinic.yUnits - 12.5 * 0.72 - 0.5
+        plant.scale = GardenSlots.clinicScale
+        plant.tagY = GardenSlots.clinicTagY
         plant.isPotted = true
         garden.plants[index] = plant
         save()
+    }
+
+    /// Moves plants saved while the clinic stood somewhere else (at the bottom of the garden, or
+    /// an earlier spot beside the cottage) into the current clinic stall. Their home bed is kept,
+    /// so they still return to it after recovery.
+    func relocateClinicPatients() {
+        let clinic = GardenSlots.clinic
+        var changed = false
+        for index in garden.plants.indices where garden.plants[index].isInClinic {
+            let base = garden.plants[index].base
+            if abs(base.xUnits - clinic.xUnits) < 0.01, abs(base.yUnits - clinic.yUnits) < 0.01 {
+                continue
+            }
+            garden.plants[index].base = GardenSlots.clinic
+            garden.plants[index].scale = GardenSlots.clinicScale
+            garden.plants[index].tagY = GardenSlots.clinicTagY
+            changed = true
+        }
+        if changed {
+            save()
+        }
     }
 
     /// Keeps clinic day in step with the Doctor recovery track.

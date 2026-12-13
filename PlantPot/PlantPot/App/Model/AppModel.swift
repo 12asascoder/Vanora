@@ -48,6 +48,7 @@ final class AppModel {
         fertiliser = FertiliserStore(batches: saved?.batches ?? [])
         syncGarden()
         normalizeDailyWatering()
+        relocateClinicPatients()
         fertiliser.onChange = { [weak self] in
             self?.save()
         }
@@ -82,7 +83,7 @@ final class AppModel {
             garden.brew = GardenBrew(
                 name: recipe.name,
                 status: fertiliser.nextAction(for: batch),
-                tagPoint: ScenePoint(xUnits: 76, yUnits: 124.5)
+                tagPoint: GardenStations.brewTag
             )
         } else {
             garden.brew = nil

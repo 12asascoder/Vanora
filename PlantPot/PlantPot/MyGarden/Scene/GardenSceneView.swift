@@ -22,6 +22,8 @@ struct GardenSceneLayers {
     var gardener = true
     /// Illustrated gardener asset (`garden-gardener` or `garden-gardener-female`).
     var gardenerAsset = GardenerGender.female.artName
+    /// Original artwork, or stations beside the cottage with beds that grow downwards.
+    var arrangement: GardenArrangement = .classic
 }
 
 // MARK: - Scene
@@ -31,6 +33,10 @@ struct GardenSceneLayers {
 /// Layer order follows the design: sky, trees, ground and beds, compost life, plants,
 /// fence and flowers, then the gardener, clinic glow and sunbeam on top. `extras` draws
 /// on top in scene space and receives the animation clock.
+///
+/// With the `.expandable` arrangement the scene is `viewport.extraRows` pairs of beds taller:
+/// full-scene layers (sky, trees, sun) keep the original 100 × 150 size and the cut-out pieces
+/// below the beds move down.
 struct GardenSceneView<Extras: View>: View {
     let viewport: GardenViewport
     let plants: [GardenPlant]
@@ -78,12 +84,14 @@ struct GardenSceneView<Extras: View>: View {
     var body: some View {
         let drawn = viewport.drawing
         let size = drawn.worldSize
+        let baseSize = drawn.baseWorldSize
+        let stations = GardenStations.of(layers.arrangement)
         ZStack(alignment: .topLeading) {
             if isOnScreen {
                 // Static art stays off the display clock so PDF layers are not redrawn every frame.
                 // Animated bands sit between them so depth order matches the illustration.
                 ZStack(alignment: .topLeading) {
-                    GardenArtLayer(name: "garden-back", size: size)
+                    backLayer(in: drawn)
                     if isNight {
                         // The painted sky is pale; cover it so the whole sky reads as night.
                         LinearGradient(
@@ -91,37 +99,37 @@ struct GardenSceneView<Extras: View>: View {
                             startPoint: .top,
                             endPoint: .bottom
                         )
-                        .frame(width: size.width, height: size.height * 0.42)
+                        .frame(width: size.width, height: baseSize.height * 0.42)
                         .allowsHitTesting(false)
                     }
 
                     TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
                         let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
                         ZStack(alignment: .topLeading) {
-                            GardenSkyLife(size: size, time: time, weather: weather, isNight: isNight)
-                            GardenTreesLayer(size: size, time: time)
+                            GardenSkyLife(size: baseSize, time: time, weather: weather, isNight: isNight)
+                            GardenTreesLayer(size: baseSize, time: time)
                         }
                     }
 
-                    GardenArtLayer(name: "garden-mid", size: size)
+                    midLayer(in: drawn)
                     if layers.decorPots {
-                        GardenArtLayer(name: "garden-potted", size: size)
+                        GardenArtLayer(name: "garden-potted", size: baseSize)
                     }
 
                     TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
                         let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
                         ZStack(alignment: .topLeading) {
-                            GardenStationLife(viewport: drawn, time: time)
+                            GardenStationLife(viewport: drawn, time: time, stations: stations)
                             plantLayer(in: drawn, time: time)
                         }
                     }
 
-                    GardenArtLayer(name: "garden-front", size: size)
+                    frontLayer(in: drawn)
 
                     TimelineView(GardenAnim.sceneClock(paused: isStill)) { timeline in
                         let time = GardenAnim.sceneTime(from: timeline.date, paused: isStill)
                         ZStack(alignment: .topLeading) {
-                            GardenFlowersView(viewport: drawn, time: time)
+                            GardenFlowersView(viewport: drawn, time: time, flowers: flowerSpecs(for: drawn))
                             if layers.gardener {
                                 GardenGardenerView(
                                     viewport: drawn, time: time, asset: layers.gardenerAsset
@@ -130,10 +138,11 @@ struct GardenSceneView<Extras: View>: View {
                             GardenClinicLife(
                                 viewport: drawn,
                                 time: time,
-                                hasPatient: plants.contains { $0.isInClinic }
+                                hasPatient: plants.contains { $0.isInClinic },
+                                stations: stations
                             )
                             if !isNight {
-                                GardenSunBeam(size: size, time: time, weather: weather)
+                                GardenSunBeam(size: baseSize, time: time, weather: weather)
                             }
                             GardenWeatherAtmosphere(size: size, mood: weather, time: time)
                                 .drawingGroup(opaque: false, colorMode: .linear)
@@ -175,6 +184,39 @@ struct GardenSceneView<Extras: View>: View {
         case .rainy: return Color(gardenHex: 0xC2CDD8)
         case .stormy: return Color(gardenHex: 0xA8B0BC)
         }
+    }
+
+    // MARK: Art layers
+
+    @ViewBuilder
+    private func backLayer(in drawn: GardenViewport) -> some View {
+        if layers.arrangement == .expandable {
+            GardenExpandableBack(size: drawn.worldSize, baseSize: drawn.baseWorldSize)
+        } else {
+            GardenArtLayer(name: "garden-back", size: drawn.worldSize)
+        }
+    }
+
+    @ViewBuilder
+    private func midLayer(in drawn: GardenViewport) -> some View {
+        if layers.arrangement == .expandable {
+            GardenExpandableMid(viewport: drawn)
+        } else {
+            GardenArtLayer(name: "garden-mid", size: drawn.worldSize)
+        }
+    }
+
+    @ViewBuilder
+    private func frontLayer(in drawn: GardenViewport) -> some View {
+        if layers.arrangement == .expandable {
+            GardenExpandableFront(viewport: drawn)
+        } else {
+            GardenArtLayer(name: "garden-front", size: drawn.worldSize)
+        }
+    }
+
+    private func flowerSpecs(for drawn: GardenViewport) -> [GardenFlowerSpec] {
+        GardenFlowersView.flowers(for: layers.arrangement, extraRows: drawn.extraRows)
     }
 
     private func plantLayer(in drawn: GardenViewport, time: Double) -> some View {
