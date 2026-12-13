@@ -6,10 +6,12 @@ import SwiftUI
 struct FertiliserFlowView: View {
     let store: FertiliserStore
     @Binding var path: [FertiliserRoute]
+    /// The plants in My Garden, for recipe recommendations.
+    var gardenPlants: [GardenPlant] = []
 
     var body: some View {
         NavigationStack(path: $path) {
-            FertiliserHomeView(store: store, path: $path)
+            FertiliserHomeView(store: store, path: $path, gardenPlants: gardenPlants)
                 .navigationDestination(for: FertiliserRoute.self) { route in
                     destination(for: route)
                 }

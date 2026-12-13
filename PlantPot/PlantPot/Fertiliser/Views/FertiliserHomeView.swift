@@ -2,12 +2,18 @@ import SwiftUI
 
 // MARK: - Fertiliser home
 
-/// The compost corner: live batches and a row of tested recipes to explore.
+/// The compost corner: live batches, recipes matched to My Garden, recipes to explore and finished batches.
 struct FertiliserHomeView: View {
     let store: FertiliserStore
     @Binding var path: [FertiliserRoute]
     /// Space kept free at the bottom for the tab bar.
     var bottomClearance: CGFloat = 110
+    /// The plants in My Garden, for the Recommended section.
+    var gardenPlants: [GardenPlant] = []
+
+    /// The active batch waiting for delete confirmation.
+    @State var pendingDeletion: FertiliserBatch.ID?
+    @State var isConfirmingDelete = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -45,26 +51,76 @@ struct FertiliserHomeView: View {
                 }
                 ForEach(store.activeBatches) { batch in
                     if let recipe = store.recipe(batch.recipeID) {
-                        NavigationLink(value: FertiliserRoute.preparation(batch.id)) {
-                            FertiliserBatchCard(
-                                recipe: recipe,
-                                note: store.nextAction(for: batch),
-                                isDue: store.isDue(batch),
-                                progress: store.progress(of: batch)
-                            )
-                        }
-                        .buttonStyle(GardenPressStyle())
-                        .padding(.horizontal, 20)
+                        activeBatchCard(batch: batch, recipe: recipe)
                     }
                 }
+                FertiliserRecommendedSection(
+                    result: store.recommendations(for: gardenPlants),
+                    store: store,
+                    onOpenRecipe: { path.append(.recipe($0)) }
+                )
+                .padding(.top, 14)
                 exploreHeader
                     .padding(.top, 14)
                 recipeRow
+                FertiliserPreviouslyMadeSection(store: store) { batchID in
+                    if let newBatchID = store.makeAgain(from: batchID) {
+                        path.append(.preparation(newBatchID))
+                    }
+                }
+                .padding(.top, 14)
             }
             .padding(.top, 28)
             .padding(.bottom, bottomClearance)
         }
         .fertiliserSheet()
+        .confirmationDialog(
+            "Delete this batch?",
+            isPresented: $isConfirmingDelete,
+            titleVisibility: .visible,
+            presenting: pendingDeletion
+        ) { batchID in
+            Button("Delete batch", role: .destructive) {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                    store.deleteBatch(batchID)
+                }
+                pendingDeletion = nil
+            }
+            Button("Keep it", role: .cancel) {
+                pendingDeletion = nil
+            }
+        } message: { _ in
+            Text("Its progress will be removed. The recipe stays in Explore.")
+        }
+    }
+
+    /// An active batch: opens its preparation, and long-press offers Delete.
+    private func activeBatchCard(batch: FertiliserBatch, recipe: FertiliserRecipe) -> some View {
+        NavigationLink(value: FertiliserRoute.preparation(batch.id)) {
+            FertiliserBatchCard(
+                recipe: recipe,
+                note: store.nextAction(for: batch),
+                isDue: store.isDue(batch),
+                progress: store.progress(of: batch)
+            )
+        }
+        .buttonStyle(GardenPressStyle())
+        .contextMenu {
+            Button(role: .destructive) {
+                confirmDelete(batch.id)
+            } label: {
+                Label("Delete batch", systemImage: "trash")
+            }
+        }
+        .accessibilityAction(named: "Delete batch") {
+            confirmDelete(batch.id)
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func confirmDelete(_ batchID: FertiliserBatch.ID) {
+        pendingDeletion = batchID
+        isConfirmingDelete = true
     }
 
     private var exploreHeader: some View {
@@ -160,44 +216,6 @@ struct FertiliserHomeHero: View {
 }
 
 // MARK: - Cards
-
-/// A batch in progress: what it is, what to do next, and how far along it is.
-struct FertiliserBatchCard: View {
-    let recipe: FertiliserRecipe
-    let note: String
-    let isDue: Bool
-    let progress: Double
-
-    var body: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RecipeBackdrop(tint: recipe.tint)
-                RecipeArtView(art: recipe.art)
-                    .padding(-6)
-            }
-            .frame(width: 52, height: 52)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            VStack(alignment: .leading, spacing: 6) {
-                Text(recipe.name)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(GardenPalette.ink)
-                Text(note)
-                    .font(.system(size: 13))
-                    .foregroundStyle(isDue ? GardenPalette.careInk : GardenPalette.inkTertiary)
-                FertiliserProgressBar(progress: progress)
-                    .padding(.top, 2)
-            }
-        }
-        .padding(.vertical, 14)
-        .padding(.leading, 14)
-        .padding(.trailing, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(GardenPalette.surface))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(GardenPalette.border, lineWidth: 1))
-        .accessibilityElement(children: .combine)
-        .accessibilityValue("\(Int(progress * 100)) percent done")
-    }
-}
 
 /// Thin rounded progress bar.
 struct FertiliserProgressBar: View {
@@ -312,16 +330,6 @@ struct FertiliserExploreRecipeCard: View {
 
 #Preview("Hero") {
     FertiliserHomeHero(width: 390, batchCount: 2)
-}
-
-#Preview("Batch card") {
-    FertiliserBatchCard(
-        recipe: PreviewFixtures.recipe,
-        note: "Steeping · ready in 3 days",
-        isDue: false,
-        progress: 0.6
-    )
-    .padding()
 }
 
 #Preview("Progress bar") {
