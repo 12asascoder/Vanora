@@ -96,7 +96,7 @@ struct PlantPotTabView: View {
                 systemImage: PlantPotMainTab.fertiliser.systemImage,
                 value: PlantPotMainTab.fertiliser
             ) {
-                FertiliserFlowView(store: app.fertiliser, path: $fertiliserPath)
+                FertiliserFlowView(store: app.fertiliser, path: $fertiliserPath, gardenPlants: app.plants)
             }
         }
         .tint(GardenPalette.forest)

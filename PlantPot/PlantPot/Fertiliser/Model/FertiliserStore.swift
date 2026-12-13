@@ -2,18 +2,28 @@ import Foundation
 import Observation
 
 /// Researched recipes and the batches in progress. Only recipes from `FertiliserRecipe.all` can be made.
+///
+/// Finished batches stay in `batches` as history (Previously Made). Deleting removes a batch for good;
+/// the recipe itself is never affected.
 @Observable
 final class FertiliserStore {
     let recipes: [FertiliserRecipe]
     private(set) var batches: [FertiliserBatch] {
         didSet { onChange?() }
     }
+    /// Plant research used by the Recommended section.
+    let recommendationData: FertiliserRecommendationData
     /// Called after batches change, so the app can save.
     @ObservationIgnored var onChange: (() -> Void)?
 
-    init(recipes: [FertiliserRecipe] = FertiliserRecipe.all, batches: [FertiliserBatch]? = nil) {
+    init(
+        recipes: [FertiliserRecipe] = FertiliserRecipe.all,
+        batches: [FertiliserBatch]? = nil,
+        recommendationData: FertiliserRecommendationData = .bundled
+    ) {
         self.recipes = recipes
         self.batches = batches ?? Self.sampleBatches()
+        self.recommendationData = recommendationData
     }
 
     // MARK: - Lookup
@@ -43,13 +53,51 @@ final class FertiliserStore {
         }
     }
 
+    /// Finished batches, most recently completed first. Several batches of one recipe are all kept.
+    var completedBatches: [FertiliserBatch] {
+        batches.filter(isCompleted).sorted { lhs, rhs in
+            (completionDate(of: lhs) ?? .distantPast) > (completionDate(of: rhs) ?? .distantPast)
+        }
+    }
+
+    func isCompleted(_ batch: FertiliserBatch) -> Bool {
+        guard let recipe = self.recipe(batch.recipeID), !recipe.steps.isEmpty else {
+            return false
+        }
+        return batch.currentStep >= recipe.steps.count
+    }
+
+    /// When the last step was marked done, if it was recorded.
+    func completionDate(of batch: FertiliserBatch) -> Date? {
+        guard isCompleted(batch), let recipe = self.recipe(batch.recipeID) else {
+            return nil
+        }
+        return batch.finishedAt[recipe.steps.count - 1] ?? batch.finishedAt.values.max()
+    }
+
     // MARK: - Progress
 
+    /// Steps marked done. Steps are completed in order, so this is the current step, kept within the recipe.
+    func completedStepCount(of batch: FertiliserBatch) -> Int {
+        min(max(batch.currentStep, 0), totalStepCount(of: batch))
+    }
+
+    func totalStepCount(of batch: FertiliserBatch) -> Int {
+        recipe(batch.recipeID)?.steps.count ?? 0
+    }
+
+    /// Completed steps divided by total steps, from 0 to 1.
     func progress(of batch: FertiliserBatch) -> Double {
-        guard let recipe = self.recipe(batch.recipeID), !recipe.steps.isEmpty else {
+        let total = totalStepCount(of: batch)
+        guard total > 0 else {
             return 0
         }
-        return Double(batch.currentStep) / Double(recipe.steps.count)
+        return Double(completedStepCount(of: batch)) / Double(total)
+    }
+
+    /// Completed steps ÷ total steps × 100, rounded the same way as the preparation screen's badge.
+    func percentComplete(of batch: FertiliserBatch) -> Int {
+        Int((progress(of: batch) * 100).rounded())
     }
 
     /// The next thing to do for a batch, as shown on its card.
@@ -69,6 +117,13 @@ final class FertiliserStore {
         nextAction(for: batch).localizedCaseInsensitiveContains("today")
     }
 
+    // MARK: - Recommendations
+
+    /// Recipes suited to these garden plants, based on each species' researched needs.
+    func recommendations(for plants: [GardenPlant]) -> FertiliserRecommendationResult {
+        FertiliserRecommendationEngine.recommend(for: plants, data: recommendationData, recipes: recipes)
+    }
+
     // MARK: - Intents
 
     /// Starts a new batch of a tested recipe and returns its id.
@@ -77,6 +132,20 @@ final class FertiliserStore {
         let batch = FertiliserBatch(recipeID: recipe.id)
         batches.insert(batch, at: 0)
         return batch.id
+    }
+
+    /// Starts a fresh batch of the same recipe at 0%. The earlier batch and its history are left unchanged.
+    @discardableResult
+    func makeAgain(from batchID: FertiliserBatch.ID) -> FertiliserBatch.ID? {
+        guard let batch = self.batch(batchID), let recipe = self.recipe(batch.recipeID) else {
+            return nil
+        }
+        return startBatch(of: recipe)
+    }
+
+    /// Removes one batch permanently. Recipes are not affected.
+    func deleteBatch(_ batchID: FertiliserBatch.ID) {
+        batches.removeAll { $0.id == batchID }
     }
 
     /// Marks the current step done. Returns true when that finished the whole recipe.
