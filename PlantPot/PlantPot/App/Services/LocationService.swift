@@ -52,6 +52,30 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     /// Every town matching a typed name, from Open-Meteo's geocoder (the same free service as the weather).
     /// Apple's geocoder returns one guess, so "Dwarka" in Delhi came back as Dwarka in Gujarat.
     func places(named query: String) async throws -> [ResolvedPlace] {
+        let found = try await openMeteoPlaces(named: query)
+        if found.isEmpty == false {
+            return found
+        }
+        // Open-Meteo only knows Latin spellings. Apple's geocoder reads "द्वारका" too: ask it for the
+        // name, then search that name so same-named towns can still be told apart.
+        guard let item = try? await MKGeocodingRequest(addressString: query)?.mapItems.first else {
+            throw LocationError.unavailable
+        }
+        if let name = cityName(from: item), Self.folded(name) != Self.folded(query) {
+            let named = try await openMeteoPlaces(named: name)
+            if named.isEmpty == false {
+                return named
+            }
+        }
+        return [ResolvedPlace(
+            city: cityName(from: item) ?? query,
+            region: regionName(from: item),
+            latitude: item.location.coordinate.latitude,
+            longitude: item.location.coordinate.longitude
+        )]
+    }
+
+    private func openMeteoPlaces(named query: String) async throws -> [ResolvedPlace] {
         var parts = URLComponents(string: "https://geocoding-api.open-meteo.com/v1/search")
         parts?.queryItems = [
             URLQueryItem(name: "name", value: query),
@@ -74,9 +98,6 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
                 longitude: result.longitude,
                 country: result.country
             )
-        }
-        guard places.isEmpty == false else {
-            throw LocationError.unavailable
         }
         return Array(places)
     }
