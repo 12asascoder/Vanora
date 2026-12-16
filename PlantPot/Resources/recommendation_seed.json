@@ -1,9 +1,9 @@
 {
   "weights": {
-    "purpose": 0.35,
-    "light": 0.25,
-    "space": 0.2,
-    "climate": 0.1,
+    "purpose": 0.3,
+    "light": 0.2,
+    "space": 0.15,
+    "climate": 0.25,
     "difficulty": 0.1
   },
   "plants": [

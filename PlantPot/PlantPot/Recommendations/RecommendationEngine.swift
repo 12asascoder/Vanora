@@ -341,7 +341,11 @@ enum RecommendationEngine {
         if prefersEasy {
             return easy ? 1 : 0.35
         }
-        return 0.7
+        switch plant.difficulty {
+        case "easiest", "easy": return 1
+        case "hard", "expert": return 0.4
+        default: return 0.7
+        }
     }
 
     private static func spaceMatch(plant: PlantRecord, spaces: Set<GrowSpace>) -> Bool {

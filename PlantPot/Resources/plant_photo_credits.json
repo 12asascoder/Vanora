@@ -1171,9 +1171,9 @@
   },
   "photo-allium-sativum": {
    "article": "Garlic",
-   "author": "unknown",
-   "file": "Allium_sativum_Woodwill_1793.jpg",
-   "license": "Public domain"
+   "author": "Donovan Govan.",
+   "file": "Garlic.jpg",
+   "license": "CC BY-SA 3.0"
   },
   "photo-allium-schoenoprasum": {
    "article": "Allium schoenoprasum",
@@ -1399,9 +1399,9 @@
   },
   "photo-begonia": {
    "article": "Begonia",
-   "author": "Begonial",
-   "file": "B._aconitifolia_JV_250x242.jpg",
-   "license": "CC BY-SA 3.0"
+   "author": "(c) Pedro Alvaro Neves, some rights reserved (CC BY)",
+   "file": "iNaturalist photo 719068764",
+   "license": "CC BY"
   },
   "photo-begonia-coccinea": {
    "article": "Begonia coccinea",
@@ -1650,10 +1650,10 @@
    "license": "Public domain"
   },
   "photo-carica-papaya": {
-   "article": "Papaya",
-   "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-   "file": "Carica_papaya_-_Köhler–s_Medizinal-Pflanzen-029.jpg",
-   "license": "Public domain"
+   "article": "Carica papaya",
+   "author": "(c) olmagon, some rights reserved (CC BY)",
+   "file": "iNaturalist photo 576842336",
+   "license": "CC BY"
   },
   "photo-carmona-retusa": {
    "article": "Ehretia microphylla",
@@ -4111,9 +4111,9 @@
   },
   "photo-thymus-vulgaris": {
    "article": "Thymus vulgaris",
-   "author": "Henry Brisse (upload by user:Abalg)",
-   "file": "Thymus_vulgaris1.JPG",
-   "license": "CC BY-SA 3.0"
+   "author": "(c) Josep Gesti, some rights reserved (CC BY-SA), uploaded by Josep Gesti",
+   "file": "iNaturalist photo 117258098",
+   "license": "CC BY-SA"
   },
   "photo-tillandsia-aeranthos": {
    "article": "Tillandsia aeranthos",

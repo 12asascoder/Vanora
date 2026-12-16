@@ -145,7 +145,8 @@ enum GrowGoal: String, CaseIterable, Identifiable, Codable, Sendable {
 
     /// A plant whose real photo stands for this goal (looked up in `PlantPhotoLibrary`).
     var photoName: String {
-        ["snake plant", "cherry tomato", "monstera", "hibiscus", "tulsi", "zz plant"][Self.allCases.firstIndex(of: self) ?? 0]
+        let names = ["snake plant", "cherry tomato", "monstera", "hibiscus", "tulsi", "zz plant"]
+        return names[Self.allCases.firstIndex(of: self) ?? 0]
     }
 
     var tint: UInt32 {
