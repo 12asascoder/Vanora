@@ -1,0 +1,16 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/Features/Shared/PlantPotButtons.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Back",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 67
+        }
+      }
+    ]
+  },
+  "version": 1
+}

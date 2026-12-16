@@ -1,0 +1,100 @@
+{
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Onboarding/SignInLocationScreens.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SignInLocationScreens.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SignInLocationScreens.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SignInLocationScreens.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SignInLocationScreens.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SignInLocationScreens.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Onboarding/TourOverlays.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/TourOverlays.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/TourOverlays.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/TourOverlays.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/TourOverlays.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/TourOverlays.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Profile/HelpScreens.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HelpScreens.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HelpScreens.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HelpScreens.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HelpScreens.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HelpScreens.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Profile/ProfileAccountScreens.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileAccountScreens.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileAccountScreens.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileAccountScreens.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileAccountScreens.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileAccountScreens.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Profile/ProfileSettingsScreens.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileSettingsScreens.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileSettingsScreens.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileSettingsScreens.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileSettingsScreens.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileSettingsScreens.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Profile/ProfileView.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileView.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileView.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileView.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileView.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/ProfileView.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Recommendations/PurposePlantLibrary.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PurposePlantLibrary.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PurposePlantLibrary.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PurposePlantLibrary.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PurposePlantLibrary.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PurposePlantLibrary.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Recommendations/RecommendationEngine.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/RecommendationEngine.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/RecommendationEngine.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/RecommendationEngine.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/RecommendationEngine.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/RecommendationEngine.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Shared/SetupComponents.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupComponents.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupComponents.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupComponents.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupComponents.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupComponents.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Shared/SetupScaffold.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupScaffold.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupScaffold.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupScaffold.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupScaffold.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/SetupScaffold.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/Services/MockPlantData.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MockPlantData.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MockPlantData.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MockPlantData.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MockPlantData.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MockPlantData.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/Services/PlantDetectionService+Instances.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService+Instances.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService+Instances.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService+Instances.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService+Instances.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService+Instances.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/Services/PlantDetectionService.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantDetectionService.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/Services/PlantIdentity.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantIdentity.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantIdentity.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantIdentity.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantIdentity.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/PlantIdentity.swiftdeps"
+  }
+}

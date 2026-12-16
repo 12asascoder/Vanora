@@ -1,0 +1,32 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/Features/Doctor/Views/PlanStartedView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Day 1 complete",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 31
+        }
+      },
+      {
+        "comment": "",
+        "key": "Recovery plan ready",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 31
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remind me tomorrow",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 54
+        }
+      }
+    ]
+  },
+  "version": 1
+}

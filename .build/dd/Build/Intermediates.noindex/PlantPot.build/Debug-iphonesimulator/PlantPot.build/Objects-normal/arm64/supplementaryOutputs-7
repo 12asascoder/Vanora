@@ -1,0 +1,23 @@
+{
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Home/HomeView.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HomeView.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HomeView.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HomeView.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HomeView.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/HomeView.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Home/MarkAllDoneButton.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MarkAllDoneButton.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MarkAllDoneButton.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MarkAllDoneButton.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MarkAllDoneButton.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/MarkAllDoneButton.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/MyGarden/Model/GardenModels.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/GardenModels.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/GardenModels.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/GardenModels.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/GardenModels.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/GardenModels.swiftdeps"
+  }
+}

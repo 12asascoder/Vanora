@@ -1,0 +1,72 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/MyGarden/Views/GardenHotspotsView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Open plant doctor",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 28
+        }
+      },
+      {
+        "comment": "",
+        "key": "Open fertiliser",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 37
+        }
+      },
+      {
+        "comment": "",
+        "key": "Step inside the house",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 54
+        }
+      },
+      {
+        "comment": "",
+        "key": "Shows your indoor plants",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 55
+        }
+      },
+      {
+        "comment": "",
+        "key": "Back to the garden",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 86
+        }
+      },
+      {
+        "comment": "",
+        "key": "Garden",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 76
+        }
+      },
+      {
+        "comment": "",
+        "key": "INDOOR GARDEN · %lld %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 89
+        }
+      },
+      {
+        "comment": "",
+        "key": "Living room",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 93
+        }
+      }
+    ]
+  },
+  "version": 1
+}

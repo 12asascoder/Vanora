@@ -1,0 +1,72 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/MyGarden/Views/GardenPanels.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "No plants match this filter.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 26
+        }
+      },
+      {
+        "comment": "",
+        "key": "View plant",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 146
+        }
+      },
+      {
+        "comment": "",
+        "key": "Close",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 144
+        }
+      },
+      {
+        "comment": "",
+        "key": "Your beds are ready",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 170
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add your first plant and it will grow right here in your garden.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 173
+        }
+      },
+      {
+        "comment": "",
+        "key": "Suggest plants",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 178
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add my plant",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 180
+        }
+      },
+      {
+        "comment": "",
+        "key": "Legend: green is thriving, amber needs care, light green is recovering",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 212
+        }
+      }
+    ]
+  },
+  "version": 1
+}

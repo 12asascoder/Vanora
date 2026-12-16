@@ -1,0 +1,64 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Fertiliser/Views/FertiliserPreviouslyMadeSection.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Previously Made",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 18
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nothing finished yet. ",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 25
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@Completed batches will be kept here.",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 25
+        }
+      },
+      {
+        "comment": "",
+        "key": "Show fewer",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 36
+        }
+      },
+      {
+        "comment": "",
+        "key": "Show all %lld",
+        "location": {
+          "startingColumn": 54,
+          "startingLine": 36
+        }
+      },
+      {
+        "comment": "",
+        "key": "Make Again",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 76
+        }
+      },
+      {
+        "comment": "",
+        "key": "Starts a new batch of this recipe at 0%. This one stays in your history.",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 84
+        }
+      }
+    ]
+  },
+  "version": 1
+}

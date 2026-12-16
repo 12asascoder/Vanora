@@ -1,0 +1,23 @@
+{
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Fertiliser/FertiliserFlowView.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserFlowView.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserFlowView.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserFlowView.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserFlowView.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserFlowView.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Fertiliser/Views/FertiliserPreviouslyMadeSection.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserPreviouslyMadeSection.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserPreviouslyMadeSection.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserPreviouslyMadeSection.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserPreviouslyMadeSection.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserPreviouslyMadeSection.swiftdeps"
+  },
+  "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Fertiliser/Views/FertiliserRecommendedSection.swift" : {
+    "const-values" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserRecommendedSection.swiftconstvalues",
+    "dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserRecommendedSection.d",
+    "diagnostics" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserRecommendedSection.dia",
+    "object" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserRecommendedSection.o",
+    "swift-dependencies" : "/Users/user12/Novotia_Products/Vanora/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/FertiliserRecommendedSection.swiftdeps"
+  }
+}

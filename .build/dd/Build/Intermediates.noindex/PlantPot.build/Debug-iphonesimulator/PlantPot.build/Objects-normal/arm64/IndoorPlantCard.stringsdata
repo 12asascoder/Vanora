@@ -1,0 +1,40 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/MyGarden/Views/IndoorPlantCard.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "View plant",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 42
+        }
+      },
+      {
+        "comment": "",
+        "key": "Close",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 31
+        }
+      },
+      {
+        "comment": "",
+        "key": "Living room · %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 18
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add a plant",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 107
+        }
+      }
+    ]
+  },
+  "version": 1
+}

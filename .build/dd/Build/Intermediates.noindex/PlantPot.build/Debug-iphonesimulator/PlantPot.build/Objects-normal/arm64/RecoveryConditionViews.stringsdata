@@ -1,0 +1,104 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/Features/Doctor/Views/RecoveryConditionViews.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "How does the plant look today?",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 40
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add a note (optional)",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 48
+        }
+      },
+      {
+        "comment": "",
+        "key": "Update condition",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 23
+        }
+      },
+      {
+        "comment": "",
+        "key": "Close",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 21
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 27
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dismiss keyboard",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Condition updated",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 100
+        }
+      },
+      {
+        "comment": "",
+        "key": "Close",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 98
+        }
+      },
+      {
+        "comment": "",
+        "key": "Re-diagnose",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 120
+        }
+      },
+      {
+        "comment": "",
+        "key": "Back to today's steps",
+        "location": {
+          "startingColumn": 63,
+          "startingLine": 120
+        }
+      },
+      {
+        "comment": "",
+        "key": "+%lld XP",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 159
+        }
+      },
+      {
+        "comment": "",
+        "key": "Saved for Day %lld",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 166
+        }
+      }
+    ]
+  },
+  "version": 1
+}

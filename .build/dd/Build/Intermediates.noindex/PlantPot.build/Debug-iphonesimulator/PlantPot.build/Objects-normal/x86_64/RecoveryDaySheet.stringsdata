@@ -1,0 +1,48 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/Features/Doctor/Views/RecoveryDaySheet.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Start Day %lld now",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 57
+        }
+      },
+      {
+        "comment": "",
+        "key": "Update plant condition",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 61
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remind me tomorrow",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 47
+        }
+      },
+      {
+        "comment": "",
+        "key": "Day %lld · tomorrow",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 93
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld steps",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 97
+        }
+      }
+    ]
+  },
+  "version": 1
+}

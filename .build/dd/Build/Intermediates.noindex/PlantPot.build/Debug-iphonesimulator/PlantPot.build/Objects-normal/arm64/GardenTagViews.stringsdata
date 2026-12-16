@@ -1,0 +1,24 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/MyGarden/Views/GardenTagViews.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 59
+        }
+      },
+      {
+        "comment": "",
+        "key": "Shows care details",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 60
+        }
+      }
+    ]
+  },
+  "version": 1
+}

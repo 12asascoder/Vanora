@@ -1,0 +1,24 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Fertiliser/Views/FertiliserComponents.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Banana peel tea",
+        "location": {
+          "startingColumn": 1,
+          "startingLine": 327
+        }
+      },
+      {
+        "comment": "",
+        "key": "Start making",
+        "location": {
+          "startingColumn": 1,
+          "startingLine": 335
+        }
+      }
+    ]
+  },
+  "version": 1
+}

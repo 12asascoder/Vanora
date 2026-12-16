@@ -1,0 +1,144 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Onboarding/RecommendationsView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%lld %@ in your garden",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 22
+        }
+      },
+      {
+        "comment": "",
+        "key": "For your %@ in %@",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 85
+        }
+      },
+      {
+        "comment": "",
+        "key": "Plants that will love it here",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 87
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bookmark to save for later. Add to put it in your garden now.",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 90
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add at least one plant",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 42
+        }
+      },
+      {
+        "comment": "",
+        "key": "See my garden",
+        "location": {
+          "startingColumn": 69,
+          "startingLine": 42
+        }
+      },
+      {
+        "comment": "",
+        "key": "Finding plants for %@…",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 72
+        }
+      },
+      {
+        "comment": "",
+        "key": "Matching your goals, %@ sun and this week’s weather.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 75
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove from wishlist",
+        "location": {
+          "startingColumn": 51,
+          "startingLine": 183
+        }
+      },
+      {
+        "comment": "",
+        "key": "Save to wishlist",
+        "location": {
+          "startingColumn": 76,
+          "startingLine": 183
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ added. Tap to remove",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 190
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add %@ to my garden",
+        "location": {
+          "startingColumn": 74,
+          "startingLine": 190
+        }
+      },
+      {
+        "comment": "",
+        "key": "Added",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 185
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add to garden",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 185
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld percent suitable",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 226
+        }
+      },
+      {
+        "comment": "",
+        "key": "Suits you",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 221
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld%%",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 216
+        }
+      }
+    ]
+  },
+  "version": 1
+}

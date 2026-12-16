@@ -1,0 +1,40 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/Features/Doctor/Views/RecoveryStepDemoView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Step %lld of %lld · Day %lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 29
+        }
+      },
+      {
+        "comment": "",
+        "key": "Why: %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 70
+        }
+      },
+      {
+        "comment": "",
+        "key": "Do",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 139
+        }
+      },
+      {
+        "comment": "",
+        "key": "Don’t",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 139
+        }
+      }
+    ]
+  },
+  "version": 1
+}

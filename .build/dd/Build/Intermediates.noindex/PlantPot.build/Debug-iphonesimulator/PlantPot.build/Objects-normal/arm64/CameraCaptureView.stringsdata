@@ -1,0 +1,32 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/Features/Doctor/Views/CameraCaptureView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Fill the frame with the plant that needs help.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 46
+        }
+      },
+      {
+        "comment": "",
+        "key": "Plant detected",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Capture photo",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 93
+        }
+      }
+    ]
+  },
+  "version": 1
+}

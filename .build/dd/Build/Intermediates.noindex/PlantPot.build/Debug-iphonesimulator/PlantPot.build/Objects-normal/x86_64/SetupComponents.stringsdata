@@ -1,0 +1,24 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Shared/SetupComponents.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Step %lld of %lld",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 101
+        }
+      },
+      {
+        "comment": "",
+        "key": "Water when the top soil feels dry.",
+        "location": {
+          "startingColumn": 1,
+          "startingLine": 316
+        }
+      }
+    ]
+  },
+  "version": 1
+}

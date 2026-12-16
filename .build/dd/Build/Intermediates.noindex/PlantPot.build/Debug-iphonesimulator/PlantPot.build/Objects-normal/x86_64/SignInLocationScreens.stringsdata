@@ -1,0 +1,224 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Onboarding/SignInLocationScreens.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Save your garden, %@",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 18
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sign in with Apple to keep your plants safe across devices.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 21
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sign in didn’t finish. ",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 38
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@Try again, or skip and sign in later from Settings.",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 38
+        }
+      },
+      {
+        "comment": "",
+        "key": "You can skip for now — your garden stays on this iPhone.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 46
+        }
+      },
+      {
+        "comment": "",
+        "key": "Skip for now",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 100
+        }
+      },
+      {
+        "comment": "",
+        "key": "Signed in · Continue",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 95
+        }
+      },
+      {
+        "comment": "",
+        "key": "Continue with Apple",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 141
+        }
+      },
+      {
+        "comment": "",
+        "key": "Continue with Apple",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 124
+        }
+      },
+      {
+        "comment": "",
+        "key": "Grow where you are",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 183
+        }
+      },
+      {
+        "comment": "",
+        "key": "Your local sun, rain and temperature help us time watering, warn about heatwaves and suggest plants that suit your climate.",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 187
+        }
+      },
+      {
+        "comment": "",
+        "key": "We only use your approximate area and never share it.",
+        "location": {
+          "startingColumn": 64,
+          "startingLine": 194
+        }
+      },
+      {
+        "comment": "",
+        "key": "All set",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 208
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enter my city",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 251
+        }
+      },
+      {
+        "comment": "",
+        "key": "Do it later",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Continue",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 258
+        }
+      },
+      {
+        "comment": "",
+        "key": "Change city",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 260
+        }
+      },
+      {
+        "comment": "",
+        "key": "Find my city",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 263
+        }
+      },
+      {
+        "comment": "",
+        "key": "Back",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "Waiting for permission and a weather fix.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 200
+        }
+      },
+      {
+        "comment": "",
+        "key": "Which city is your garden in?",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 219
+        }
+      },
+      {
+        "comment": "",
+        "key": "Search city",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 225
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allow location",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 248
+        }
+      },
+      {
+        "comment": "",
+        "key": "We’ll favour plants that suit your climate.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 356
+        }
+      },
+      {
+        "comment": "",
+        "key": "Couldn’t load the weather.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 339
+        }
+      },
+      {
+        "comment": "",
+        "key": "Try again",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 342
+        }
+      },
+      {
+        "comment": "",
+        "key": "Loading this week’s weather…",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 351
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,128 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Onboarding/DiscoverScreens.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Your garden is ready to plant",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 17
+        }
+      },
+      {
+        "comment": "",
+        "key": "How should we begin, %@?",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 19
+        }
+      },
+      {
+        "comment": "",
+        "key": "Continue",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Your goals",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 98
+        }
+      },
+      {
+        "comment": "",
+        "key": "What would you love to grow?",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 100
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pick as many as you like. We’ll shape your suggestions around them.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 103
+        }
+      },
+      {
+        "comment": "",
+        "key": "Choose at least one",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 122
+        }
+      },
+      {
+        "comment": "",
+        "key": "Next",
+        "location": {
+          "startingColumn": 64,
+          "startingLine": 122
+        }
+      },
+      {
+        "comment": "",
+        "key": "Your spaces",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 153
+        }
+      },
+      {
+        "comment": "",
+        "key": "Where will your plants live?",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 155
+        }
+      },
+      {
+        "comment": "",
+        "key": "How much direct sun?",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 174
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ tip: ",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 179
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@we’ll favour heat-tough plants for sunny spots.",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 183
+        }
+      },
+      {
+        "comment": "",
+        "key": "Choose at least one space",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 188
+        }
+      },
+      {
+        "comment": "",
+        "key": "Find my plants",
+        "location": {
+          "startingColumn": 71,
+          "startingLine": 188
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,51 @@
+{
+  "object" : {
+    "artifacts" : [
+      {
+        "kind" : {
+          "typedArtifactsArchive" : {
+            "_0" : [
+              "executable"
+            ]
+          }
+        },
+        "packageRef" : {
+          "identity" : "swiftlintplugins",
+          "kind" : "remoteSourceControl",
+          "location" : "https://github.com/SimplyDanny/SwiftLintPlugins",
+          "name" : "SwiftLintPlugins"
+        },
+        "path" : "/Users/user12/Novotia_Products/Vanora/.build/dd/SourcePackages/artifacts/swiftlintplugins/SwiftLintBinary/SwiftLintBinary.artifactbundle",
+        "source" : {
+          "checksum" : "c3a1d77647ca18c1b7e9be7dbc6cd4490d26422f28814b76370244ff61970869",
+          "type" : "remote",
+          "url" : "https://github.com/realm/SwiftLint/releases/download/0.65.1/SwiftLintBinary.artifactbundle.zip"
+        },
+        "targetName" : "SwiftLintBinary"
+      }
+    ],
+    "dependencies" : [
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "swiftlintplugins",
+          "kind" : "remoteSourceControl",
+          "location" : "https://github.com/SimplyDanny/SwiftLintPlugins",
+          "name" : "SwiftLintPlugins"
+        },
+        "state" : {
+          "checkoutState" : {
+            "revision" : "ef7d692fc6706e8f5628e26bcafaefa445c58a97",
+            "version" : "0.65.1"
+          },
+          "name" : "sourceControlCheckout"
+        },
+        "subpath" : "SwiftLintPlugins"
+      }
+    ],
+    "prebuilts" : [
+
+    ]
+  },
+  "version" : 7
+}

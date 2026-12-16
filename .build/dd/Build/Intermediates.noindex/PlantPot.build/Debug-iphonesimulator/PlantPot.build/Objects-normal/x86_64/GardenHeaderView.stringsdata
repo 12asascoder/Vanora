@@ -1,0 +1,24 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/MyGarden/Views/GardenHeaderView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%@, %lld degrees",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 208
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld°",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 197
+        }
+      }
+    ]
+  },
+  "version": 1
+}

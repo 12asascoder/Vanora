@@ -1,0 +1,8 @@
+/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/arm64/Binary/PlantPot.debug.dylib filter=lfs diff=lfs merge=lfs -text
+/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/Objects-normal/x86_64/Binary/PlantPot.debug.dylib filter=lfs diff=lfs merge=lfs -text
+/.build/dd/Build/Intermediates.noindex/PlantPot.build/Debug-iphonesimulator/PlantPot.build/assetcatalog_output/thinned/Assets.car filter=lfs diff=lfs merge=lfs -text
+/.build/dd/Build/Products/Debug-iphonesimulator/PlantPot.app/Assets.car filter=lfs diff=lfs merge=lfs -text
+/.build/dd/Build/Products/Debug-iphonesimulator/PlantPot.app/PlantPot.debug.dylib filter=lfs diff=lfs merge=lfs -text
+/.build/dd/SourcePackages/artifacts/swiftlintplugins/SwiftLintBinary/SwiftLintBinary.artifactbundle/linux/amd64/swiftlint filter=lfs diff=lfs merge=lfs -text
+/.build/dd/SourcePackages/artifacts/swiftlintplugins/SwiftLintBinary/SwiftLintBinary.artifactbundle/linux/arm64/swiftlint filter=lfs diff=lfs merge=lfs -text
+/.build/dd/SourcePackages/artifacts/swiftlintplugins/SwiftLintBinary/SwiftLintBinary.artifactbundle/macos/swiftlint filter=lfs diff=lfs merge=lfs -text

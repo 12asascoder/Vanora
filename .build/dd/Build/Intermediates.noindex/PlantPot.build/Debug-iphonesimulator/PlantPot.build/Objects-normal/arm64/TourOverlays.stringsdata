@@ -1,0 +1,16 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Onboarding/TourOverlays.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Rain tomorrow · we’ll skip watering",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 120
+        }
+      }
+    ]
+  },
+  "version": 1
+}

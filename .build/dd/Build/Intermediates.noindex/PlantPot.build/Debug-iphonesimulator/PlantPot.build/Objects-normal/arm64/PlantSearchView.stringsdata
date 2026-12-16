@@ -1,0 +1,72 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Onboarding/PlantSearchView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Find it by name",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 21
+        }
+      },
+      {
+        "comment": "",
+        "key": "Which plant is it?",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 23
+        }
+      },
+      {
+        "comment": "",
+        "key": "No plants match “%@”. Check the spelling, or take a photo and we’ll recognise it.",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Popular plants",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 27
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %@",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 27
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add %@",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 41
+        }
+      },
+      {
+        "comment": "",
+        "key": "Choose a plant",
+        "location": {
+          "startingColumn": 61,
+          "startingLine": 41
+        }
+      },
+      {
+        "comment": "",
+        "key": "Search plant name",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 74
+        }
+      }
+    ]
+  },
+  "version": 1
+}

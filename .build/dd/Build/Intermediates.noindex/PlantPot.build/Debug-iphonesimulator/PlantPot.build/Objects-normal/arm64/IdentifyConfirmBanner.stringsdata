@@ -1,0 +1,32 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Intelligence/IdentifyConfirmBanner.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Top match confidence %lld%%",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 21
+        }
+      },
+      {
+        "comment": "",
+        "key": "We won’t auto-assign this plant.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 25
+        }
+      },
+      {
+        "comment": "",
+        "key": "Photos may be sent to Pl@ntNet when online. Location EXIF is stripped unless you opt in.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 30
+        }
+      }
+    ]
+  },
+  "version": 1
+}

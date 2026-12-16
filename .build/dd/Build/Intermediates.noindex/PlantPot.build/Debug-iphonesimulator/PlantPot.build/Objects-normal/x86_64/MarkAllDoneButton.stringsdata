@@ -1,0 +1,40 @@
+{
+  "source": "/Users/user12/Novotia_Products/Vanora/PlantPot/PlantPot/Home/MarkAllDoneButton.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "All of today's tasks are done",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 33
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark all %lld of today's tasks as done",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 34
+        }
+      },
+      {
+        "comment": "",
+        "key": "All done",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 15
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark all done",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 15
+        }
+      }
+    ]
+  },
+  "version": 1
+}
