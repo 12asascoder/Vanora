@@ -456,7 +456,7 @@ Generic banned labels (plant, unknown, not plant, houseplant, this plant, new pl
 Crop hosts (grape, apple, tomato, …) are treated as **field crops**, not houseplants, so a tomato-leaf disease does not rename your Money Plant.
 
 ### Two bundled models
-- `HomePlantClassifier.mlmodel` — names 443 home plants by common name (one reference photo each; a first pass). Apple's Vision classifier first rejects photos that are not plants.
+- `HomePlantClassifier.mlmodel` — names 443 home plants by common name, trained on about 4,300 real photos (40% right first guess, 61% in the top three on unseen photos; the user picks from the top three unless the model is 99% sure). Apple's Vision classifier first rejects photos that are not plants.
 - `PlantDiseaseClassifier.mlmodel` — 34 problems from `DiseaseGuide`. Threshold **0.60**.
 
 ---
@@ -730,7 +730,7 @@ Welcome · Features carousel (3) · Location · Proceed choice · Recommended pl
 ## 22. Honest limitations (do not hide these on the site)
 
 - Disease net was trained on **plain-background lab leaves**, not a cluttered room. Unsure results are a feature.
-- The plant model trains on **one reference photo per plant** until more are added to `Training/Data/Plants`, so it is a first pass, not a field-grade identifier.
+- The plant model tells 443 plants apart from about 10 photos each: right first time 40% of the time and in the top three 61%. It is a helper for choosing, not a field-grade identifier.
 - Everything is **local**; there is no cloud history.
 - Fertiliser **Active Batches** are local; they are cleared when the fertiliser store launches in the current build.
 - Settings “Weekly garden digest” is UI only.

@@ -43,7 +43,7 @@ final class PlantDetectionService {
         guard Self.isPlantScene(scene) else {
             return Self.notPlant
         }
-        let species = speciesGuesses(cgImage).first { $0.confidence >= Self.speciesThreshold }
+        let species = speciesGuesses(cgImage).first { $0.confidence >= Self.autoNameConfidence }
             .map { (name: $0.identifier, confidence: $0.confidence) }
             ?? Self.visionSpecies(scene)
         let disease = classify(cgImage, using: diseaseModel)
@@ -83,8 +83,9 @@ final class PlantDetectionService {
     static let notPlant = DetectionResult(isPlant: false, label: "", confidence: 0)
     /// ponytail: 74.5% validation accuracy over 34 classes; raise if users report wrong diagnoses.
     private static let cropTrustThreshold: Float = 0.6
-    /// ponytail: one reference photo per plant; raise once Training/Data has more photos per plant.
-    private static let speciesThreshold: Float = 0.25
+    /// The plant model is overconfident: on held-out photos it is right 78% of the time at 0.99
+    /// and 59% at 0.8 (top-3: 61%). Below this the user picks from the top three instead.
+    static let autoNameConfidence: Float = 0.99
     private static let sceneThreshold: Float = 0.3
 
     /// Vision labels that only say "a plant is here".

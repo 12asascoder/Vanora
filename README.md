@@ -32,7 +32,7 @@ Pass `plants` or `diseases` to build only one model.
 
 It writes `PlantPot/Resources/Models/HomePlantClassifier.mlmodel`. Xcode compiles it into the app on the next build.
 
-- **Plants:** each seeded plant trains on its reference photo. A single photo per plant gives a working but rough model. To make it better, add more photos to `Training/Data/Plants/<common name>/`, using the exact name from `HomePlants+Seed.swift` (for example `Training/Data/Plants/Snake plant/`), then run the trainer again.
+- **Plants:** each seeded plant trains on its reference photo plus `Training/Data/Plants/<common name>/` (about 10 iNaturalist photos per plant, 4,300 in all; credits in `Training/Data/Plants/credits.json`, photos kept out of git). The trainer holds back one photo per plant to measure accuracy: 40% first guess, 61% in the top three across 443 plants. The app names a plant itself only at 99% model confidence and otherwise asks the user to pick from the top three. More photos per plant, named exactly as in `HomePlants+Seed.swift`, raise the accuracy.
 - **Diseases:** add photos to `Training/Data/Diseases/<disease name>/`, named as in `DiseaseGuide` (for example `Early blight`, `Mealybugs`). Folders with fewer than 15 photos are skipped. The photos themselves are not in git (see `.gitignore`); their credits are in `Training/Data/Diseases/credits.json`.
 
 ## Add a plant

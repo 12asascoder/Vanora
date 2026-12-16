@@ -82,7 +82,8 @@ final class DoctorViewModel {
 
     /// Not sure enough to auto-name: the user picks from the top three seeded plants.
     private func offerCandidates(_ hits: [IdentifyHit]) {
-        guard liveHint == nil, let top = hits.first, top.confidence < Self.autoNameConfidence, hits.count > 1 else {
+        let sure = Double(PlantDetectionService.autoNameConfidence)
+        guard liveHint == nil, let top = hits.first, top.confidence < sure, hits.count > 1 else {
             return
         }
         detectedName = ""
@@ -90,7 +91,6 @@ final class DoctorViewModel {
         candidates = hits
     }
 
-    private static let autoNameConfidence = 0.6
 
     /// nil = "None of these".
     func pickCandidate(_ hit: IdentifyHit?) {

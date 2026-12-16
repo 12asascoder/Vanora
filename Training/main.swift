@@ -46,19 +46,26 @@ if missing.isEmpty == false {
 }
 
 func train(_ data: [String: [URL]], name: String, summary: String) throws {
-    let perClass = data.values.map(\.count)
-    print("Training \(name): \(data.count) classes, \(perClass.reduce(0, +)) images")
-    // Few photos per class: lean on augmentation and skip the validation split.
+    // Hold back one photo from every class that has 6 or more, to measure accuracy on unseen photos.
+    var training = data
+    var heldOut: [String: [URL]] = [:]
+    for (label, files) in data where files.count >= 6 {
+        let sorted = files.sorted { $0.path < $1.path }
+        heldOut[label] = [sorted[sorted.count - 1]]
+        training[label] = Array(sorted.dropLast())
+    }
+    print("Training \(name): \(data.count) classes, \(training.values.map(\.count).reduce(0, +)) images, " +
+          "\(heldOut.count) held out")
     let parameters = MLImageClassifier.ModelParameters(
-        validation: perClass.min() ?? 0 >= 5 ? .split(strategy: .automatic) : .none,
+        validation: heldOut.isEmpty ? .none : .dataSource(.filesByLabel(heldOut)),
         maxIterations: 100,
         augmentation: [.crop, .rotation, .blur, .exposure, .flip, .noise]
     )
-    let classifier = try MLImageClassifier(trainingData: .filesByLabel(data), parameters: parameters)
+    let classifier = try MLImageClassifier(trainingData: .filesByLabel(training), parameters: parameters)
     let accuracy = (1 - classifier.trainingMetrics.classificationError) * 100
     print("  training accuracy \(String(format: "%.1f", accuracy))%")
     if classifier.validationMetrics.isValid {
-        print("  validation accuracy \(String(format: "%.1f", (1 - classifier.validationMetrics.classificationError) * 100))%")
+        print("  held-out accuracy \(String(format: "%.1f", (1 - classifier.validationMetrics.classificationError) * 100))%")
     }
     let output = modelsDir.appending(path: "\(name).mlmodel")
     try classifier.write(to: output, metadata: MLModelMetadata(author: "Plant Pot", shortDescription: summary, version: "1.0"))
