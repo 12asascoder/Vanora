@@ -1,9 +1,0 @@
-torch
-torchvision
-numpy
-pillow
-scikit-learn
-fastapi
-uvicorn
-python-multipart
-coremltools

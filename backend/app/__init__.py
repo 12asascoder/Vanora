@@ -1,1 +1,0 @@
-"""Plant Pot Doctor API."""
