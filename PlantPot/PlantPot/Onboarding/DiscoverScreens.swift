@@ -113,7 +113,8 @@ struct GoalsView: View {
                         title: goal.title,
                         subtitle: "",
                         isOn: app.goals.contains(goal),
-                        tint: goal.tint
+                        tint: goal.tint,
+                        photoName: goal.photoName
                     )
                 }
                 .buttonStyle(GardenPressStyle())

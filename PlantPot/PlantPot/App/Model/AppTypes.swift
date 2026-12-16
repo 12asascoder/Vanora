@@ -143,6 +143,11 @@ enum GrowGoal: String, CaseIterable, Identifiable, Codable, Sendable {
          "plant-tulsi-healthy", "plant-aloeVera-healthy"][Self.allCases.firstIndex(of: self) ?? 0]
     }
 
+    /// A plant whose real photo stands for this goal (looked up in `PlantPhotoLibrary`).
+    var photoName: String {
+        ["snake plant", "cherry tomato", "monstera", "hibiscus", "tulsi", "zz plant"][Self.allCases.firstIndex(of: self) ?? 0]
+    }
+
     var tint: UInt32 {
         [0xE3ECD9, 0xF6DACE, 0xE3EFD5, 0xFBE3D3, 0xEEE6F4, 0xF7E9BF][Self.allCases.firstIndex(of: self) ?? 0]
     }

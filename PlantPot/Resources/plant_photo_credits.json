@@ -1170,10 +1170,10 @@
    "license": "CC BY-SA 4.0"
   },
   "photo-allium-sativum": {
-   "article": "Allium sativum",
-   "author": "(c) Lillian Faria, some rights reserved (CC BY), uploaded by Lillian Faria",
-   "file": "iNaturalist photo 703020770",
-   "license": "CC BY"
+   "article": "Garlic",
+   "author": "unknown",
+   "file": "Allium_sativum_Woodwill_1793.jpg",
+   "license": "Public domain"
   },
   "photo-allium-schoenoprasum": {
    "article": "Allium schoenoprasum",
@@ -1652,7 +1652,7 @@
   "photo-carica-papaya": {
    "article": "Papaya",
    "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-   "file": "Koeh-029.jpg",
+   "file": "Carica_papaya_-_Köhler–s_Medizinal-Pflanzen-029.jpg",
    "license": "Public domain"
   },
   "photo-carmona-retusa": {
@@ -2316,10 +2316,10 @@
    "license": "CC BY"
   },
   "photo-fragaria": {
-   "article": "Fragaria",
-   "author": "Amédée Masclef",
-   "file": "103_Fragaria_vesca_L.jpg",
-   "license": "Public domain"
+   "article": "Fragaria × ananassa",
+   "author": "(c) Николай Соболев, some rights reserved (CC BY)",
+   "file": "iNaturalist photo 132960986",
+   "license": "CC BY"
   },
   "photo-fragaria-ananassa": {
    "article": "Fragaria × ananassa",
@@ -2845,9 +2845,9 @@
   },
   "photo-lettuce": {
    "article": "Lettuce",
-   "author": "Rasbak",
-   "file": "Kropsla_vruchten_(Lactuca_sativa_fruits).jpg",
-   "license": "CC BY-SA 3.0"
+   "author": "en:User:Geographer",
+   "file": "Iceberg_lettuce_in_SB.jpg",
+   "license": "CC BY 1.0"
   },
   "photo-ligustrum-lucidum": {
    "article": "Ligustrum lucidum",
@@ -3025,9 +3025,9 @@
   },
   "photo-mentha": {
    "article": "Mentha",
-   "author": "C T Johansson",
-   "file": "Mentha_spicata-IMG_6186.jpg",
-   "license": "CC BY-SA 3.0"
+   "author": "(c) Jon Sullivan, some rights reserved (CC BY)",
+   "file": "iNaturalist photo 1186003",
+   "license": "CC BY"
   },
   "photo-mentha-arvensis": {
    "article": "Mentha arvensis",
@@ -3048,10 +3048,10 @@
    "license": "CC BY"
   },
   "photo-mentha-spicata": {
-   "article": "Mentha",
-   "author": "C T Johansson",
-   "file": "Mentha_spicata-IMG_6186.jpg",
-   "license": "CC BY-SA 3.0"
+   "article": "Mentha spicata",
+   "author": "(c) Jon Sullivan, some rights reserved (CC BY)",
+   "file": "iNaturalist photo 1186004",
+   "license": "CC BY"
   },
   "photo-meyer-lemon": {
    "article": "Meyer lemon",
@@ -3522,10 +3522,10 @@
    "license": "CC BY"
   },
   "photo-pilea-peperomioides": {
-   "article": "Pilea",
-   "author": "Alexandre K. Monro, Yi-Gang Wei and Long-Fei Fu.",
-   "file": "Pilea_and_Achudemia.jpg",
-   "license": "CC BY 4.0"
+   "article": "Pilea peperomioides",
+   "author": "Husky",
+   "file": "Pilea_peperomioides_Chinese_money_plant.jpg",
+   "license": "CC0"
   },
   "photo-piper-betle": {
    "article": "Betel",
@@ -4291,9 +4291,9 @@
   },
   "photo-viola-tricolor": {
    "article": "Viola tricolor",
-   "author": "Carl Axel Magnus Lindman",
-   "file": "Violatricolorarvensis.jpg",
-   "license": "Public domain"
+   "author": "(c) Kostas Zontanos, some rights reserved (CC BY)",
+   "file": "iNaturalist photo 11654351",
+   "license": "CC BY"
   },
   "photo-viola-wittrockiana": {
    "article": "Viola × wittrockiana",
