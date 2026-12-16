@@ -12,15 +12,27 @@ struct DetectionResult: Hashable {
 }
 
 final class PlantDetectionService {
-    static let onDeviceSource = "On-device PlantDetector"
+    static let onDeviceSource = "On-device PlantIdentifier"
     static let onDeviceDiseaseSource = "On-device PlantDiseaseClassifier"
 
-    private let plantModel: VNCoreMLModel?
+    /// Trained by `Training/main.swift`; its labels are `HomePlant` common names.
+    private let speciesModel: VNCoreMLModel?
+    /// `DiseaseGuide` names such as `Mealybugs` (Create ML, `Training/main.swift`).
     private let diseaseModel: VNCoreMLModel?
 
     init() {
-        plantModel = Self.loadModel(named: "PlantDetector")
+        speciesModel = Self.loadModel(named: "HomePlantClassifier")
         diseaseModel = Self.loadModel(named: "PlantDiseaseClassifier")
+    }
+
+    /// Top seeded plants for a photo, best first. Empty when the photo is not a plant.
+    func identify(in image: UIImage, limit: Int = 3) -> [IdentifyHit] {
+        guard let cgImage = image.cgImage, Self.isPlantScene(Self.sceneLabels(cgImage)) else {
+            return []
+        }
+        return speciesGuesses(cgImage).prefix(limit).map {
+            IdentifyHit(commonName: $0.identifier, confidence: Double($0.confidence), source: Self.onDeviceSource)
+        }
     }
 
     func detect(in image: UIImage) -> DetectionResult {
@@ -31,24 +43,21 @@ final class PlantDetectionService {
         guard Self.isPlantScene(scene) else {
             return Self.notPlant
         }
-        let species = Self.visionSpecies(scene)
-        let crop = classify(cgImage, using: plantModel, pickPlant: true)
-        let disease = classify(cgImage, using: diseaseModel, pickPlant: false)
-        let cropConfidence = max(crop?.confidence ?? 0, disease?.confidence ?? 0)
-        let host = Self.hostName(from: disease?.identifier ?? crop?.identifier)
-        let cropLabel = Self.speciesLabel(plantLabel: Self.prettyLabel(crop?.identifier ?? ""), host: host)
-        // The crop model only knows 38 crop leaves and is forced to pick one, so it is trusted only
-        // when it is very sure and Vision does not name a different plant.
-        let cropTrusted = cropConfidence >= Self.cropTrustThreshold
-            && cropLabel.isEmpty == false
-            && (species == nil || Self.sameHost(species?.name ?? "", cropLabel))
-        if cropTrusted, let disease {
+        let species = speciesGuesses(cgImage).first { $0.confidence >= Self.speciesThreshold }
+            .map { (name: $0.identifier, confidence: $0.confidence) }
+            ?? Self.visionSpecies(scene)
+        let disease = classify(cgImage, using: diseaseModel)
+        let host = Self.hostName(from: disease?.identifier)
+        // Labels are DiseaseGuide names ("Mealybugs"). Older crop models also carry a host
+        // ("Tomato___Early_blight"); then the plant model must not name a different plant.
+        if let disease, disease.confidence >= Self.cropTrustThreshold,
+           species == nil || host == nil || Self.sameHost(species?.name ?? "", host ?? "") {
             let raw = Self.prettyLabel(Self.diseaseName(from: disease.identifier))
             let name = DiseaseDetectionLibrary.displayName(from: raw) ?? raw
             return DetectionResult(
                 isPlant: true,
-                label: cropLabel,
-                confidence: cropConfidence,
+                label: species?.name ?? host.map { HomePlant.named($0)?.name ?? $0 } ?? "",
+                confidence: disease.confidence,
                 quickCheck: Self.quickCheck(name, confidence: disease.confidence),
                 diseaseLabel: name
             )
@@ -60,8 +69,22 @@ final class PlantDetectionService {
         return DetectionResult(isPlant: true, label: "", confidence: 0)
     }
 
+    /// Seeded common names ranked by the species model.
+    private func speciesGuesses(_ cgImage: CGImage) -> [Scored] {
+        guard let model = speciesModel else { return [] }
+        let request = VNCoreMLRequest(model: model)
+        request.imageCropAndScaleOption = .centerCrop
+        guard (try? VNImageRequestHandler(cgImage: cgImage).perform([request])) != nil else { return [] }
+        return ((request.results as? [VNClassificationObservation]) ?? []).compactMap { obs in
+            HomePlant.named(obs.identifier).map { Scored(identifier: $0.name, confidence: obs.confidence) }
+        }
+    }
+
     static let notPlant = DetectionResult(isPlant: false, label: "", confidence: 0)
-    private static let cropTrustThreshold: Float = 0.9
+    /// ponytail: 74.5% validation accuracy over 34 classes; raise if users report wrong diagnoses.
+    private static let cropTrustThreshold: Float = 0.6
+    /// ponytail: one reference photo per plant; raise once Training/Data has more photos per plant.
+    private static let speciesThreshold: Float = 0.25
     private static let sceneThreshold: Float = 0.3
 
     /// Vision labels that only say "a plant is here".
@@ -139,7 +162,7 @@ extension PlantDetectionService {
         let modelIsSure = result.isPlant && result.diseaseLabel != nil
             && Double(result.confidence) >= Theme.confidenceThreshold
             && (Self.isHealthy(disease) == false || symptoms.isEmpty)
-        // The photo model only knows 38 crop leaves; otherwise use the seeded plan for the symptoms.
+        // Problems the photo model can't see (watering, cold, sun, root rot) come from symptoms and notes.
         if modelIsSure == false, let issue = SymptomDiagnosis.issue(symptoms: symptoms, notes: trimmedNotes) {
             return symptomDiagnosis(issue, plant: resolved, notes: trimmedNotes)
         }
@@ -153,7 +176,7 @@ extension PlantDetectionService {
                 isUnsure: true
             )
         }
-        // No trusted disease reading (the leaf model only covers 38 crops): don't invent one.
+        // No trusted disease reading: don't invent one.
         guard result.diseaseLabel != nil, Double(result.confidence) >= Theme.confidenceThreshold else {
             return Diagnosis(
                 plantName: resolved,
@@ -226,16 +249,14 @@ extension PlantDetectionService {
 
     private func classify(
         _ cgImage: CGImage,
-        using model: VNCoreMLModel?,
-        pickPlant: Bool
+        using model: VNCoreMLModel?
     ) -> Scored? {
         guard let model else { return nil }
         let request = VNCoreMLRequest(model: model)
         request.imageCropAndScaleOption = .centerCrop
         let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
         guard (try? handler.perform([request])) != nil else { return nil }
-        let ranked = Self.softmax((request.results as? [VNClassificationObservation]) ?? [])
-        return pickPlant ? Self.chosenPlant(from: ranked) : ranked.first
+        return Self.softmax((request.results as? [VNClassificationObservation]) ?? []).first
     }
 
     struct Scored {
@@ -243,9 +264,15 @@ extension PlantDetectionService {
         var confidence: Float
     }
 
-    /// The bundled model outputs raw logits (e.g. 10.3), not probabilities; normalise to 0...1.
+    /// The bundled PyTorch model outputs raw logits (e.g. 10.3); Create ML models already output
+    /// probabilities. Normalise logits to 0...1 and leave probabilities alone.
     static func softmax(_ observations: [VNClassificationObservation]) -> [Scored] {
         guard let top = observations.map(\.confidence).max() else { return [] }
+        let sum = observations.map(\.confidence).reduce(0, +)
+        if top <= 1, abs(sum - 1) < 0.01 {
+            return observations.map { Scored(identifier: $0.identifier, confidence: $0.confidence) }
+                .sorted { $0.confidence > $1.confidence }
+        }
         let weights = observations.map { exp($0.confidence - top) }
         let total = weights.reduce(0, +)
         return zip(observations, weights)
@@ -253,36 +280,8 @@ extension PlantDetectionService {
             .sorted { $0.confidence > $1.confidence }
     }
 
-    private static func chosenPlant(from ranked: [Scored]) -> Scored? {
-        let named = ranked.filter { obs in
-            let lbl = prettyLabel(obs.identifier)
-            return lbl.lowercased() != "not plant"
-                && CareGardenPlantMatcher.isGenericName(lbl) == false
-        }
-        return named.first
-            ?? ranked.first { prettyLabel($0.identifier).lowercased() != "not plant" }
-            ?? ranked.first
-    }
-
-    private static func speciesLabel(plantLabel: String, host: String?) -> String {
-        if let fromLib = PlantDetectionLibrary.displayName(from: plantLabel)
-            ?? host.flatMap({ PlantDetectionLibrary.displayName(from: $0) }) {
-            return fromLib
-        }
-        if let species = PlantIdentityAliases.canonicalName(from: plantLabel)
-            ?? PlantIdentityAliases.canonicalName(from: host ?? "") {
-            return species
-        }
-        if let host, CareGardenPlantMatcher.isGenericName(host) == false {
-            return host
-        }
-        let stripped = prettyLabel(plantLabel.components(separatedBy: "___").first ?? plantLabel)
-        return CareGardenPlantMatcher.isGenericName(stripped) ? "" : stripped
-    }
-
     private static func hostName(from identifier: String?) -> String? {
-        guard let identifier, identifier.isEmpty == false else { return nil }
-        if let hinted = DiseaseDetectionLibrary.hostHint(from: identifier) { return hinted }
+        guard let identifier, identifier.contains("___") else { return nil }
         let host = identifier.components(separatedBy: "___").first ?? identifier
         let cleaned = prettyLabel(host)
         let banned: Set<String> = ["", "plant", "unknown", "not plant"]

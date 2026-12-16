@@ -28,12 +28,11 @@ extension PlantDetectionService {
 
     private func detectedPlant(from result: DetectionResult, image: UIImage) -> DetectedPlant {
         let label = cleaned(result.label)
-        let resolved = PlantDetectionLibrary.displayName(from: label) ?? label
-        let scientific = PlantDetectionLibrary.scientificName(from: label) ?? ""
+        let resolved = HomePlant.named(label)?.name ?? label
         return DetectedPlant(
             image: image,
             label: CareGardenPlantMatcher.isGenericName(resolved) ? "" : resolved,
-            scientificName: scientific,
+            scientificName: "",
             confidence: result.confidence,
             isPlant: true,
             source: Self.onDeviceSource,

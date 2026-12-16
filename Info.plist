@@ -2,25 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>API_BASE_URL</key>
-	<string>http://Arnavs-Macbook-Pro-3.local:8000</string>
 	<key>DOCTOR_API_URL</key>
 	<string>http://Arnavs-Macbook-Pro-3.local:8000</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-	</dict>
-	<key>NSBonjourServices</key>
-	<array>
-		<string>_http._tcp.</string>
-	</array>
-	<key>SUPABASE_ANON_KEY</key>
-	<string>YOUR_ANON_KEY</string>
-	<key>SUPABASE_URL</key>
-	<string>https://YOUR_PROJECT.supabase.co</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

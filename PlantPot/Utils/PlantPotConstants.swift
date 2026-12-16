@@ -23,18 +23,6 @@ enum PlantPotConstants {
         url("https://support.apple.com/")
     }
 
-    static var apiBaseURL: URL {
-        PlantPotConfig.apiBaseURL
-    }
-
-    static var supabaseURL: URL {
-        PlantPotConfig.supabaseURL
-    }
-
-    static var supabaseAnonKey: String {
-        PlantPotConfig.supabaseAnonKey
-    }
-
     private static func url(_ raw: String) -> URL {
         if let parsed = URL(string: raw) {
             return parsed

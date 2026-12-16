@@ -33,20 +33,7 @@ final class DoctorViewModel {
         recentError = nil
         gardenPlants = store.plants
         recent = RecentDiagnosesStore.load()
-        do {
-            let token = await store.supabase.currentToken()
-            let remote = try await store.doctorService.history(token: token)
-            if remote.isEmpty == false {
-                recent = RecentDiagnosesStore.merge(remote.map { $0.asSummary() }, onto: recent)
-                RecentDiagnosesStore.save(recent)
-            }
-            isLoadingRecent = false
-        } catch {
-            isLoadingRecent = false
-            if recent.isEmpty {
-                recentError = "Your diagnoses could not be loaded."
-            }
-        }
+        isLoadingRecent = false
     }
 
     func openCamera(router: AppRouter, isRetake: Bool = false) {
@@ -72,11 +59,10 @@ final class DoctorViewModel {
         phase = .idle
     }
 
-    /// Names the plant (online first, on-device fallback) and opens the detected screen.
+    /// Names the plant on the device and opens the detected screen.
     /// Returns an error message instead when the photo is not a plant.
     @MainActor
     func usePhoto(_ data: Data, store: AppStore, router: AppRouter) async -> String? {
-        // Instant on-device gate first, so selfies and mugs never hit the network.
         guard let image = UIImage(data: data), store.detector.detect(in: image).isPlant else {
             return Self.notPlantMessage
         }
@@ -84,13 +70,7 @@ final class DoctorViewModel {
         gardenPlants = store.plants
         candidates = []
         applyLocalDetection(store: store)
-        if let online = await identifyOnline(data, store: store) {
-            if online.isPlant == false {
-                photoData = nil
-                return Self.notPlantMessage
-            }
-            applyOnline(online)
-        }
+        offerCandidates(store.detector.identify(in: image))
         resolveGardenLink(store: store)
         phase = .detected
         router.setDoctor([.detected])
@@ -100,30 +80,17 @@ final class DoctorViewModel {
 
     static let notPlantMessage = "That doesn't look like a plant. Point the camera at a plant or leaf and try again."
 
-    /// nil when the backend or both providers are unavailable, so the on-device result stands.
-    private func identifyOnline(_ data: Data, store: AppStore) async -> IdentifyResponse? {
-        let token = await store.supabase.currentToken()
-        guard let response = try? await store.doctorService.identifySpecies(image: data, token: token),
-              response.isPlant != nil || response.hits.isEmpty == false else {
-            return nil
-        }
-        return response
-    }
-
-    private func applyOnline(_ response: IdentifyResponse) {
-        let hits = response.hits.filter { $0.commonName.isEmpty == false }
-        guard let top = hits.first else {
+    /// Not sure enough to auto-name: the user picks from the top three seeded plants.
+    private func offerCandidates(_ hits: [IdentifyHit]) {
+        guard liveHint == nil, let top = hits.first, top.confidence < Self.autoNameConfidence, hits.count > 1 else {
             return
         }
-        if response.band == "high", response.abstain != true {
-            pickCandidate(top)
-        } else {
-            // Not sure enough to auto-name: the user picks from the top three.
-            detectedName = ""
-            detectedConfidence = 0
-            candidates = Array(hits.prefix(3))
-        }
+        detectedName = ""
+        detectedConfidence = 0
+        candidates = hits
     }
+
+    private static let autoNameConfidence = 0.6
 
     /// nil = "None of these".
     func pickCandidate(_ hit: IdentifyHit?) {

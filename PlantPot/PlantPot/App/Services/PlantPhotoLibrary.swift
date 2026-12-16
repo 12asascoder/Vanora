@@ -1,7 +1,7 @@
 import UIKit
 
 /// Real plant photographs bundled in `Assets.xcassets/PlantPhotos`, matched by plant name.
-/// Built by `scripts/plant_images/bundle_plant_photos.py`; credits live in `plant_photo_credits.json`.
+/// Real photographs (Wikimedia Commons, iNaturalist); author and licence for each live in `plant_photo_credits.json`.
 enum PlantPhotoLibrary {
     private struct Credit: Decodable {
         let file: String
@@ -28,7 +28,8 @@ enum PlantPhotoLibrary {
     /// One line per photo, as its licence requires: subject, photographer, licence, source file.
     static var creditLines: [String] {
         (credits?.photos.values.map { credit in
-            "\(credit.article) — \(credit.author), \(credit.license), Wikimedia Commons (\(credit.file))"
+            let source = credit.file.hasPrefix("iNaturalist") ? credit.file : "Wikimedia Commons (\(credit.file))"
+            return "\(credit.article) — \(credit.author), \(credit.license), \(source)"
         } ?? []).sorted()
     }
 

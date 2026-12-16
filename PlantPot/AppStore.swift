@@ -18,23 +18,16 @@ final class AppStore {
     )
 
     let plantsService: PlantsServing
-    let doctorService: DoctorService
     let detector: PlantDetectionService
     let speech: SpeechNoteService
-    let supabase: SupabaseManager
-    let networkMonitor: NetworkMonitor
 
     init(
         inMemory: Bool = false,
-        plantsService: PlantsServing = MockPlantsService(),
-        networkMonitor: NetworkMonitor = .shared
+        plantsService: PlantsServing = MockPlantsService()
     ) {
         self.plantsService = plantsService
-        self.networkMonitor = networkMonitor
-        doctorService = DoctorService()
         detector = PlantDetectionService()
         speech = SpeechNoteService()
-        supabase = SupabaseManager()
         catalog = plantsService.catalog()
         if inMemory {
             plants = plantsService.loadGarden()

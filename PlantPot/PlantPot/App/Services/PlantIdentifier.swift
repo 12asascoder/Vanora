@@ -1,4 +1,3 @@
-import CoreImage
 import UIKit
 
 /// One possible identification for a photo.
@@ -18,43 +17,43 @@ protocol PlantIdentifying: Sendable {
     func identify(_ image: UIImage?) async -> [PlantMatch]
 }
 
-/// Stand-in identifier used until a real model is connected.
-///
-/// It rejects photos that are too dark or too flat to read, and otherwise returns the
-/// demo matches from the designs, so the whole flow can be tried end to end.
-struct DemoPlantIdentifier: PlantIdentifying {
+/// Names a plant from a photo with the on-device Core ML `HomePlantClassifier` model.
+struct OnDevicePlantIdentifier: PlantIdentifying {
     func identify(_ image: UIImage?) async -> [PlantMatch] {
-        try? await Task.sleep(for: .milliseconds(1400))
-        let ids = [("money", 94), ("philodendron", 74), ("arrowhead", 68)]
-        let matches = ids.compactMap { pair in
-            PlantCatalog.plant(pair.0).map { PlantMatch(plant: $0, confidence: pair.1) }
+        guard let image else { return [] }
+        return PlantDetectionService().identify(in: image).map { hit in
+            PlantMatch(plant: Self.catalogPlant(named: hit.commonName),
+                       confidence: Int((min(max(hit.confidence, 0), 1) * 100).rounded()))
         }
-        if !matches.isEmpty {
-            return matches
-        }
-        return PlantCatalog.all.prefix(3).map { PlantMatch(plant: $0, confidence: 90) }
     }
 
-    /// Average brightness from 0 (black) to 1 (white).
-    private static func brightness(of image: UIImage) -> Double {
-        guard let input = CIImage(image: image) else {
-            return 1
+    /// Closest garden illustration for seeded plants outside the hand-made catalogue.
+    private static let artByKeyword: [(keyword: String, kind: GardenPlantKind)] = [
+        ("snake", .snakePlant), ("dracaena", .snakePlant), ("zz", .snakePlant), ("pothos", .moneyPlant),
+        ("philodendron", .moneyPlant), ("monstera", .moneyPlant), ("ivy", .moneyPlant), ("hoya", .moneyPlant),
+        ("basil", .tulsi), ("tulsi", .tulsi), ("mint", .tulsi), ("tomato", .tomato), ("pepper", .tomato),
+        ("aloe", .aloeVera), ("cactus", .aloeVera), ("jade", .aloeVera), ("echeveria", .aloeVera),
+        ("haworthia", .aloeVera), ("sedum", .aloeVera), ("fern", .fern), ("lily", .peaceLily)
+    ]
+
+    static func catalogPlant(named name: String) -> CatalogPlant {
+        let known = PlantCatalog.search(name)
+        if let plant = known.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+            return plant
         }
-        let filter = CIFilter(name: "CIAreaAverage")
-        filter?.setValue(input, forKey: kCIInputImageKey)
-        filter?.setValue(CIVector(cgRect: input.extent), forKey: kCIInputExtentKey)
-        guard let output = filter?.outputImage else {
-            return 1
-        }
-        var pixel = [UInt8](repeating: 0, count: 4)
-        CIContext().render(
-            output,
-            toBitmap: &pixel,
-            rowBytes: 4,
-            bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
-            format: .RGBA8,
-            colorSpace: nil
+        let seed = HomePlant.named(name)
+        let text = ([name] + (seed?.aliases ?? [])).joined(separator: " ").lowercased()
+        return CatalogPlant(
+            id: "home-" + HomePlant.normalized(name).replacingOccurrences(of: " ", with: "-"),
+            kind: artByKeyword.first { text.contains($0.keyword) }?.kind ?? .peaceLily,
+            name: seed?.name ?? name,
+            reason: "Identified from your photo",
+            careTags: seed.map { [$0.light.rawValue, $0.water.rawValue] } ?? ["Identified from your photo"],
+            difficulty: "Identified",
+            baseFit: 70,
+            goals: [],
+            spaces: [.indoor, .balcony],
+            isSuggested: false
         )
-        return (Double(pixel[0]) + Double(pixel[1]) + Double(pixel[2])) / (3 * 255)
     }
 }

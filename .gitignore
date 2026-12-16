@@ -1,8 +1,5 @@
-backend/data
-backend/.env
-backend/.venv/
-__pycache__/
+.build/
 .DS_Store
-*.pyc
 *.xcuserstate
-Sprouts.xcodeproj/project.xcworkspace/xcuserdata/
+xcuserdata/
+Training/Data/**/*.jpg

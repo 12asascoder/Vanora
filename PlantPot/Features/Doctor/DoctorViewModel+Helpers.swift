@@ -84,11 +84,10 @@ extension DoctorViewModel {
     }
 
     func diagnoseFailureMessage(_ error: Error) -> String {
-        if AppErrorMapper.isCancellation(error) {
+        if error is CancellationError {
             return ""
         }
-        let mapped = AppErrorMapper.map(error, isOnline: NetworkMonitor.shared.isOnline) ?? .unknown
-        return mapped.userMessage
+        return "Something went wrong while checking the photo. Please try again."
     }
 
     func rememberDiagnosis(_ diagnosis: Diagnosis) {

@@ -82,12 +82,6 @@ struct PlantCandidatePicker: View {
                 Text(hit.commonName.prefix(1).uppercased() + hit.commonName.dropFirst())
                     .font(PlantPotChrome.heading(15))
                     .foregroundColor(PlantPotChrome.ink)
-                if hit.scientificName.isEmpty == false, hit.scientificName != hit.commonName {
-                    Text(hit.scientificName)
-                        .font(PlantPotChrome.caption(12))
-                        .italic()
-                        .foregroundColor(PlantPotChrome.muted)
-                }
             }
             Spacer()
             Text("\(Int((min(max(hit.confidence, 0), 1) * 100).rounded()))%")

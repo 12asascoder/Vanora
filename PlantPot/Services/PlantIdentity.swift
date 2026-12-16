@@ -11,20 +11,11 @@ struct DetectedPlant {
     var diseaseLabel: String = ""
 }
 
-struct IdentifyHit: Hashable, Decodable {
+/// One on-device guess for the plant in a photo, by common name.
+struct IdentifyHit: Hashable {
     var commonName: String
-    var scientificName: String
     var confidence: Double
     var source: String
-    var lookalikeRisk: Bool?
-}
-
-struct IdentifyResponse: Decodable {
-    var hits: [IdentifyHit]
-    var source: String
-    var band: String?
-    var abstain: Bool?
-    var isPlant: Bool?
 }
 
 enum PlantIdentityAliases {

@@ -161,7 +161,7 @@ Plant logo pulses for **900 ms**, then fades into welcome or the tabs.
 ### Welcome
 - Logo + **Plant Habor**
 - Subtitle: “Welcome back to your indoor jungle & pocket garden companion”
-- **Continue with Apple** (Sign in with Apple; nonce hashed; optional Supabase session)
+- **Continue with Apple** (Sign in with Apple; nonce hashed)
 - **Skip for now**
 - Legal: “By continuing, you agree to Plant Habor’s **Terms of Service** and **Privacy Policy**”
 
@@ -215,7 +215,7 @@ Matching uses the catalog (purposes × spaces × indoor/outdoor). Snake Plant is
    - Outdoor: Balcony, Terrace, Backyard, Garden
    - **Choose My Own Location**
 
-Identify on this path is **on-device Core ML**, not PlantNet. Failures:
+Identify on this path is **on-device Core ML** (`HomePlantClassifier`, labels are common names of 443 seeded home plants). Failures:
 - “We could not find a plant…”
 - “We could not name that plant…”
 - “We could not open that photo…”
@@ -271,7 +271,7 @@ Empty garden: “Your garden is empty” / “Tap + to onboard a plant you alrea
 
 Completing water sets `lastWatered` and can flip status from Attention → Healthy.
 
-Home talks to the backend task engine: generate today’s list, complete, snooze, move, set light. Snapshot cached locally.
+Today’s list is built on the device from local weather (Open-Meteo) and cached locally.
 
 ---
 
@@ -324,7 +324,7 @@ Same flow as onboarding’s Onboard Plants: photo or gallery or manual name → 
 
 ## 11. Doctor tab (Plant Diagnosis)
 
-This is the product’s signature feature. Website should say: **the photo is classified on the iPhone**. The phone does not need the internet to name a disease. Recovery history can still sync if the backend is up.
+This is the product’s signature feature. Website should say: **the photo is classified on the iPhone**. The phone does not need the internet to name a disease.
 
 ### Hub — Plant Diagnosis
 Card: **Upload or Take Photo** / “Snap leaves, stems, or soil for AI diagnosis”
@@ -394,26 +394,19 @@ If the plan-started celebration screen is shown: “Recovery plan started”, da
 
 ## 12. What Plant Doctor can name
 
-The on-device classifier is a **38-class PlantVillage** network (MobileNetV3 Small, 224×224, temperature-scaled). Labels are `Host___Disease`. Website copy should be honest: it was trained on **lab leaf photos**, not messy phone photos of a whole room. If it is unsure, it says so.
+The on-device classifier `PlantDiseaseClassifier` is trained with Create ML (Swift, `Training/main.swift`) on 3,300 real photos. Its 34 labels are the names in `DiseaseGuide`, and each opens that problem's own day-by-day steps. Held-out accuracy is **74.5%**; below 60% confidence the app says it is unsure rather than guess.
 
-### Classes (38)
+### Classes the photo model names (34)
 
-**Apple** — Apple scab, Black rot, Cedar apple rust, healthy  
-**Blueberry** — healthy  
-**Cherry (including sour)** — Powdery mildew, healthy  
-**Corn (maize)** — Cercospora leaf spot / Gray leaf spot, Common rust, Northern leaf blight, healthy  
-**Grape** — Black rot, Esca (Black Measles), Leaf blight (Isariopsis leaf spot), healthy  
-**Orange** — Huanglongbing (Citrus greening)  
-**Peach** — Bacterial spot, healthy  
-**Pepper, bell** — Bacterial spot, healthy  
-**Potato** — Early blight, Late blight, healthy  
-**Raspberry** — healthy  
-**Soybean** — healthy  
-**Squash** — Powdery mildew  
-**Strawberry** — Leaf scorch, healthy  
-**Tomato** — Bacterial spot, Early blight, Late blight, Leaf Mold, Septoria leaf spot, Two-spotted spider mite, Target spot, Yellow leaf curl virus, Mosaic virus, healthy  
+**Fungal / water mould** — Early blight, Late blight, Septoria leaf spot, Target spot, Leaf mold, Powdery mildew, Downy mildew, Rust, Common rust, Northern leaf blight, Gray leaf spot, Apple scab, Black rot, Cedar apple rust, Black measles, Isariopsis leaf spot, Leaf scorch, Leaf spot, Grey mould, Sooty mold  
+**Bacterial / viral** — Bacterial spot, Citrus greening, Mosaic virus, Yellow leaf curl virus  
+**Pests** — Spider mites, Aphids, Mealybugs, Scale insects, Whiteflies, Thrips, Fungus gnats, Caterpillars, Leaf miners  
+**Healthy**
 
-Holdout (lab) accuracy on the trained checkpoint: top-1 **98.3%**, top-3 **99.9%**. That number must **not** be advertised as real-world phone accuracy.
+Photos: PlantVillage (CC BY-SA 3.0), iNaturalist research-grade observations (CC BY / BY-SA / CC0) and Wikimedia Commons; per-photo credits in `Training/Data/Diseases/credits.json`.
+
+### Named from symptoms and notes only
+Root rot, Bacterial wilt, Overwatering stress, Underwatering stress, Sunburn, Nutrient deficiency and Cold damage have their own steps too, but there are not enough good real photos to train on, so they come from the symptom chips (Mushy stem, Yellow leaves, Wilting…) and typed or spoken notes. Add photos to `Training/Data/Diseases/<name>/` (15 or more) and retrain to teach the photo model.
 
 ### Plain-language disease blurbs (shown on the result)
 
@@ -463,10 +456,8 @@ Generic banned labels (plant, unknown, not plant, houseplant, this plant, new pl
 Crop hosts (grape, apple, tomato, …) are treated as **field crops**, not houseplants, so a tomato-leaf disease does not rename your Money Plant.
 
 ### Two bundled models
-- `PlantDetector.mlmodel` — plant vs not-plant / name hint. Threshold **0.45**.
-- `PlantDiseaseClassifier.mlmodel` — 38 disease classes. Threshold **0.60**.
-
-Today both files are **the same trained 38-class network** exported twice, so detector and classifier stay in correspondence. Source on the result: **On-device PlantDetector** / **On-device PlantDiseaseClassifier**.
+- `HomePlantClassifier.mlmodel` — names 443 home plants by common name (one reference photo each; a first pass). Apple's Vision classifier first rejects photos that are not plants.
+- `PlantDiseaseClassifier.mlmodel` — 34 problems from `DiseaseGuide`. Threshold **0.60**.
 
 ---
 
@@ -666,11 +657,7 @@ Weather for tasks: Open-Meteo 7-day forecast.
 - Weather cache, today’s-care cache
 
 ### What can leave the phone
-- Today’s task generate/complete (Plant Doctor API)
-- Optional diagnosis history fetch
-- Optional PlantNet identify (only if a PlantNet key is configured on the server)
-- Optional Sign in with Apple → Supabase
-- Open-Meteo weather (no API key)
+- Open-Meteo weather (no API key). Nothing else: identification, diagnosis and recovery plans run on the device.
 - Location (when allowed) to tailor weather and plant matches
 
 ### Permission strings (use on a Privacy page)
@@ -683,46 +670,11 @@ Weather for tasks: Open-Meteo 7-day forecast.
 | Location when in use | Tailor plant recommendations and local weather care tips. |
 | Microphone | Add a voice note when describing plant symptoms. |
 | Speech recognition | Convert that voice note into text. |
-| Local network | Reach Plant Doctor on your Mac during development. |
 | Notifications | Watering, fertilising, and general plant-care reminders, plus new Home tasks. |
 
 Privacy manifest: **no tracking**. UserDefaults, file timestamp, and disk-space APIs are declared. Collected data types list is empty.
 
-Anonymous mode: **Skip for now** still completes onboarding. Doctor API accepts anonymous calls when `ALLOW_ANONYMOUS=true`.
-
----
-
-## 18. Companion backend (Plant Pot Doctor API 1.1.0)
-
-Run with `uvicorn app.main:app` on port **8000**. Docs at `/docs`.
-
-The iOS **simulator** always uses `http://127.0.0.1:8000`. A **physical iPhone** uses `API_BASE_URL` in Info.plist (LAN IP, e.g. `http://10.9.73.103:8000`).
-
-### Public routes a website might mention
-
-| Method | Path | Role |
-| --- | --- | --- |
-| GET | `/` | `{ service: plantpot-doctor }` |
-| GET | `/health` | Model loaded, 38 classes |
-| POST | `/v1/doctor/detect` | Photo → species + box |
-| POST | `/v1/doctor/diagnose` | Photo + notes → issue, steps |
-| POST | `/v1/doctor/recovery` | Start a  plan from a diagnosis |
-| GET | `/v1/doctor/recovery/{id}` | |
-| POST | `/v1/doctor/recovery/{id}/checkin` | Follow-up photo |
-| GET | `/v1/doctor/history` | |
-| POST | `/v1/plants/identify` | Optional Pl@ntNet |
-| POST | `/tasks/generate` | Build today’s care |
-| GET | `/tasks/today` | |
-| POST | `/tasks/{id}/complete` | |
-| POST | `/tasks/{id}/snooze` | |
-| POST | `/plants/{id}/move` | |
-| POST | `/spaces/{id}/light` | |
-
-Server diagnose uses the same 38-class `disease.pt` (threshold 0.60). Sourced cure steps come from extension factsheets (TNAU, NC State, University of Kentucky, USDA/NIFA, Crop Protection Network) and are only attached when a row has a **licence and source URL**.
-
-Protocol length examples: powdery mildew 7 days, black rot 14, esca 21, citrus greening 30.
-
-The live iOS camera path **does not wait** for these server routes. They exist for history, tasks, and a future signed-in cloud.
+Anonymous mode: **Skip for now** still completes onboarding.
 
 ---
 
@@ -749,13 +701,13 @@ Use this as the sitemap. Every page below has enough content in this file to fil
 1. **Home** — pitch, lime hero, three pillars, App Store CTA, mascot.
 2. **Daily Care** — streak, weather, water / move / feed / rotate, soil check.
 3. **Garden** — rooms, Healthy / Attention, plant detail, add-plant, catalog.
-4. **Plant Doctor** — on-device 38-class model, camera flow, recovery, honesty about lab vs phone photos.
+4. **Plant Doctor** — on-device plant and disease models, camera flow, recovery, honesty about lab vs phone photos.
 5. **Organic Fertilizer** — ingredients, four explore recipes, custom blend, batches.
 6. **Plants** — the nine catalog plants with summaries and tags.
-7. **How it works** — onboarding paths (Set Plants vs Onboard Plants), on-device vs API.
+7. **How it works** — onboarding paths (Set Plants vs Onboard Plants), all on-device.
 8. **Privacy** — permissions table, no tracking, what stays on device.
 9. **Download / Get started** — iOS 27, Sign in with Apple or skip.
-10. **For developers / docs** — link to `README.md` (backend start, Core ML export). Optional `/docs` screenshot of the API.
+10. **For developers / docs** — link to `README.md` (Create ML training in Swift).
 
 ### Screenshot shot list
 Welcome · Features carousel (3) · Location · Proceed choice · Recommended plants · Onboard camera · Home with streak + daily care · Garden list · Plant detail · Doctor hub · Camera · Detected · Diagnosis result · Recovery plan · Fertiliser hub · Ingredient picker · Recipe carousel · Profile.
@@ -767,12 +719,10 @@ Welcome · Features carousel (3) · Location · Proceed choice · Recommended pl
 | Layer | Stack |
 | --- | --- |
 | App | SwiftUI, Swift 6, SwiftData, Vision + Core ML |
-| Auth | Sign in with Apple, optional Supabase JWT |
-| On-device ML | PlantDetector + PlantDiseaseClassifier (PlantVillage MobileNetV3 Small, 38 classes) |
-| Tasks API | FastAPI **Plant Pot Doctor API 1.1.0**, PyTorch `disease.pt` |
+| Auth | Sign in with Apple |
+| On-device ML | HomePlantClassifier (Create ML, 443 home plants) + PlantDiseaseClassifier (Create ML, 34 problems) |
+| Language | Swift only (app and Create ML trainer) |
 | Weather | Open-Meteo |
-| Optional ID | Pl@ntNet |
-| Optional DB | Supabase Postgres (`001_init.sql`, `002_task_engine.sql`) |
 | Training data | PlantVillage color subset, CC BY-SA 3.0 |
 
 ---
@@ -780,16 +730,15 @@ Welcome · Features carousel (3) · Location · Proceed choice · Recommended pl
 ## 22. Honest limitations (do not hide these on the site)
 
 - Disease net was trained on **plain-background lab leaves**, not a cluttered room. Unsure results are a feature.
-- Both Core ML files currently share the **same 38-class disease weights**; houseplant names also come from aliases and the catalog, not a separate species net (`species.pt` is not in the app).
-- iOS camera diagnose is **local**; server recovery/history is optional and in-memory unless Supabase is configured.
+- The plant model trains on **one reference photo per plant** until more are added to `Training/Data/Plants`, so it is a first pass, not a field-grade identifier.
+- Everything is **local**; there is no cloud history.
 - Fertiliser **Active Batches** are local; they are cleared when the fertiliser store launches in the current build.
 - Settings “Weekly garden digest” is UI only.
 - Terms / Privacy in the app currently open Apple’s pages, not Plant Habor-specific legal.
 - Default profile placeholders **Rajni** / **rajni@example.com** appear only if name/email were never set — the website should not treat those as a real user.
-- `api.main` is a **legacy** doctor server on the same port; the live app expects `app.main`.
 
 ---
 
 ## 23. Product one-paragraph (ready to paste)
 
-Plant Habor is an iOS garden companion for indoor jungles, balconies, and terraces. It learns your name and rooms, recommends plants for air quality, food, décor, or flowers, and builds a daily care list from local weather — water, move, feed, or give a quarter turn. Point Plant Doctor at a leaf and the iPhone classifies it on-device against 38 PlantVillage diseases, then walks a recovery week with Better / Same / Worse check-ins. In Fertiliser, banana peels, eggshells, tea leaves, and dry leaves become guided organic recipes and custom kitchen blends. Sign in with Apple or skip; your garden lives on the device, with an optional Plant Doctor API for today’s tasks.
+Plant Habor is an iOS garden companion for indoor jungles, balconies, and terraces. It learns your name and rooms, recommends plants for air quality, food, décor, or flowers, and builds a daily care list from local weather — water, move, feed, or give a quarter turn. Point Plant Doctor at a leaf and the iPhone classifies it on-device against 34 diseases and pests, then walks a recovery week with Better / Same / Worse check-ins. In Fertiliser, banana peels, eggshells, tea leaves, and dry leaves become guided organic recipes and custom kitchen blends. Sign in with Apple or skip; your garden lives on the device.
