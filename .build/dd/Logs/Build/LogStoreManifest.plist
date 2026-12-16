@@ -6,7 +6,7 @@
 	<integer>13</integer>
 	<key>logs</key>
 	<dict>
-		<key>0053874D-2FCB-44FD-BB81-48E499D61C9F</key>
+		<key>21E7BFF7-57BB-4E97-9735-C1861FB48F74</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -15,49 +15,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>0053874D-2FCB-44FD-BB81-48E499D61C9F.xcactivitylog</string>
-			<key>hasPrimaryLog</key>
-			<true/>
-			<key>primaryObservable</key>
-			<dict>
-				<key>highLevelStatus</key>
-				<string>W</string>
-				<key>totalNumberOfAnalyzerIssues</key>
-				<integer>0</integer>
-				<key>totalNumberOfErrors</key>
-				<integer>0</integer>
-				<key>totalNumberOfTestFailures</key>
-				<integer>0</integer>
-				<key>totalNumberOfWarnings</key>
-				<integer>12</integer>
-			</dict>
-			<key>schemeIdentifier-containerName</key>
-			<string>PlantPot project</string>
-			<key>schemeIdentifier-schemeName</key>
-			<string>PlantPot</string>
-			<key>schemeIdentifier-sharedScheme</key>
-			<integer>1</integer>
-			<key>signature</key>
-			<string>Building project PlantPot with scheme PlantPot</string>
-			<key>timeStartedRecording</key>
-			<real>819098611.63814604</real>
-			<key>timeStoppedRecording</key>
-			<real>819098645.24984097</real>
-			<key>title</key>
-			<string>Building project PlantPot with scheme PlantPot</string>
-			<key>uniqueIdentifier</key>
-			<string>0053874D-2FCB-44FD-BB81-48E499D61C9F</string>
-		</dict>
-		<key>A95C2364-66B5-40E5-B1CF-B535AA930545</key>
-		<dict>
-			<key>className</key>
-			<string>IDECommandLineBuildLog</string>
-			<key>documentTypeString</key>
-			<string>&lt;nil&gt;</string>
-			<key>domainType</key>
-			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
-			<key>fileName</key>
-			<string>A95C2364-66B5-40E5-B1CF-B535AA930545.xcactivitylog</string>
+			<string>21E7BFF7-57BB-4E97-9735-C1861FB48F74.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -71,7 +29,7 @@
 				<key>totalNumberOfTestFailures</key>
 				<integer>0</integer>
 				<key>totalNumberOfWarnings</key>
-				<integer>10</integer>
+				<integer>0</integer>
 			</dict>
 			<key>schemeIdentifier-containerName</key>
 			<string>PlantPot project</string>
@@ -82,13 +40,223 @@
 			<key>signature</key>
 			<string>Building project PlantPot with scheme PlantPot</string>
 			<key>timeStartedRecording</key>
-			<real>819098604.85838997</real>
+			<real>819102236.04946005</real>
 			<key>timeStoppedRecording</key>
-			<real>819098605.900383</real>
+			<real>819102240.22012901</real>
 			<key>title</key>
 			<string>Building project PlantPot with scheme PlantPot</string>
 			<key>uniqueIdentifier</key>
-			<string>A95C2364-66B5-40E5-B1CF-B535AA930545</string>
+			<string>21E7BFF7-57BB-4E97-9735-C1861FB48F74</string>
+		</dict>
+		<key>22770E94-A92A-4B94-9065-DC4D6E640016</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>22770E94-A92A-4B94-9065-DC4D6E640016.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>E</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>2</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>PlantPot project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>PlantPot</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>timeStartedRecording</key>
+			<real>819102279.21472096</real>
+			<key>timeStoppedRecording</key>
+			<real>819102280.55658495</real>
+			<key>title</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>uniqueIdentifier</key>
+			<string>22770E94-A92A-4B94-9065-DC4D6E640016</string>
+		</dict>
+		<key>58430B9C-8916-462C-8EEF-E372F7D3E9BF</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>58430B9C-8916-462C-8EEF-E372F7D3E9BF.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>E</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>2</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>PlantPot project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>PlantPot</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>timeStartedRecording</key>
+			<real>819102265.60585403</real>
+			<key>timeStoppedRecording</key>
+			<real>819102270.50051498</real>
+			<key>title</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>uniqueIdentifier</key>
+			<string>58430B9C-8916-462C-8EEF-E372F7D3E9BF</string>
+		</dict>
+		<key>8363C7CE-565D-42AB-8368-051EF0186AF1</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>8363C7CE-565D-42AB-8368-051EF0186AF1.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>E</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>2</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>PlantPot project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>PlantPot</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>timeStartedRecording</key>
+			<real>819102250.25002801</real>
+			<key>timeStoppedRecording</key>
+			<real>819102253.24061</real>
+			<key>title</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>uniqueIdentifier</key>
+			<string>8363C7CE-565D-42AB-8368-051EF0186AF1</string>
+		</dict>
+		<key>C42BFA71-67FA-4228-905E-BD946FE82517</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>C42BFA71-67FA-4228-905E-BD946FE82517.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>E</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>2</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>PlantPot project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>PlantPot</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>timeStartedRecording</key>
+			<real>819102289.62466002</real>
+			<key>timeStoppedRecording</key>
+			<real>819102290.63436794</real>
+			<key>title</key>
+			<string>Building project PlantPot with scheme PlantPot</string>
+			<key>uniqueIdentifier</key>
+			<string>C42BFA71-67FA-4228-905E-BD946FE82517</string>
+		</dict>
+		<key>CA356944-200D-4F3F-893D-6BBF82B6DFDA</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>CA356944-200D-4F3F-893D-6BBF82B6DFDA.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>S</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>PlantPot project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>PlantPot</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Cleaning project PlantPot with scheme PlantPot</string>
+			<key>timeStartedRecording</key>
+			<real>819102249.37973595</real>
+			<key>timeStoppedRecording</key>
+			<real>819102250.14489198</real>
+			<key>title</key>
+			<string>Cleaning project PlantPot with scheme PlantPot</string>
+			<key>uniqueIdentifier</key>
+			<string>CA356944-200D-4F3F-893D-6BBF82B6DFDA</string>
 		</dict>
 	</dict>
 </dict>

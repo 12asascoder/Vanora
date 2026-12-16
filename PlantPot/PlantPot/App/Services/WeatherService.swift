@@ -8,9 +8,12 @@ enum WeatherService {
             URLQueryItem(name: "latitude", value: String(latitude)),
             URLQueryItem(name: "longitude", value: String(longitude)),
             URLQueryItem(name: "current", value: "temperature_2m,weather_code"),
-            URLQueryItem(name: "daily", value: "sunshine_duration,precipitation_probability_max"),
+            URLQueryItem(
+                name: "daily",
+                value: "sunshine_duration,precipitation_probability_max,temperature_2m_min,temperature_2m_max"
+            ),
             URLQueryItem(name: "hourly", value: "weather_code"),
-            URLQueryItem(name: "forecast_days", value: "2"),
+            URLQueryItem(name: "forecast_days", value: "7"),
             URLQueryItem(name: "timezone", value: "auto")
         ]
         guard let url = parts?.url else {
@@ -27,7 +30,9 @@ enum WeatherService {
             sunHours: sunSeconds / 3600,
             rainTomorrow: rainChance >= 50,
             stormTonight: stormTonight(codes: response.hourly.weatherCode),
-            weatherCode: code
+            weatherCode: code,
+            weekLow: response.daily.lows.compactMap { $0 }.min(),
+            weekHigh: response.daily.highs.compactMap { $0 }.max()
         )
     }
 
@@ -62,10 +67,14 @@ private struct OpenMeteoCurrent: Decodable {
 private struct OpenMeteoDaily: Decodable {
     let sunshine: [Double?]
     let rainChance: [Double?]
+    let lows: [Double?]
+    let highs: [Double?]
 
     enum CodingKeys: String, CodingKey {
         case sunshine = "sunshine_duration"
         case rainChance = "precipitation_probability_max"
+        case lows = "temperature_2m_min"
+        case highs = "temperature_2m_max"
     }
 }
 

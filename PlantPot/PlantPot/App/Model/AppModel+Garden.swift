@@ -3,9 +3,9 @@ import Foundation
 // MARK: - Plants and wishlist
 
 extension AppModel {
-    /// Plants the user can add right now, ranked for their goals, spaces and sun.
+    /// Plants the user can add right now, ranked for their goals, spaces, sun and this week's weather.
     var recommendations: [Recommendation] {
-        PlantCatalog.recommendations(goals: goals, spaces: spaces, sun: sun)
+        PlantCatalog.recommendations(goals: goals, spaces: spaces, sun: sun, weather: weather)
     }
 
     /// Where a plant from setup goes when added straight from "Plants for you".

@@ -228,7 +228,7 @@ struct HomeView: View {
             return
         }
         recentlyCompletedTaskIDs.formUnion(pendingIDs)
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+        _ = withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             app.completeAllPendingTasks()
         }
         completions += 1

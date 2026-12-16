@@ -120,6 +120,7 @@ final class AppModel {
         profile.region = place.region
         profile.latitude = place.latitude
         profile.longitude = place.longitude
+        weather = nil  // never show the previous city's numbers under the new name
         save()
         Task {
             await refreshWeather(force: true)
@@ -179,8 +180,9 @@ final class AppModel {
         guard let latitude = profile.latitude, let longitude = profile.longitude else {
             return weather != nil
         }
-        // Re-fetch when the cache is old, or when it lacks a WMO code (needed for garden atmosphere).
-        if !force, let weather, weather.updated.timeIntervalSinceNow > -3600, weather.weatherCode != nil {
+        // Re-fetch when the cache is old, or lacks a WMO code (garden atmosphere) or the week's range (plant fit).
+        if !force, let weather, weather.updated.timeIntervalSinceNow > -3600, weather.weatherCode != nil,
+           weather.weekLow != nil {
             return true
         }
         for attempt in 0..<3 {

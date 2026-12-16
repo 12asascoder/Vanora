@@ -1,5 +1,5 @@
 // Self-check for the on-device lookups. Run from the repository root:
-//   xcrun swiftc Training/Check/main.swift PlantPot/Features/Doctor/DiseaseGuide.swift \
+//   xcrun swiftc Training/Check/main.swift PlantPot/Features/Doctor/DiseaseGuide.swift "PlantPot/Features/Doctor/DiseaseGuide+PestsAndCare.swift" \
 //       PlantPot/Features/Plants/HomePlant.swift "PlantPot/Features/Plants/HomePlants+Seed.swift" \
 //       -o .build/check && .build/check PlantPot/Resources/Models/PlantDiseaseClassifier.mlmodel
 import CoreML

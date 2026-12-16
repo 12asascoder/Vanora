@@ -91,7 +91,6 @@ final class DoctorViewModel {
         candidates = hits
     }
 
-
     /// nil = "None of these".
     func pickCandidate(_ hit: IdentifyHit?) {
         candidates = []

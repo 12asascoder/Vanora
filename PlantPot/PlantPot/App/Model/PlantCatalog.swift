@@ -106,8 +106,12 @@ enum PlantCatalog {
     }
 
     /// Suggestions ranked by goals, spaces and sun.
-    static func recommendations(goals: Set<GrowGoal>, spaces: Set<GrowSpace>, sun: SunAmount) -> [Recommendation] {
-        let profile = RecommendationProfile(goals: goals, spaces: spaces, sun: sun)
+    static func recommendations(
+        goals: Set<GrowGoal>, spaces: Set<GrowSpace>, sun: SunAmount, weather: WeatherSnapshot?
+    ) -> [Recommendation] {
+        let profile = RecommendationProfile(
+            goals: goals, spaces: spaces, sun: sun, weekLowC: weather?.weekLow, weekHighC: weather?.weekHigh
+        )
         return RecommendationEngine.getRecommendations(profile: profile).compactMap { ranked in
             guard let plant = plant(ranked.plant.id) ?? synthesize(from: ranked.plant) else {
                 return nil

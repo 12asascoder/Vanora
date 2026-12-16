@@ -311,6 +311,9 @@ struct WeatherSnapshot: Codable, Equatable, Sendable {
     /// Open-Meteo WMO code for the current hour. Nil on older cached snapshots.
     var weatherCode: Int?
     var updated = Date.now
+    /// Coldest and warmest forecast temperature over the next 7 days (°C). Nil on older cached snapshots.
+    var weekLow: Double?
+    var weekHigh: Double?
 }
 
 // MARK: - Tasks

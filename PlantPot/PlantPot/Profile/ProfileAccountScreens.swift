@@ -14,6 +14,7 @@ struct LocationSpacesView: View {
     @State private var isChangingCity = false
     @State private var cityQuery = ""
     @State private var message: String?
+    @State private var matches: [ResolvedPlace] = []
 
     var body: some View {
         ProfilePage(title: "Location & spaces", path: $path) {
@@ -56,6 +57,19 @@ struct LocationSpacesView: View {
         } message: {
             Text("We use your city for local weather and suggestions.")
         }
+        .confirmationDialog("Which one?", isPresented: hasMatches, titleVisibility: .visible) {
+            ForEach(matches, id: \.self) { place in
+                Button(place.label) {
+                    matches = []
+                    app.setPlace(place)
+                    message = nil
+                }
+            }
+        }
+    }
+
+    private var hasMatches: Binding<Bool> {
+        Binding(get: { matches.count > 1 }, set: { if $0 == false { matches = [] } })
     }
 
     private var cityCard: some View {
@@ -129,9 +143,13 @@ struct LocationSpacesView: View {
         }
         Task { @MainActor in
             do {
-                let place = try await service.place(named: text)
-                app.setPlace(place)
-                message = nil
+                let found = try await service.places(named: text)
+                if found.count == 1, let place = found.first {
+                    app.setPlace(place)
+                    message = nil
+                } else {
+                    matches = found
+                }
             } catch {
                 message = "We couldn’t find “\(text)”."
             }

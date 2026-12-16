@@ -33,7 +33,7 @@ struct RecommendationWeights: Hashable, Codable, Sendable {
     var difficulty: Double
 
     static let `default` = RecommendationWeights(
-        purpose: 0.35, light: 0.25, space: 0.2, climate: 0.1, difficulty: 0.1
+        purpose: 0.3, light: 0.2, space: 0.15, climate: 0.25, difficulty: 0.1
     )
 }
 
@@ -41,7 +41,9 @@ struct RecommendationProfile: Hashable, Sendable {
     var goals: Set<GrowGoal>
     var spaces: Set<GrowSpace>
     var sun: SunAmount
-    var climateZone: String
+    /// This week's forecast low and high for the user's city (Open-Meteo). Nil before the weather loads.
+    var weekLowC: Double?
+    var weekHighC: Double?
     var hasPets: Bool
     var prefersEasy: Bool
     var maxSizeCm: Double?
@@ -51,7 +53,8 @@ struct RecommendationProfile: Hashable, Sendable {
         goals: Set<GrowGoal>,
         spaces: Set<GrowSpace>,
         sun: SunAmount,
-        climateZone: String = "tropical",
+        weekLowC: Double? = nil,
+        weekHighC: Double? = nil,
         hasPets: Bool = false,
         prefersEasy: Bool = false,
         maxSizeCm: Double? = nil,
@@ -60,7 +63,8 @@ struct RecommendationProfile: Hashable, Sendable {
         self.goals = goals
         self.spaces = spaces
         self.sun = sun
-        self.climateZone = climateZone
+        self.weekLowC = weekLowC
+        self.weekHighC = weekHighC
         self.hasPets = hasPets
         self.prefersEasy = prefersEasy || goals.contains(.easy)
         self.maxSizeCm = maxSizeCm
@@ -226,7 +230,7 @@ enum RecommendationEngine {
             let purpose = purposeScore(plant: plant, goals: profile.goals)
             let light = lightScore(plant: plant, hours: profile.sunHours)
             let space = spaceScore(plant: plant, spaces: profile.spaces)
-            let climate = plant.climateZones.contains(profile.climateZone) ? 1.0 : 0.35
+            let climate = temperatureScore(plant: plant, profile: profile)
             let difficulty = difficultyScore(plant: plant, prefersEasy: profile.prefersEasy)
             let total =
                 purpose * weights.purpose
@@ -302,6 +306,27 @@ enum RecommendationEngine {
             return max(0, 1 - (hours - plant.lightMaxHours) / 4)
         }
         return 1
+    }
+
+    /// How well this week's temperatures sit inside the plant's range. Balconies, terraces and
+    /// gardens feel the real forecast; indoor-only gardens stay around 18–28 °C.
+    private static func temperatureScore(plant: PlantRecord, profile: RecommendationProfile) -> Double {
+        let outdoors = profile.spaces.contains { $0 != .indoor }
+        let low: Double
+        let high: Double
+        if outdoors {
+            guard let weekLow = profile.weekLowC, let weekHigh = profile.weekHighC else {
+                return 0.6  // weather not loaded yet: don't claim a perfect fit
+            }
+            low = weekLow
+            high = weekHigh
+        } else {
+            low = 18
+            high = 28
+        }
+        let tooCold = max(0, plant.tempMinC - low)
+        let tooHot = max(0, high - plant.tempMaxC)
+        return max(0, 1 - (tooCold + tooHot) / 8)
     }
 
     private static func spaceScore(plant: PlantRecord, spaces: Set<GrowSpace>) -> Double {

@@ -160,14 +160,22 @@ struct LocationStepView: View {
     @State private var query = ""
     @State private var message: String?
     @State private var service = LocationService()
+    @State private var matches: [ResolvedPlace] = []
 
     var body: some View {
         SetupScaffold(onBack: navigation.back, step: 3, headerHeight: 380, contentTop: 340) {
             ZStack(alignment: .topLeading) {
                 SetupGardenHeader(focus: ScenePoint(xUnits: 70, yUnits: 46), unit: 5.6)
-                weatherChip(symbol: "sun.max", text: "Sun · 7 h today").offset(x: 30, y: 150)
-                weatherChip(symbol: "drop", text: "Rain tomorrow").offset(x: 206, y: 210)
-                weatherChip(symbol: "thermometer.medium", text: "27°C · humid").offset(x: 70, y: 262)
+                // Real numbers for the chosen city only; nothing is shown before the weather loads.
+                if let weather = app.weather {
+                    weatherChip(symbol: "sun.max", text: "Sun · \(Int(weather.sunHours.rounded())) h today")
+                        .offset(x: 30, y: 150)
+                    weatherChip(symbol: weather.rainTomorrow ? "cloud.rain" : "sun.min",
+                                text: weather.rainTomorrow ? "Rain tomorrow" : "Dry tomorrow")
+                        .offset(x: 206, y: 210)
+                    weatherChip(symbol: "thermometer.medium", text: "\(app.temperatureText(weather.temperature)) now")
+                        .offset(x: 70, y: 262)
+                }
             }
         } content: {
             phaseContent
@@ -175,6 +183,22 @@ struct LocationStepView: View {
             phaseActions
         }
         .animation(.easeInOut(duration: 0.3), value: phase)
+        .confirmationDialog("Which one?", isPresented: hasMatches, titleVisibility: .visible) {
+            ForEach(matches, id: \.self) { place in
+                Button(place.label) { choose(place) }
+            }
+        }
+    }
+
+    private var hasMatches: Binding<Bool> {
+        Binding(get: { matches.count > 1 }, set: { if $0 == false { matches = [] } })
+    }
+
+    private func choose(_ place: ResolvedPlace) {
+        matches = []
+        app.setPlace(place)
+        message = nil
+        phase = .found
     }
 
     @ViewBuilder private var phaseContent: some View {
@@ -305,91 +329,15 @@ struct LocationStepView: View {
         }
         Task { @MainActor in
             do {
-                let place = try await service.place(named: text)
-                app.setPlace(place)
-                message = nil
-                phase = .found
+                let found = try await service.places(named: text)
+                if found.count == 1, let place = found.first {
+                    choose(place)
+                } else {
+                    matches = found
+                }
             } catch {
                 message = "We couldn’t find “\(text)”. Check the spelling and try again."
             }
         }
     }
-}
-
-/// Now, sun and rain for the chosen city, once the weather has loaded.
-struct LocationWeatherTiles: View {
-    let app: AppModel
-
-    @State private var loadFailed = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let weather = app.weather {
-                HStack(spacing: 8) {
-                    tile("Now", app.temperatureText(weather.temperature))
-                    tile("Sun", "\(Int(weather.sunHours.rounded())) h")
-                    tile("Rain", weather.rainTomorrow ? "Tomorrow" : "Dry")
-                }
-                .padding(12)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(GardenPalette.surface))
-            } else if loadFailed {
-                HStack(spacing: 10) {
-                    Image(systemName: "wifi.exclamationmark")
-                        .foregroundStyle(GardenPalette.inkSecondary)
-                    Text("Couldn’t load the weather.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(GardenPalette.inkSecondary)
-                    Button("Try again") {
-                        Task { await load() }
-                    }
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(GardenPalette.forest)
-                }
-            } else {
-                HStack(spacing: 10) {
-                    ProgressView()
-                    Text("Loading this week’s weather…")
-                        .font(.system(size: 13))
-                        .foregroundStyle(GardenPalette.inkSecondary)
-                }
-            }
-            Text("We’ll favour plants that suit your climate.")
-                .font(.system(size: 13))
-                .foregroundStyle(GardenPalette.inkSecondary)
-        }
-        .task(id: app.profile.city ?? "") { await load() }
-    }
-
-    private func load() async {
-        guard app.weather == nil else {
-            return
-        }
-        loadFailed = false
-        loadFailed = await app.refreshWeather(force: true) == false
-    }
-
-    private func tile(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(GardenPalette.inkSecondary)
-            Text(value)
-                .font(GardenFont.rounded(19))
-                .foregroundStyle(GardenPalette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(GardenPalette.sunken))
-    }
-}
-
-// MARK: - Previews
-#Preview("Sign in") {
-    SignInView(app: AppModel(storageURL: nil), navigation: .preview)
-}
-
-#Preview("Location") {
-    LocationStepView(app: AppModel(storageURL: nil), navigation: .preview)
 }

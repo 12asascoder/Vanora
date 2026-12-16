@@ -4,20 +4,27 @@ import Foundation
 enum DiseaseRecoveryLibrary {
     /// Unknown issues get general leaf-care steps.
     private static let general: [DiseaseGuide.Step] = [
-        (1, "Remove badly damaged leaves", "Cut away leaves that are mostly dead or spotted. Bag and bin them."),
-        (2, "Water the soil, not the leaves", "Water at the base in the morning so leaves stay dry."),
-        (3, "Improve air flow", "Give the plant space from its neighbours."),
-        (5, "Photo check-in", "Photograph the same leaves in similar light and compare."),
-        (7, "Scan again", "Take a close photo of one affected leaf for a clearer diagnosis.")
-    ].map { DiseaseGuide.Step(day: $0.0, title: $0.1, detail: $0.2) }
+        DiseaseGuide.Step(1, "Remove badly damaged leaves",
+            "Cut away leaves that are mostly dead or spotted. Bag and bin them."),
+        DiseaseGuide.Step(2, "Water the soil, not the leaves", "Water at the base in the morning so leaves stay dry."),
+        DiseaseGuide.Step(3, "Improve air flow", "Give the plant space from its neighbours."),
+        DiseaseGuide.Step(5, "Photo check-in", "Photograph the same leaves in similar light and compare."),
+        DiseaseGuide.Step(7, "Scan again", "Take a close photo of one affected leaf for a clearer diagnosis.")
+    ]
 
-    static func plan(forDiseaseName raw: String) -> (name: String, protocolDays: Int, steps: [DiseaseGuide.Step]) {
+    struct Plan {
+        let name: String
+        let protocolDays: Int
+        let steps: [DiseaseGuide.Step]
+    }
+
+    static func plan(forDiseaseName raw: String) -> Plan {
         let key = DiseaseGuide.normalized(raw)
         let guide = key.isEmpty ? DiseaseGuide.match("Healthy") : DiseaseGuide.match(raw)
         guard let guide else {
-            return ("Leaf issue", general.last?.day ?? 7, general)
+            return Plan(name: "Leaf issue", protocolDays: general.last?.day ?? 7, steps: general)
         }
-        return (guide.name, guide.protocolDays, guide.steps)
+        return Plan(name: guide.name, protocolDays: guide.protocolDays, steps: guide.steps)
     }
 
     /// The first next steps, for the diagnosis report card.

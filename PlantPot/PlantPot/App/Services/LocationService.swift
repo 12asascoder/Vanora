@@ -3,11 +3,27 @@ import Foundation
 import MapKit
 
 /// A city resolved from the device location or typed by the user.
-struct ResolvedPlace: Equatable, Sendable {
+struct ResolvedPlace: Hashable, Sendable {
     var city: String
     var region: String?
     var latitude: Double
     var longitude: Double
+    var country: String?
+
+    /// "Dwarka, National Capital Territory of Delhi, India", to tell same-named towns apart.
+    var label: String { [city, region, country].compactMap { $0 }.joined(separator: ", ") }
+}
+
+private struct GeocodingResponse: Decodable {
+    struct Result: Decodable {
+        let name: String
+        let latitude: Double
+        let longitude: Double
+        let admin1: String?
+        let country: String?
+    }
+
+    let results: [Result]?
 }
 
 enum LocationError: Error {
@@ -33,22 +49,41 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         return try await place(for: location)
     }
 
-    /// Looks up a typed city name.
-    func place(named query: String) async throws -> ResolvedPlace {
-        guard let request = MKGeocodingRequest(addressString: query) else {
+    /// Every town matching a typed name, from Open-Meteo's geocoder (the same free service as the weather).
+    /// Apple's geocoder returns one guess, so "Dwarka" in Delhi came back as Dwarka in Gujarat.
+    func places(named query: String) async throws -> [ResolvedPlace] {
+        var parts = URLComponents(string: "https://geocoding-api.open-meteo.com/v1/search")
+        parts?.queryItems = [
+            URLQueryItem(name: "name", value: query),
+            URLQueryItem(name: "count", value: "10"),
+            URLQueryItem(name: "language", value: "en")
+        ]
+        guard let url = parts?.url else {
             throw LocationError.unavailable
         }
-        let items = try await request.mapItems
-        guard let item = items.first else {
+        let (data, _) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
+        let results = try JSONDecoder().decode(GeocodingResponse.self, from: data).results ?? []
+        // Exact name matches first ("Dwarka", not "Dwarkapur"); fall back to whatever was found.
+        let key = Self.folded(query)
+        let exact = results.filter { Self.folded($0.name) == key }
+        let places = (exact.isEmpty ? results : exact).prefix(6).map { result in
+            ResolvedPlace(
+                city: result.name,
+                region: result.admin1,
+                latitude: result.latitude,
+                longitude: result.longitude,
+                country: result.country
+            )
+        }
+        guard places.isEmpty == false else {
             throw LocationError.unavailable
         }
-        let coordinate = item.location.coordinate
-        return ResolvedPlace(
-            city: cityName(from: item) ?? query,
-            region: regionName(from: item),
-            latitude: coordinate.latitude,
-            longitude: coordinate.longitude
-        )
+        return Array(places)
+    }
+
+    private static func folded(_ text: String) -> String {
+        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+            .trimmingCharacters(in: .whitespaces)
     }
 
     private func place(for location: CLLocation) async throws -> ResolvedPlace {
