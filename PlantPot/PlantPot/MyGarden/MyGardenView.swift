@@ -299,9 +299,6 @@ extension MyGardenView {
             if !selected.spot.cardOnTop {
                 indoorCard(selected.plant, spot: selected.spot)
             }
-        } else if indoorPlants.isEmpty {
-            IndoorAddPlantButton(action: actions.addPlant)
-                .padding(.bottom, 8)
         }
     }
 
