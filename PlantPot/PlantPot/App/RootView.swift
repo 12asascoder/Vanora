@@ -79,7 +79,8 @@ struct PlantPotTabView: View {
                     model: app.garden,
                     actions: gardenActions,
                     bottomClearance: 16,
-                    weather: app.weather
+                    weather: app.weather,
+                    usesCelsius: app.preferences.usesCelsius
                 )
             }
 

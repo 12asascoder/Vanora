@@ -6,6 +6,7 @@ import SwiftUI
 struct GardenHeaderView: View {
     let model: MyGardenViewModel
     var weather: WeatherSnapshot?
+    var usesCelsius = true
     var isNight = false
     let onAddPlant: () -> Void
 
@@ -53,7 +54,7 @@ struct GardenHeaderView: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if let weather {
-                GardenWeatherChip(weather: weather)
+                GardenWeatherChip(weather: weather, usesCelsius: usesCelsius)
             }
             GardenCircleButton(systemImage: "plus", isFilled: true, label: "Add a plant", action: onAddPlant)
         }
@@ -188,13 +189,15 @@ struct GardenFilterChipView: View {
 /// Compact temperature + condition pill shown next to the garden title.
 struct GardenWeatherChip: View {
     let weather: WeatherSnapshot
+    var usesCelsius = true
 
     var body: some View {
         let mood = weather.gardenMood
+        let tempText = AppModel.formattedTemperature(weather.temperature, usesCelsius: usesCelsius)
         HStack(spacing: 5) {
             Image(systemName: mood.symbolName(isNight: GardenTimeOfDay.isNight()))
                 .font(.system(size: 13, weight: .semibold))
-            Text("\(Int(weather.temperature.rounded()))°")
+            Text(tempText)
                 .font(.system(size: 14, weight: .bold, design: .rounded))
                 .contentTransition(.numericText())
         }
@@ -205,7 +208,7 @@ struct GardenWeatherChip: View {
         .overlay(Capsule().stroke(GardenPalette.border, lineWidth: 1))
         .shadow(color: GardenPalette.shadow.opacity(0.1), radius: 5, y: 3)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(mood.title), \(Int(weather.temperature.rounded())) degrees")
+        .accessibilityLabel("\(mood.title), \(tempText)")
     }
 }
 

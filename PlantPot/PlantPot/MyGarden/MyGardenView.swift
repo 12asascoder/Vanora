@@ -28,6 +28,7 @@ struct MyGardenView: View {
     private let actions: MyGardenActions
     private let bottomClearance: CGFloat
     private let weather: WeatherSnapshot?
+    private let usesCelsius: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var space: GardenSpace = .outdoor
@@ -39,12 +40,14 @@ struct MyGardenView: View {
         model: MyGardenViewModel = MyGardenViewModel(),
         actions: MyGardenActions = MyGardenActions(),
         bottomClearance: CGFloat = 84,
-        weather: WeatherSnapshot? = nil
+        weather: WeatherSnapshot? = nil,
+        usesCelsius: Bool = true
     ) {
         self.model = model
         self.actions = actions
         self.bottomClearance = bottomClearance
         self.weather = weather
+        self.usesCelsius = usesCelsius
     }
 
     private var mood: GardenWeatherMood {
@@ -137,6 +140,7 @@ struct MyGardenView: View {
             GardenHeaderView(
                 model: model,
                 weather: weather,
+                usesCelsius: usesCelsius,
                 isNight: isNight,
                 onAddPlant: actions.addPlant
             )
