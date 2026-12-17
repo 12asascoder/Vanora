@@ -71,9 +71,15 @@ final class AppModel {
     }
 
     /// Temperature in the user's preferred unit.
+    static func formattedTemperature(_ celsius: Double, usesCelsius: Bool) -> String {
+        let value = usesCelsius ? celsius : celsius * 9 / 5 + 32
+        let unit = usesCelsius ? "°C" : "°F"
+        return "\(Int(value.rounded()))\(unit)"
+    }
+
+    /// Temperature in the user's preferred unit.
     func temperatureText(_ celsius: Double) -> String {
-        let value = preferences.usesCelsius ? celsius : celsius * 9 / 5 + 32
-        return "\(Int(value.rounded()))°"
+        Self.formattedTemperature(celsius, usesCelsius: preferences.usesCelsius)
     }
 
     /// Keeps My Garden's name and brewing tag in step with the rest of the app.
