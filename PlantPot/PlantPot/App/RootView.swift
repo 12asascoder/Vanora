@@ -7,7 +7,7 @@ struct RootView: View {
     let app: AppModel
 
     @Environment(\.scenePhase) private var scenePhase
-    @State private var firstTab: PlantPotMainTab = .home
+    @State private var firstTab: PlantPotMainTab = .myGarden
 
     var body: some View {
         Group {
@@ -55,7 +55,7 @@ struct PlantPotTabView: View {
     @State private var setupMode: SetupMode?
     @State private var detailPlantID: String?
 
-    init(app: AppModel, initialTab: PlantPotMainTab = .home) {
+    init(app: AppModel, initialTab: PlantPotMainTab = .myGarden) {
         self.app = app
         _selection = State(initialValue: initialTab)
     }
@@ -140,6 +140,7 @@ struct PlantPotTabView: View {
                 ProfileDestination(route: route, app: app, path: $homePath) { mode in
                     setupMode = mode
                 }
+                .toolbarVisibility(.hidden, for: .tabBar)
             }
         }
     }

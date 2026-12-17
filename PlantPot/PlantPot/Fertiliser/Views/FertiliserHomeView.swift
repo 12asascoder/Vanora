@@ -193,12 +193,14 @@ struct FertiliserHomeHero: View {
                     origin: ScenePoint(xUnits: 59.5, yUnits: 127.6)
                 )
                 TossedScraps(viewport: drawn, time: time, origin: ScenePoint(xUnits: 66.6, yUnits: 133.2))
-                MixBadge(
-                    progress: 0.58,
-                    label: batchCount == 1 ? "1 batch" : "\(batchCount) batches",
-                    diameter: drawn.length(5.2) * drawn.magnification
-                )
-                .gardenPinned(topCenter: drawn.worldPoint(ScenePoint(xUnits: 85, yUnits: 116)))
+                if batchCount > 0 {
+                    MixBadge(
+                        progress: 0.58,
+                        label: batchCount == 1 ? "1 batch" : "\(batchCount) batches",
+                        diameter: drawn.length(5.2) * drawn.magnification
+                    )
+                    .gardenPinned(topCenter: drawn.worldPoint(ScenePoint(xUnits: 85, yUnits: 116)))
+                }
             }
             .allowsHitTesting(false)
             RadialGradient(
