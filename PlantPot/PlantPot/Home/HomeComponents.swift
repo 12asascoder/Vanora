@@ -234,7 +234,7 @@ struct StormSheet: View {
                 }
             } label: {
                 ChoiceRow(
-                    artName: plant.artName,
+                    artName: plant.gardenArtName,
                     title: plant.name,
                     subtitle: "\(plant.spot) → under the roof",
                     isOn: moved.contains(plant.id)

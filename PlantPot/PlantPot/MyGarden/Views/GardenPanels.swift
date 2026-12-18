@@ -51,7 +51,7 @@ struct GardenPlantRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            GardenPlantThumbnail(artName: plant.artName, side: 60)
+            GardenPlantThumbnail(artName: plant.gardenArtName, side: 60)
             VStack(alignment: .leading, spacing: 3) {
                 Text(plant.name)
                     .font(GardenFont.rounded(17))
@@ -122,7 +122,7 @@ struct GardenSelectionCard: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
-                GardenPlantThumbnail(artName: plant.artName, side: 58)
+                GardenPlantThumbnail(artName: plant.gardenArtName, side: 58)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plant.name)
                         .font(GardenFont.rounded(17))

@@ -112,6 +112,8 @@ struct SetupGardenHeader<Extras: View>: View {
     var showsGardener = true
     /// Matches My Garden by default: stations beside the cottage and extra beds for larger gardens.
     var arrangement: GardenArrangement = .expandable
+    /// The illustrated pots by the cottage. Turn off where the scene shows only the user's own plants.
+    var decorPots = true
     /// Drawn in scene space. Receives the viewport the scene is drawn in and the clock.
     @ViewBuilder var extras: (GardenViewport, Double) -> Extras
 
@@ -129,7 +131,7 @@ struct SetupGardenHeader<Extras: View>: View {
                 GardenSceneView(
                     viewport: viewport,
                     plants: plants,
-                    layers: GardenSceneLayers(gardener: showsGardener, arrangement: arrangement)
+                    layers: GardenSceneLayers(decorPots: decorPots, gardener: showsGardener, arrangement: arrangement)
                 ) { drawn, time in
                     extras(drawn, time)
                 }
@@ -141,8 +143,8 @@ struct SetupGardenHeader<Extras: View>: View {
 }
 
 extension SetupGardenHeader where Extras == EmptyView {
-    init(focus: ScenePoint, unit: CGFloat, plants: [GardenPlant] = []) {
-        self.init(focus: focus, unit: unit, plants: plants) { _, _ in
+    init(focus: ScenePoint, unit: CGFloat, plants: [GardenPlant] = [], decorPots: Bool = true) {
+        self.init(focus: focus, unit: unit, plants: plants, decorPots: decorPots) { _, _ in
             EmptyView()
         }
     }

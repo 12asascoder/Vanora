@@ -22,7 +22,7 @@ extension AppModel {
                     kind: .water(plantID: plant.id),
                     title: "Water \(plant.name)",
                     subtitle: "\(plant.spot) · due every day",
-                    artName: plant.artName,
+                    artName: plant.gardenArtName,
                     symbol: "drop"
                 )
                 done.append(task)
@@ -112,13 +112,13 @@ extension AppModel {
         for plant in plants where plant.isInClinic && reminders.recovery {
             tasks.append(CareTask(
                 id: "checkin-\(plant.id)", kind: .checkIn(plantID: plant.id), title: "Check-in · \(plant.name)",
-                subtitle: plant.careSummary, artName: plant.artName, symbol: "heart.text.square"
+                subtitle: plant.careSummary, artName: plant.gardenArtName, symbol: "heart.text.square"
             ))
         }
         for plant in plants where !plant.isInClinic && reminders.watering && plant.daysUntilWatering() <= 0 {
             tasks.append(CareTask(
                 id: "water-\(plant.id)", kind: .water(plantID: plant.id), title: "Water \(plant.name)",
-                subtitle: "\(plant.spot) · due every day", artName: plant.artName, symbol: "drop"
+                subtitle: "\(plant.spot) · due every day", artName: plant.gardenArtName, symbol: "drop"
             ))
         }
         if reminders.feeding {
