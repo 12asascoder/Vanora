@@ -45,7 +45,7 @@ final class PlantDetectionService {
         }
         let species = speciesGuesses(cgImage).first { $0.confidence >= Self.autoNameConfidence }
             .map { (name: $0.identifier, confidence: $0.confidence) }
-            ?? Self.visionSpecies(scene)
+            ?? Self.visionSpecies(scene ?? [])
         let disease = classify(cgImage, using: diseaseModel)
         let host = Self.hostName(from: disease?.identifier)
         // Labels are DiseaseGuide names ("Mealybugs"). Older crop models also carry a host
@@ -104,10 +104,11 @@ final class PlantDetectionService {
         "tulip", "willow", "lemongrass", "mangrove"
     ]
 
-    private static func sceneLabels(_ cgImage: CGImage) -> [VNClassificationObservation] {
+    /// nil when Vision cannot run (e.g. the simulator: "Failed to create espresso context").
+    private static func sceneLabels(_ cgImage: CGImage) -> [VNClassificationObservation]? {
         let request = VNClassifyImageRequest()
         guard (try? VNImageRequestHandler(cgImage: cgImage).perform([request])) != nil else {
-            return []
+            return nil
         }
         return (request.results ?? []).sorted { $0.confidence > $1.confidence }
     }
@@ -116,7 +117,9 @@ final class PlantDetectionService {
     /// "not a plant" class and would name a mug or a face as some crop.
     /// ponytail: fixed Vision label lists; swap in a trained plant/not-plant model if it misfires.
     /// Plant if a plant label is clear, or is Vision's best guess (tight leaf close-ups score low).
-    private static func isPlantScene(_ scene: [VNClassificationObservation]) -> Bool {
+    /// A broken classifier (nil) must not reject every photo: let it through to the plant models.
+    private static func isPlantScene(_ scene: [VNClassificationObservation]?) -> Bool {
+        guard let scene else { return true }
         let isPlantLabel = { (obs: VNClassificationObservation) in
             genericPlantLabels.contains(obs.identifier) || plantSpecies.contains(obs.identifier)
         }
