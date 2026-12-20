@@ -21,6 +21,7 @@ struct RecipeArtView: View {
                     .padding(.horizontal, proxy.size.width * 0.12)
                     .padding(.top, proxy.size.height * 0.10)
                     .padding(.bottom, proxy.size.height * 0.04)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
                     .offset(y: isSwaying ? -2 : 2)
             }
         }

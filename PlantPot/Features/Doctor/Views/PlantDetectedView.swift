@@ -1,16 +1,23 @@
+
 import SwiftUI
 
 struct PlantDetectedView: View {
+
     var draft: DetectedDraft
+
     var actions: PlantDetectedActions
+
     var isRecording: Bool = false
+
     var voiceHint: String?
 
     @State private var notes: String
+
     @State private var selectedSymptoms: Set<String>
     @State private var typedName = ""
     @FocusState private var nameFocused: Bool
     @State private var showAddAlert = false
+
     @State private var didAskToAdd = false
 
     private let symptoms = SymptomDiagnosis.chips
@@ -25,6 +32,7 @@ struct PlantDetectedView: View {
         self.actions = actions
         self.isRecording = isRecording
         self.voiceHint = voiceHint
+
         _notes = State(initialValue: draft.notes)
         _selectedSymptoms = State(initialValue: draft.symptoms)
     }
@@ -78,9 +86,11 @@ struct PlantDetectedView: View {
     private var topBar: some View {
         HStack {
             PlantPotBackButton(action: goBack)
+
             Text("Plant identified")
                 .font(PlantPotChrome.title(24))
                 .foregroundColor(PlantPotChrome.ink)
+
             Spacer()
             if draft.isLoading == false, draft.errorMessage == nil, hasName, asksForName == false {
                 identifiedBadge
@@ -103,14 +113,20 @@ struct PlantDetectedView: View {
             ProgressView("Reading the photo")
                 .tint(PlantPotChrome.forest)
                 .frame(maxWidth: .infinity, minHeight: 180)
+
         } else if let message = draft.errorMessage {
             Text(message)
                 .font(PlantPotChrome.body(15))
                 .foregroundColor(PlantPotChrome.muted)
+
         } else {
             if draft.candidates.isEmpty == false {
-                PlantCandidatePicker(candidates: draft.candidates, onPick: actions.onPickCandidate)
+                PlantCandidatePicker(
+                    candidates: draft.candidates,
+                    onPick: actions.onPickCandidate
+                )
             }
+
             PlantDetectedIdentityCard(draft: draft)
             if asksForName {
                 nameField
@@ -201,13 +217,17 @@ struct PlantDetectedView: View {
 
     private func voiceNote() {
         Haptics.tap()
+
         actions.onVoiceNote? { text in
             let spoken = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
             guard spoken.isEmpty == false else {
                 return
             }
+
             let typed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
             notes = typed.isEmpty ? spoken : typed + " " + spoken
+
             pushChange()
         }
     }
@@ -226,6 +246,7 @@ struct PlantDetectedView: View {
         guard didAskToAdd == false, draft.rooms.isEmpty else {
             return
         }
+
         if case .suggestAdd = draft.gardenLink {
             didAskToAdd = true
             showAddAlert = true
@@ -235,6 +256,7 @@ struct PlantDetectedView: View {
 }
 
 // MARK: - Previews
+
 #Preview("Plant detected") {
     PlantDetectedView(draft: .preview, actions: .preview)
 }

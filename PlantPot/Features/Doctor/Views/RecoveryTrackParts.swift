@@ -117,6 +117,8 @@ struct RecoveryDayRail: View {
                     dayPill(day)
                 }
             }
+            .padding(.horizontal, 2)
+            .padding(.vertical, 4)
         }
         .accessibilityElement(children: .contain)
     }

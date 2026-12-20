@@ -8,7 +8,7 @@ struct FertiliserRecipeView: View {
     let store: FertiliserStore
     @Binding var path: [FertiliserRoute]
 
-    @State private var isSaved = false
+    private var isSaved: Bool { store.isRecipeSaved(recipe.id) }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -21,9 +21,9 @@ struct FertiliserRecipeView: View {
                     EmptyView()
                 } trailing: {
                     GardenCircleButton(
-                        systemImage: isSaved ? "heart.fill" : "heart",
+                        systemImage: isSaved ? "bookmark.fill" : "bookmark",
                         isFilled: false,
-                        label: isSaved ? "Remove from saved" : "Save recipe",
+                        label: isSaved ? "Remove from wishlist" : "Add to wishlist",
                         action: toggleSaved
                     )
                 }
@@ -135,7 +135,7 @@ struct FertiliserRecipeView: View {
 
     private func toggleSaved() {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-            isSaved.toggle()
+            store.toggleSavedRecipe(recipe.id)
         }
     }
 

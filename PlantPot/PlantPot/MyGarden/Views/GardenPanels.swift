@@ -83,7 +83,7 @@ struct GardenPlantThumbnail: View {
     var photoName: String?
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack {
             if let tint {
                 Color(gardenHex: tint)
             } else {
@@ -101,8 +101,8 @@ struct GardenPlantThumbnail: View {
             } else {
                 Image(artName)
                     .resizable()
-                    .frame(width: side * 1.44, height: side * 1.44 * 140 / 180)
-                    .offset(x: -side * 0.22, y: -side * 0.12)
+                    .scaledToFit()
+                    .frame(width: side * 0.9, height: side * 0.9)
             }
         }
         .frame(width: side, height: side)
