@@ -3,3 +3,6 @@
 *.xcuserstate
 xcuserdata/
 Training/Data/**/*.jpg
+Training/Data/**/*.jpeg
+Training/Data/**/*.png
+Training/Data/Downloads/
