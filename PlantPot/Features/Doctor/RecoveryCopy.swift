@@ -14,55 +14,14 @@ enum RecoveryCopy {
         if let guide = RecoveryStepGuide.guide(for: task.title) {
             return guide.dos.map { RecoverySubstep(id: UUID(), title: $0) }
         }
-        let bits = task.detail
-            .split(separator: ".")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { $0.isEmpty == false && $0.count > 8 }
-        if bits.count >= 2 {
-            return Array(bits.prefix(3)).map { text in
-                RecoverySubstep(id: UUID(), title: capitalize(text))
-            }
-        }
-        return [
-            RecoverySubstep(id: UUID(), title: "Start with the oldest infected tissue"),
-            RecoverySubstep(id: UUID(), title: "Work carefully around healthy tissue"),
-            RecoverySubstep(id: UUID(), title: "Clear debris away from the plant")
-        ]
+        return RecoveryStepFallback.guide(for: task.title).dos.map { RecoverySubstep(id: UUID(), title: $0) }
     }
 
     static func donts(for task: RecoveryTask) -> [String] {
         if let guide = RecoveryStepGuide.guide(for: task.title) {
             return guide.donts
         }
-        let title = task.title.lowercased()
-        if title.contains("water") {
-            return [
-                "Don’t soak the soil late in the evening",
-                "Don’t wet the leaves when spots are active"
-            ]
-        }
-        if title.contains("air") || title.contains("thin") || title.contains("space") {
-            return [
-                "Don’t crowd neighbouring plants tightly",
-                "Don’t leave wet leaves overnight"
-            ]
-        }
-        if title.contains("photo") || title.contains("check") {
-            return [
-                "Don’t change the angle every time",
-                "Don’t shoot in harsh flash glare"
-            ]
-        }
-        if title.contains("cut") || title.contains("remove") || title.contains("clean") {
-            return [
-                "Don’t compost diseased leaves",
-                "Don’t reuse uncleaned tools on healthy plants"
-            ]
-        }
-        return [
-            "Don’t rush this step if the plant looks stressed",
-            "Don’t apply treatments in harsh midday sun"
-        ]
+        return RecoveryStepFallback.guide(for: task.title).donts
     }
 
     static func why(for task: RecoveryTask) -> String {
@@ -78,6 +37,9 @@ enum RecoveryCopy {
         let title = task.title.lowercased()
         if title.contains("photo") || title.contains("check-in") || title.contains("check in") {
             return .photo
+        }
+        if title.contains("wipe") || title.contains("dust") {
+            return .wipe
         }
         if title.contains("water") || title.contains("mist") || title.contains("dry") {
             return .water

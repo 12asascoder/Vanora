@@ -14,6 +14,8 @@ struct GardenPlantSprite: View {
     let isSelected: Bool
     let hasAppeared: Bool
     var isNewlyAdded: Bool = false
+    /// Draws the plant's species illustration when one exists (My Garden only).
+    var usesSpeciesArt = false
     var onRippleFinished: () -> Void = {}
     let onTap: () -> Void
 
@@ -48,9 +50,10 @@ struct GardenPlantSprite: View {
                 )
                 .position(x: frame.width / 2, y: frame.height * 0.5)
             }
-            Image(plant.artName)
+            Image(usesSpeciesArt ? plant.gardenArtName : plant.artName)
                 .resizable()
                 .frame(width: frame.width, height: frame.height)
+                .gardenSpeciesFade(usesSpeciesArt && plant.showsFadedSpeciesArt)
                 .scaleEffect(x: 1, y: breathScale, anchor: Self.footAnchor)
                 .rotationEffect(.degrees(swayDegrees), anchor: Self.footAnchor)
                 .scaleEffect(hasAppeared ? 1 : 0.05, anchor: Self.footAnchor)

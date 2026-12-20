@@ -216,7 +216,7 @@ struct MyGardenView: View {
                 layers: GardenSceneLayers(
                     decorPots: false,
                     gardenerAsset: actions.gardenerAsset,
-                    arrangement: .expandable
+                    arrangement: .expandable, speciesArt: true
                 ),
                 weather: mood,
                 isNight: isNight,
@@ -387,7 +387,6 @@ extension MyGardenView {
         )
     )
 }
-
 #Preview("My Garden · storm") {
     MyGardenView(
         weather: WeatherSnapshot(

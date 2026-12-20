@@ -65,7 +65,7 @@ extension AppModel {
             kind: .water(plantID: plantID),
             title: "Water \(garden.plants[index].name)",
             subtitle: "\(garden.plants[index].spot) · due every day",
-            artName: garden.plants[index].artName,
+            artName: garden.plants[index].gardenArtName,
             symbol: "drop"
         )
         if !completedTasks.contains(where: { $0.day == today && $0.task.id == taskID }) {

@@ -66,7 +66,7 @@ struct PlantDetailSheet: View {
 
     private func header(_ plant: GardenPlant) -> some View {
         HStack(spacing: 14) {
-            GardenPlantThumbnail(artName: plant.artName, side: 80)
+            GardenPlantThumbnail(artName: plant.gardenArtName, side: 80)
             VStack(alignment: .leading, spacing: 4) {
                 Text(plant.name)
                     .font(GardenFont.rounded(24))

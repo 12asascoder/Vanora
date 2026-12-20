@@ -18,7 +18,13 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .top) {
-                SetupGardenHeader(focus: ScenePoint(xUnits: 40, yUnits: 44), unit: 5.6, plants: app.plants)
+                // Only the user's own plants: no illustrated pots by the cottage.
+                SetupGardenHeader(
+                    focus: ScenePoint(xUnits: 40, yUnits: 44),
+                    unit: 5.6,
+                    plants: app.plants,
+                    decorPots: false
+                )
                     .frame(height: 262)
                     .accessibilityHidden(true)
                 LinearGradient(
@@ -291,7 +297,7 @@ struct HomePlantCard: View {
     }
 
     private var plantHero: some View {
-        Image(plant.artName)
+        Image(plant.gardenArtName)
             .resizable()
             .scaledToFit()
             .frame(width: cardWidth * 0.92, height: cardHeight * 0.62)

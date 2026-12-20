@@ -1,151 +1,169 @@
 import SwiftUI
 
-// MARK: - Recommended section
+// MARK: - Recipes section
 
-/// Recipes matched to the plants in My Garden, shown in the same card row as Explore recipes.
-struct FertiliserRecommendedSection: View {
-    let result: FertiliserRecommendationResult
+/// The two recipe lists on Fertiliser home, behind one switch: recipes recommended for the plants in
+/// My Garden, and the full catalogue. Both use the same card and the same recipe data.
+struct FertiliserRecipesSection: View {
+    /// Which list the switch shows.
+    enum Mode: String, CaseIterable, Identifiable {
+        case recommended = "Recommended"
+        case explore = "Explore Recipes"
+
+        var id: String { rawValue }
+    }
+
     let store: FertiliserStore
+    /// The plants in My Garden.
+    let gardenPlants: [GardenPlant]
     var onOpenRecipe: (FertiliserRecipe.ID) -> Void
+
+    @State private var mode: Mode = .recommended
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Recommended for your garden")
-                .font(GardenFont.rounded(19))
-                .foregroundStyle(GardenPalette.ink)
-                .accessibilityAddTraits(.isHeader)
+            FertiliserSegmentedSwitch(selection: $mode)
                 .padding(.horizontal, 20)
-            if let notice {
-                notice
-                    .padding(.horizontal, 20)
+            switch mode {
+            case .recommended:
+                recommendedRow
+            case .explore:
+                exploreRow
             }
-            if !result.recommendations.isEmpty {
-                cardRow
-            }
-            if !result.avoidNotes.isEmpty {
-                FertiliserAvoidList(notes: result.avoidNotes, store: store)
-                    .padding(.horizontal, 20)
-            }
-            notes
-                .padding(.horizontal, 20)
         }
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: mode)
     }
 
-    private var cardRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 14) {
-                ForEach(result.recommendations) { recommendation in
+    /// One card per recipe, listing every plant it suits. The evidence checks in the
+    /// recommendation engine decide what appears; unsupported matches never make a card.
+    @ViewBuilder private var recommendedRow: some View {
+        let recommendations = store.recommendations(for: gardenPlants).recommendations
+        if recommendations.isEmpty {
+            Text("No recommendations available yet.")
+                .font(.system(size: 14))
+                .foregroundStyle(GardenPalette.inkTertiary)
+                .frame(maxWidth: .infinity, minHeight: 80)
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(GardenPalette.surface))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(GardenPalette.border, lineWidth: 1)
+                )
+                .padding(.horizontal, 20)
+                .transition(.opacity)
+        } else {
+            cardRow {
+                ForEach(recommendations) { recommendation in
                     if let recipe = store.recipe(recommendation.recipeID) {
-                        FertiliserRecommendedRecipeCard(recipe: recipe, recommendation: recommendation) {
+                        FertiliserRecipeCard(
+                            recipe: recipe,
+                            badge: "Recommended",
+                            detail: Self.suitability(of: recommendation)
+                        ) {
                             onOpenRecipe(recipe.id)
                         }
                     }
                 }
             }
+        }
+    }
+
+    /// The whole catalogue, in its existing order.
+    private var exploreRow: some View {
+        cardRow {
+            ForEach(store.recipes) { recipe in
+                FertiliserRecipeCard(recipe: recipe, badge: recipe.difficultyLabel, detail: recipe.cardTeaser) {
+                    onOpenRecipe(recipe.id)
+                }
+            }
+        }
+    }
+
+    private func cardRow<Cards: View>(@ViewBuilder cards: () -> Cards) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 14) {
+                cards()
+            }
+            .scrollTargetLayout()
             .padding(.horizontal, 20)
-            .padding(.vertical, 2)
+            .padding(.vertical, 4)
         }
+        .scrollTargetBehavior(.viewAligned)
+        .transition(.opacity)
     }
 
-    /// The one message shown when there is nothing to suggest.
-    private var notice: SetupNotice? {
-        if result.isGardenEmpty {
-            return SetupNotice(
-                symbol: "leaf",
-                text: Text("\(Text("No plants yet. ").bold())Add plants to My Garden to see recipes matched to them.")
-            )
-        }
-        if result.isDataMissing {
-            return SetupNotice(
-                symbol: "exclamationmark.triangle",
-                text: Text("Recommendations are unavailable because the research data could not be loaded."),
-                tone: .warning
-            )
-        }
-        if result.recommendations.isEmpty {
-            return SetupNotice(
-                symbol: "leaf",
-                text: Text(
-                    "\(Text("Nothing well supported yet. ").bold())No recipe has enough evidence for your plants."
-                )
-            )
-        }
-        return nil
+    /// "Suitable for Rose and Basil".
+    static func suitability(of recommendation: FertiliserRecommendation) -> String {
+        let plants = (recommendation.suitablePlants + recommendation.conditionalPlants).uniquedInOrder()
+        return "Suitable for \(plants.listed)"
     }
+}
 
-    private var notes: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !result.plantsWithoutMatch.isEmpty {
-                noteLine(
-                    symbol: "minus.circle",
-                    text: "No sufficiently supported preparation for \(result.plantsWithoutMatch.listed)."
-                )
-            }
-            if !result.plantsNotResearched.isEmpty {
-                noteLine(symbol: "book.closed", text: "Not researched yet: \(result.plantsNotResearched.listed).")
-            }
-            if !result.plantsResting.isEmpty {
-                noteLine(
-                    symbol: "cross.case",
-                    text: "No feeding while resting in the plant clinic: \(result.plantsResting.listed)."
-                )
-            }
-            if !result.isGardenEmpty && !result.isDataMissing {
-                noteLine(
-                    symbol: "info.circle",
-                    text: "Matched to each plant's documented needs, not a diagnosed deficiency. "
-                        + "A soil test shows what is actually short."
-                )
+// MARK: - Switch
+
+/// Two options on one line, styled like the rest of PlantPot: a sunken capsule with the selected
+/// option raised on a white pill.
+struct FertiliserSegmentedSwitch: View {
+    @Binding var selection: FertiliserRecipesSection.Mode
+
+    @Namespace private var highlight
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(FertiliserRecipesSection.Mode.allCases) { mode in
+                let isSelected = mode == selection
+                Button {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                        selection = mode
+                    }
+                } label: {
+                    Text(mode.rawValue)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(isSelected ? GardenPalette.forest : GardenPalette.inkSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background {
+                            if isSelected {
+                                Capsule()
+                                    .fill(GardenPalette.surface)
+                                    .shadow(color: GardenPalette.shadow.opacity(0.12), radius: 4, y: 2)
+                                    .matchedGeometryEffect(id: "selection", in: highlight)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-    }
-
-    private func noteLine(symbol: String, text: String) -> some View {
-        Label {
-            Text(text)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: symbol)
-                .foregroundStyle(GardenPalette.inkTertiary)
-        }
-        .font(.system(size: 13))
-        .foregroundStyle(GardenPalette.inkSecondary)
+        .padding(4)
+        .background(Capsule().fill(GardenPalette.sunken))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Recipes")
     }
 }
 
 // MARK: - Card
 
-/// A recommended recipe, styled like the Explore recipe card: artwork with a Recommended label, then the
-/// category, the name, the plants it suits, one short reason and View recipe. Details stay on the recipe screen.
-struct FertiliserRecommendedRecipeCard: View {
+/// The recipe card used by both lists: artwork with a small label, category, name, one short line
+/// and View recipe. Details, safety notes and sources stay on the recipe screen.
+struct FertiliserRecipeCard: View {
     let recipe: FertiliserRecipe
-    let recommendation: FertiliserRecommendation
+    /// "Recommended", or the recipe's difficulty in Explore.
+    let badge: String
+    /// Which plants it suits (Recommended) or the recipe's short teaser (Explore).
+    let detail: String
     var onOpen: () -> Void
 
-    /// Short safety warnings for recipes whose misuse can harm plants. Shown in place of other precautions.
-    private static let criticalWarnings: [FertiliserRecipe.ID: String] = [
-        "woodAsh": "Raises soil pH",
-        "eggshell": "Raises soil pH"
-    ]
-
-    private var plantNames: [String] {
-        (recommendation.suitablePlants + recommendation.conditionalPlants).uniquedInOrder()
-    }
-
-    private var warning: String? {
-        Self.criticalWarnings[recipe.id]
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button(action: onOpen) {
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .topLeading) {
                     RecipeBackdrop(tint: recipe.tint)
                     RecipeArtView(art: recipe.art)
                         .padding(.horizontal, 10)
                         .padding(.top, 28)
                         .padding(.bottom, 8)
-                    Text("Recommended")
+                    Text(badge)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(GardenPalette.forest)
                         .padding(.horizontal, 10)
@@ -153,124 +171,52 @@ struct FertiliserRecommendedRecipeCard: View {
                         .background(Capsule().fill(GardenPalette.surface))
                         .padding(12)
                 }
-                .frame(height: 148)
+                .frame(height: 140)
                 .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.plain)
 
-            VStack(alignment: .leading, spacing: 6) {
-                Button(action: onOpen) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(recipe.typeLabel.uppercased())
-                            .font(.system(size: 11, weight: .semibold))
-                            .tracking(0.6)
-                            .foregroundStyle(GardenPalette.inkTertiary)
-                            .lineLimit(1)
-                        Text(recipe.name)
-                            .font(GardenFont.rounded(17))
-                            .foregroundStyle(GardenPalette.ink)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        Text("\(Text("Suitable for:").bold()) \(plantNames.joined(separator: ", "))")
-                            .font(.system(size: 13))
-                            .foregroundStyle(GardenPalette.ink)
-                            .lineLimit(3)
-                            .multilineTextAlignment(.leading)
-                        Text(recommendation.reason)
-                            .font(.system(size: 13))
-                            .foregroundStyle(GardenPalette.inkTertiary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-
-                Spacer(minLength: 8)
-
-                HStack(alignment: .center, spacing: 8) {
-                    if let warning {
-                        Label(warning, systemImage: "exclamationmark.triangle.fill")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(GardenPalette.careInk)
-                            .labelStyle(.titleAndIcon)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                    }
-                    Spacer(minLength: 4)
-                    Button("View recipe", action: onOpen)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(recipe.typeLabel.uppercased())
+                        .font(.system(size: 11, weight: .semibold))
+                        .tracking(0.6)
+                        .foregroundStyle(GardenPalette.inkTertiary)
+                        .lineLimit(1)
+                    Text(recipe.name)
+                        .font(GardenFont.rounded(17))
+                        .foregroundStyle(GardenPalette.ink)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Text(detail)
+                        .font(.system(size: 13))
+                        .foregroundStyle(GardenPalette.inkSecondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Text("View recipe")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(GardenPalette.surface)
                         .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 9)
                         .background(Capsule().fill(GardenPalette.forest))
-                        .buttonStyle(.plain)
-                        .fixedSize()
                 }
+                .padding(.horizontal, 14)
+                .padding(.top, 12)
+                .padding(.bottom, 14)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(GardenPalette.surface)
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 12)
-            .padding(.bottom, 14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(width: 208, height: 316)
             .background(GardenPalette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .stroke(GardenPalette.border, lineWidth: 1)
+            )
+            .shadow(color: GardenPalette.shadow.opacity(0.08), radius: 10, y: 4)
         }
-        .frame(width: 228, height: 350)
-        .background(GardenPalette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(GardenPalette.border, lineWidth: 1)
-        )
-        .shadow(color: GardenPalette.shadow.opacity(0.08), radius: 10, y: 4)
+        .buttonStyle(GardenPressStyle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilitySummary)
+        .accessibilityLabel("\(badge). \(recipe.typeLabel). \(recipe.name). \(detail)")
         .accessibilityHint("Opens the recipe.")
-    }
-
-    private var accessibilitySummary: String {
-        var parts = [
-            "Recommended",
-            recipe.typeLabel,
-            recipe.name,
-            "Suitable for \(plantNames.joined(separator: ", "))",
-            recommendation.reason
-        ]
-        if let warning {
-            parts.append("Warning: \(warning)")
-        }
-        return parts.joined(separator: ". ")
-    }
-}
-
-// MARK: - Avoid list
-
-/// Recipes that have a documented concern for some of the garden's plants.
-struct FertiliserAvoidList: View {
-    let notes: [FertiliserAvoidNote]
-    let store: FertiliserStore
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Not suitable for your plants", systemImage: "hand.raised")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(GardenPalette.careInk)
-            ForEach(notes) { note in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(store.recipe(note.recipeID)?.name ?? note.recipeID) · \(note.plants.listed)")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(GardenPalette.ink)
-                    Text(note.reason)
-                        .font(.system(size: 13))
-                        .foregroundStyle(GardenPalette.inkSecondary)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(GardenPalette.surface))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(GardenPalette.border, lineWidth: 1))
     }
 }
 
@@ -304,7 +250,7 @@ private func previewPlant(_ name: String, catalogID: String, kind: GardenPlantKi
     )
 }
 
-#Preview("Recommended") {
+#Preview("Recipes") {
     let store = FertiliserStore(batches: [])
     let plants = [
         previewPlant("Tulsi", catalogID: "tulsi", kind: .tulsi),
@@ -312,7 +258,12 @@ private func previewPlant(_ name: String, catalogID: String, kind: GardenPlantKi
         previewPlant("Aloe vera", catalogID: "aloe", kind: .aloeVera)
     ]
     ScrollView {
-        FertiliserRecommendedSection(result: store.recommendations(for: plants), store: store, onOpenRecipe: { _ in })
+        FertiliserRecipesSection(store: store, gardenPlants: plants, onOpenRecipe: { _ in })
     }
     .background(GardenPalette.canvas)
+}
+
+#Preview("No recommendations") {
+    FertiliserRecipesSection(store: FertiliserStore(batches: []), gardenPlants: [], onOpenRecipe: { _ in })
+        .background(GardenPalette.canvas)
 }

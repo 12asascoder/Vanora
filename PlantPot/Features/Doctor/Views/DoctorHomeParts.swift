@@ -84,28 +84,108 @@ struct DoctorHomeCheckCard: View {
 struct DoctorHomeRecoveryRow: View {
     var item: DiagnosisSummary
 
+    private var nextTask: String? {
+        item.track?.tasks.first(where: { !$0.isDone })?.title
+    }
+
+    private var chip: String? {
+        let name = item.diagnosis?.diseaseName ?? item.track?.issue ?? ""
+        return name.isEmpty ? nil : name
+    }
+
     var body: some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(PlantPotChrome.sage.opacity(0.45))
-                .frame(width: 44, height: 44)
-                .overlay {
-                    Image(systemName: "leaf.fill")
-                        .foregroundColor(PlantPotChrome.forest)
+        let progress = DoctorHomeStatus.progress(for: item)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                DoctorHomePlantTile(size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.plantName)
+                        .font(PlantPotChrome.heading(15))
+                        .foregroundColor(PlantPotChrome.ink)
+                    Text(item.issue)
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(PlantPotChrome.muted)
                 }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.plantName)
-                    .font(PlantPotChrome.heading(15))
-                    .foregroundColor(PlantPotChrome.ink)
-                Text(DoctorHomeStatus.recoverySubtitle(item))
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.muted)
-                ProgressView(value: DoctorHomeStatus.progress(for: item))
-                    .tint(PlantPotChrome.forest)
+                Spacer(minLength: 4)
+                if let chip {
+                    Text(chip)
+                        .font(PlantPotChrome.caption(10))
+                        .foregroundColor(PlantPotChrome.ink)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(PlantPotChrome.needsCare.opacity(0.35)))
+                }
+            }
+            VStack(spacing: 6) {
+                HStack {
+                    if let track = item.track {
+                        Text("Day \(track.day) of \(track.totalDays)")
+                    }
+                    Spacer()
+                    Text("\(Int(progress * 100))%")
+                        .foregroundColor(PlantPotChrome.forest)
+                        .font(PlantPotChrome.heading(12))
+                }
+                .font(PlantPotChrome.caption(12))
+                .foregroundColor(PlantPotChrome.muted)
+                DoctorHomeSegmentBar(parts: [(progress, PlantPotChrome.forest)])
+            }
+            if let nextTask {
+                HStack(spacing: 8) {
+                    Image(systemName: "drop")
+                        .font(.system(size: 12))
+                    Text("Next: \(nextTask)")
+                        .font(PlantPotChrome.caption(12))
+                    Spacer(minLength: 0)
+                }
+                .foregroundColor(PlantPotChrome.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PlantPotChrome.cream))
             }
         }
-        .padding(14)
+        .padding(16)
         .doctorHomeCard()
+    }
+}
+
+/// Rounded sage tile with a leaf, used as the plant thumbnail.
+struct DoctorHomePlantTile: View {
+    var size: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+            .fill(PlantPotChrome.sage.opacity(0.4))
+            .frame(width: size, height: size)
+            .overlay {
+                Image(systemName: "leaf.fill")
+                    .font(.system(size: size * 0.4))
+                    .foregroundColor(PlantPotChrome.forest)
+            }
+    }
+}
+
+/// Rounded progress bar split into coloured shares (0...1 each) over a pale track.
+struct DoctorHomeSegmentBar: View {
+    var parts: [(Double, Color)]
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(PlantPotChrome.muted.opacity(0.15))
+                HStack(spacing: 0) {
+                    ForEach(parts.indices, id: \.self) { index in
+                        Rectangle()
+                            .fill(parts[index].1)
+                            .frame(width: geo.size.width * min(max(parts[index].0, 0), 1))
+                    }
+                }
+                .clipShape(Capsule())
+            }
+        }
+        .frame(height: 8)
     }
 }
 
@@ -114,13 +194,7 @@ struct DoctorHomeDiagnosisRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(PlantPotChrome.sage.opacity(0.45))
-                .frame(width: 40, height: 40)
-                .overlay {
-                    Image(systemName: "stethoscope")
-                        .foregroundColor(PlantPotChrome.forest)
-                }
+            DoctorHomePlantTile(size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.plantName)
                     .font(PlantPotChrome.heading(15))
@@ -157,22 +231,45 @@ struct DoctorHomeDiagnosisRow: View {
     }
 }
 
-struct DoctorHomeStatTile: View {
-    var value: String
-    var label: String
+struct DoctorHomeSummaryCard: View {
+    var total: Int
+    var recovered: Int
+    var recovering: Int
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(PlantPotChrome.title(22))
-                .foregroundColor(PlantPotChrome.ink)
-            Text(label)
-                .font(PlantPotChrome.caption(11))
-                .foregroundColor(PlantPotChrome.muted)
+        let denom = Double(max(total, 1))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(total)")
+                    .font(PlantPotChrome.title(30))
+                    .foregroundColor(PlantPotChrome.ink)
+                Text("plant checks so far")
+                    .font(PlantPotChrome.body(14))
+                    .foregroundColor(PlantPotChrome.muted)
+            }
+            DoctorHomeSegmentBar(parts: total == 0 ? [] : [
+                (Double(recovered) / denom, PlantPotChrome.forest),
+                (Double(recovering) / denom, PlantPotChrome.needsCare),
+                (Double(max(total - recovered - recovering, 0)) / denom, PlantPotChrome.muted.opacity(0.35))
+            ])
+            HStack(spacing: 16) {
+                legend("Recovered", recovered, PlantPotChrome.forest)
+                legend("In recovery", recovering, PlantPotChrome.needsCare)
+            }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .doctorHomeCard()
+    }
+
+    private func legend(_ label: String, _ count: Int, _ color: Color) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(label)
+            Text("\(count)").font(PlantPotChrome.heading(12))
+        }
+        .font(PlantPotChrome.caption(12))
+        .foregroundColor(PlantPotChrome.ink)
     }
 }
 
@@ -191,6 +288,13 @@ private struct DoctorHomeCardModifier: ViewModifier {
 }
 
 extension View {
+    func dashedCard() -> some View {
+        overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(PlantPotChrome.muted.opacity(0.3), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+        )
+    }
+
     func doctorHomeCard() -> some View {
         modifier(DoctorHomeCardModifier())
     }
@@ -206,7 +310,7 @@ extension View {
                     DoctorHomeCheckCard(pickedPhoto: $photo, onDiagnose: {})
                     DoctorHomeRecoveryRow(item: .preview)
                     DoctorHomeDiagnosisRow(item: .preview)
-                    DoctorHomeStatTile(value: "3", label: "Checks")
+                    DoctorHomeSummaryCard(total: 12, recovered: 9, recovering: 2)
                 }
                 .padding()
             }

@@ -110,6 +110,33 @@ struct PlantCandidatePicker: View {
     }
 }
 
+/// "Could be…" rows for the picked symptoms, taken from the disease guide data.
+struct PlantDetectedSuggestions: View {
+    var suggestions: [DiseaseGuide]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Could be")
+                .font(PlantPotChrome.heading(16))
+                .foregroundColor(PlantPotChrome.ink)
+            ForEach(suggestions, id: \.name) { guide in
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(guide.name)
+                        .font(PlantPotChrome.heading(14))
+                        .foregroundColor(PlantPotChrome.forest)
+                    Text(guide.sign)
+                        .font(PlantPotChrome.caption(12))
+                        .foregroundColor(PlantPotChrome.muted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(14)
+        .plantDetectedCard()
+    }
+}
+
 struct PlantDetectedSymptomGrid: View {
     let symptoms: [String]
     @Binding var selectedSymptoms: Set<String>

@@ -36,7 +36,7 @@ final class AppModel {
         reminders = saved?.reminders ?? ReminderSettings()
         weather = saved?.weather
         goals = saved?.goals ?? [.air, .edible]
-        spaces = saved?.spaces ?? [.balcony]
+        spaces = saved?.spaces ?? [.outdoor]
         sun = saved?.sun ?? .partial
         customSpaces = saved?.customSpaces ?? []
         wishlist = saved?.wishlist ?? []
@@ -163,7 +163,7 @@ final class AppModel {
         reminders = ReminderSettings()
         weather = nil
         goals = [.air, .edible]
-        spaces = [.balcony]
+        spaces = [.outdoor]
         sun = .partial
         customSpaces = []
         wishlist = []

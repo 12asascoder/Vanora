@@ -141,9 +141,10 @@ struct GardenIndoorScene: View {
                             onFinished: onClearNewlyAdded
                         )
                     }
-                    Image(plant.artName)
+                    Image(plant.gardenArtName)
                         .resizable()
                         .frame(width: frame.width, height: frame.height)
+                        .gardenSpeciesFade(plant.showsFadedSpeciesArt)
                         .rotationEffect(.degrees(sway), anchor: foot)
                         .scaleEffect(hasAppeared ? 1 : 0.2, anchor: foot)
                     IndoorPot(color: Color(gardenHex: spot.pot))

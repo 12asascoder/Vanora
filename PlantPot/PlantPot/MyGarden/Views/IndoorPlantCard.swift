@@ -10,7 +10,7 @@ struct IndoorPlantCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                GardenPlantThumbnail(artName: plant.artName, side: 58, tint: 0xF5F0E4)
+                GardenPlantThumbnail(artName: plant.gardenArtName, side: 58, tint: 0xF5F0E4)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plant.name)
                         .font(GardenFont.rounded(20))

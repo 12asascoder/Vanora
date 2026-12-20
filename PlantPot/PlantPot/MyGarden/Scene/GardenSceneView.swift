@@ -24,6 +24,8 @@ struct GardenSceneLayers {
     var gardenerAsset = GardenerGender.female.artName
     /// Original artwork, or stations beside the cottage with beds that grow downwards.
     var arrangement: GardenArrangement = .classic
+    /// Species-specific plant illustrations, the same ones Home and the plant details use.
+    var speciesArt = true
 }
 
 // MARK: - Scene
@@ -229,6 +231,7 @@ struct GardenSceneView<Extras: View>: View {
                 isSelected: plant.id == selection.selectedPlantID,
                 hasAppeared: hasAppeared,
                 isNewlyAdded: plant.id == newlyAddedPlantID,
+                usesSpeciesArt: layers.speciesArt,
                 onRippleFinished: onClearNewlyAdded
             ) {
                 selection.onSelect(plant)

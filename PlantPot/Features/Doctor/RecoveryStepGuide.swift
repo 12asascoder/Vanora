@@ -10,11 +10,17 @@ enum RecoveryStepGuide {
 
     static func guide(for title: String) -> Guide? {
         let key = title.lowercased()
-        if let exact = byTitle[key] {
+        if let exact = byTitle[key] ?? extras[key] {
             return exact
         }
         return aliases.first { key.contains($0.keyword) }.flatMap { byTitle[$0.title] }
     }
+
+    /// Guides from the `RecoveryGuides+…` files, keyed by lowercase title.
+    private static let extras: [String: Guide] = {
+        let entries = fungalEntries + pestEntries + careEntries
+        return Dictionary(entries.map { ($0.title, Guide(dos: $0.dos, donts: $0.donts)) }) { first, _ in first }
+    }()
 
     /// Fallback-protocol titles that mean the same task as a seeded one.
     private static let aliases: [(keyword: String, title: String)] = [

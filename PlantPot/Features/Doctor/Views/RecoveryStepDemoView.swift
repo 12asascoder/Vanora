@@ -8,180 +8,227 @@ struct RecoveryStepDemoView: View {
     var onMarkDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appeared = false
+    @State private var model: StepViewModel
     @State private var pulse = false
 
+    init(
+        track: RecoveryTrack,
+        task: RecoveryTask,
+        stepIndex: Int,
+        onClose: @escaping () -> Void,
+        onMarkDone: @escaping () -> Void
+    ) {
+        self.track = track
+        self.task = task
+        self.stepIndex = stepIndex
+        self.onClose = onClose
+        self.onMarkDone = onMarkDone
+        _model = State(initialValue: StepViewModel(
+            dos: RecoveryCopy.substeps(for: task).prefix(3).map(\.title),
+            donts: RecoveryCopy.donts(for: task),
+            isDone: task.isDone
+        ))
+    }
+
     private var stepCount: Int { max(track.todaysTasks.count, 1) }
-
-    private var dos: [String] {
-        RecoveryCopy.substeps(for: task).prefix(3).map(\.title)
-    }
-
-    private var donts: [String] {
-        RecoveryCopy.donts(for: task)
-    }
+    private var isActive: Bool { model.allChecked || task.isDone }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                PlantPotBackButton(action: onClose)
-                Spacer()
-                Text("Step \(stepIndex + 1) of \(stepCount) · Day \(track.day)")
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.ink)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(PlantPotChrome.sage.opacity(0.4)))
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-
-            stepProgress
+            topBar
+            ProgressSegments(count: stepCount, filled: Double(stepIndex) + model.progress)
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
-
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    RecoveryDemoArt(kind: RecoveryCopy.demoKind(for: task), pulsing: pulse)
-                        .frame(height: 160)
-                        .frame(maxWidth: .infinity)
-                        .background(
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .fill(PlantPotChrome.sage.opacity(0.35))
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .opacity(appeared ? 1 : 0)
-                        .offset(y: appeared ? 0 : 12)
-
-                    Text(task.title)
-                        .font(PlantPotChrome.title(26))
-                        .foregroundColor(PlantPotChrome.ink)
-                        .opacity(appeared ? 1 : 0)
-                        .offset(y: appeared ? 0 : 8)
-
-                    doDontCard(isDo: true, items: Array(dos))
-                        .opacity(appeared ? 1 : 0)
-                        .offset(y: appeared ? 0 : 10)
-
-                    doDontCard(isDo: false, items: donts)
-                        .opacity(appeared ? 1 : 0)
-                        .offset(y: appeared ? 0 : 10)
-
-                    Text("Why: \(RecoveryCopy.why(for: task))")
-                        .font(PlantPotChrome.body(13))
-                        .foregroundColor(PlantPotChrome.muted)
-                        .opacity(appeared ? 1 : 0)
+                VStack(alignment: .leading, spacing: 18) {
+                    hero.staggerIn(0, shown: model.hasAppeared)
+                    titleBlock.staggerIn(1, shown: model.hasAppeared)
+                    doSection.staggerIn(2, shown: model.hasAppeared)
+                    avoidSection.staggerIn(3, shown: model.hasAppeared)
+                    whyCard.staggerIn(4, shown: model.hasAppeared)
                 }
                 .padding(20)
-                .padding(.bottom, 120)
             }
+            .scrollIndicators(.hidden)
+            bottomBar.staggerIn(5, shown: model.hasAppeared)
+        }
+        .background(RecoveryPalette.background.ignoresSafeArea())
+        .onAppear {
+            model.hasAppeared = true
+            if reduceMotion == false {
+                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { pulse = true }
+            }
+        }
+        .task(id: model.hasAppeared) {
+            guard model.hasAppeared, reduceMotion == false else { return }
+            try? await Task.sleep(for: .seconds(Motion.shakeDelay))
+            model.shakeReady = true
+        }
+        .task(id: model.isFinishing) {
+            guard model.isFinishing else { return }
+            try? await Task.sleep(for: .seconds(Motion.advanceDelay))
+            onMarkDone()
+        }
+    }
 
-            Button {
-                Haptics.success()
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) {
-                    onMarkDone()
-                }
-            } label: {
-                Label(finishTitle, systemImage: "checkmark")
-                    .font(PlantPotChrome.heading(15))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(
-                        Capsule().fill(
-                            task.isDone
-                                ? PlantPotChrome.forest.opacity(0.45)
-                                : PlantPotChrome.forest
-                        )
-                    )
+    private var topBar: some View {
+        HStack {
+            PlantPotBackButton(action: onClose)
+            Spacer()
+            Text("Step \(stepIndex + 1) of \(stepCount) · Day \(track.day)")
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
+                .foregroundStyle(RecoveryPalette.primary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(RecoveryPalette.primaryLight))
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    private var hero: some View {
+        let kind = RecoveryCopy.demoKind(for: task)
+        return Group {
+            if kind == .remove || kind == .wipe {
+                LeafHeroView(tool: kind == .wipe ? .cloth : .scissors, allClean: model.allChecked)
+            } else {
+                RecoveryDemoArt(kind: kind, pulsing: pulse)
             }
-            .buttonStyle(.plain)
-            .disabled(task.isDone)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
-            .background(PlantPotChrome.cream.ignoresSafeArea(edges: .bottom))
-            .sensoryFeedback(.success, trigger: task.isDone)
         }
-        .background(PlantPotChrome.cream.ignoresSafeArea())
-        .onAppear(perform: playEntrance)
-        .onChange(of: task.id) { _, _ in
-            playEntrance()
+        .frame(maxWidth: .infinity)
+        .frame(height: 190)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(LinearGradient(
+                    colors: [RecoveryPalette.primaryLight, RecoveryPalette.primaryLight.opacity(0.6)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ))
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(task.title)
+                .font(.system(.title, design: .rounded, weight: .bold))
+                .foregroundStyle(RecoveryPalette.text)
+                .accessibilityAddTraits(.isHeader)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var doSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionLabel("Do · tick as you go", color: RecoveryPalette.secondary)
+            Text("Work through these in order. Tick each one when it’s done, then tap the button below.")
+                .font(.system(.footnote, design: .rounded))
+                .foregroundStyle(RecoveryPalette.secondary)
+                .padding(.horizontal, 4)
+            card {
+                ForEach(Array(model.dos.enumerated()), id: \.offset) { index, item in
+                    if index > 0 { divider }
+                    CheckRow(title: item, isChecked: model.isChecked(index)) {
+                        withAnimation(Motion.progress) { model.toggle(index) }
+                    }
+                }
+            }
+        }
+    }
+
+    private var avoidSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionLabel("Avoid", color: RecoveryPalette.danger)
+            card {
+                ForEach(Array(model.donts.enumerated()), id: \.offset) { index, item in
+                    if index > 0 { divider }
+                    AvoidRow(text: item, shakeTrigger: model.shakeReady)
+                }
+            }
+        }
+    }
+
+    private var whyCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Why this helps", systemImage: "lightbulb")
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .foregroundStyle(RecoveryPalette.primary)
+            Text(RecoveryCopy.why(for: task))
+                .font(.system(.footnote, design: .rounded))
+                .foregroundStyle(RecoveryPalette.text)
+            if task.when.isEmpty == false {
+                Text("When: \(task.when)")
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(RecoveryPalette.secondary)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(RecoveryPalette.primaryLight))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: 0) {
+            RecoveryPalette.divider.frame(height: 1)
+            Button { model.finish() } label: { buttonLabel }
+                .buttonStyle(PrimaryButtonStyle(isActive: isActive))
+                .disabled(task.isDone || model.isFinishing)
+                .phaseAnimator(
+                    model.allChecked && reduceMotion == false ? [1.0, Motion.pulseScale, 1.0] : [1.0],
+                    trigger: model.allChecked
+                ) { content, scale in
+                    content.scaleEffect(scale)
+                } animation: { _ in
+                    Motion.press
+                }
+                .sensoryFeedback(.success, trigger: model.isFinishing)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+        }
+        .background(RecoveryPalette.background.ignoresSafeArea(edges: .bottom))
+    }
+
+    private var buttonLabel: some View {
+        ZStack {
+            Label(finishTitle, systemImage: "checkmark")
+                .opacity(model.isFinishing ? 0 : 1)
+            CheckmarkShape()
+                .trim(from: 0, to: model.isFinishing ? 1 : 0)
+                .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                .frame(width: 28, height: 28)
+        }
+        .animation(reduceMotion ? Motion.reducedFade : Motion.tick, value: model.isFinishing)
     }
 
     private var finishTitle: String {
         if task.isDone {
             return "Done"
         }
-        if stepIndex >= stepCount - 1 {
-            return "Finish today"
-        }
-        return "Done, next step"
+        return stepIndex >= stepCount - 1 ? "Finish today" : "Done, next step"
     }
 
-    private var stepProgress: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<stepCount, id: \.self) { index in
-                Capsule()
-                    .fill(
-                        index <= stepIndex
-                            ? PlantPotChrome.forest
-                            : PlantPotChrome.sage.opacity(0.35)
-                    )
-                    .frame(height: 5)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.85), value: stepIndex)
-            }
-        }
+    private var divider: some View {
+        RecoveryPalette.divider
+            .frame(height: 1)
+            .padding(.leading, 42)
     }
 
-    private func doDontCard(isDo: Bool, items: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(isDo ? "Do" : "Don’t")
-                .font(PlantPotChrome.heading(15))
-                .foregroundColor(isDo ? PlantPotChrome.forest : PlantPotTheme.danger)
-            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: isDo ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .foregroundColor(isDo ? PlantPotChrome.forest : PlantPotTheme.danger)
-                        .symbolEffect(.bounce, value: appeared && reduceMotion == false)
-                    Text(item)
-                        .font(PlantPotChrome.body(14))
-                        .foregroundColor(PlantPotChrome.ink)
-                }
-                .opacity(appeared ? 1 : 0)
-                .offset(x: appeared ? 0 : (isDo ? -8 : 8))
-                .animation(
-                    .spring(response: 0.45, dampingFraction: 0.84).delay(Double(index) * 0.06 + 0.12),
-                    value: appeared
-                )
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(
-                    isDo
-                        ? PlantPotChrome.sage.opacity(0.28)
-                        : PlantPotTheme.danger.opacity(0.12)
-                )
-        )
+    private func sectionLabel(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.system(.footnote, design: .rounded, weight: .medium))
+            .textCase(.uppercase)
+            .tracking(0.8)
+            .foregroundStyle(color)
+            .padding(.leading, 4)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private func playEntrance() {
-        appeared = false
-        pulse = false
-        guard reduceMotion == false else {
-            appeared = true
-            pulse = true
-            return
-        }
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
-            appeared = true
-        }
-        withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
-            pulse = true
-        }
+    private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 0, content: content)
+            .padding(.leading, 16)
+            .padding(.trailing, 16)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(RecoveryPalette.card))
     }
 }
 
