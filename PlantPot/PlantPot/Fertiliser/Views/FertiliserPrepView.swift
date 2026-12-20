@@ -38,7 +38,7 @@ struct FertiliserPrepView: View {
                     .padding(.vertical, 6)
                     .background(Capsule().fill(GardenPalette.surface.opacity(0.95)))
             } trailing: {
-                GardenCircleButton(systemImage: "bell", isFilled: false, label: "Save and leave", action: saveAndLeave)
+                EmptyView()
             }
         }
         .background(GardenPalette.canvas.ignoresSafeArea())

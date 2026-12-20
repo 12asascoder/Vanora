@@ -7,9 +7,16 @@ import Observation
 /// the recipe itself is never affected.
 @Observable
 final class FertiliserStore {
+    private static let savedRecipesKey = "plantpot.savedRecipes.v1"
+
     let recipes: [FertiliserRecipe]
     private(set) var batches: [FertiliserBatch] {
         didSet { onChange?() }
+    }
+    private(set) var savedRecipeIDs: Set<String> {
+        didSet {
+            UserDefaults.standard.set(Array(savedRecipeIDs), forKey: Self.savedRecipesKey)
+        }
     }
     /// Plant research used by the Recommended section.
     let recommendationData: FertiliserRecommendationData
@@ -23,7 +30,25 @@ final class FertiliserStore {
     ) {
         self.recipes = recipes
         self.batches = batches ?? Self.sampleBatches()
+        let saved = UserDefaults.standard.stringArray(forKey: Self.savedRecipesKey) ?? []
+        self.savedRecipeIDs = Set(saved)
         self.recommendationData = recommendationData
+    }
+
+    var savedRecipes: [FertiliserRecipe] {
+        recipes.filter { savedRecipeIDs.contains($0.id) }
+    }
+
+    func isRecipeSaved(_ id: String) -> Bool {
+        savedRecipeIDs.contains(id)
+    }
+
+    func toggleSavedRecipe(_ id: String) {
+        if savedRecipeIDs.contains(id) {
+            savedRecipeIDs.remove(id)
+        } else {
+            savedRecipeIDs.insert(id)
+        }
     }
 
     // MARK: - Lookup

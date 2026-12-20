@@ -18,7 +18,11 @@ struct FertiliserHomeView: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
-                FertiliserHomeHero(width: proxy.size.width, batchCount: store.activeBatches.count)
+                FertiliserHomeHero(
+                    width: proxy.size.width,
+                    batchCount: store.activeBatches.count,
+                    batchProgress: averageBatchProgress
+                )
                 Text("Fertiliser")
                     .font(GardenFont.rounded(28))
                     .foregroundStyle(GardenPalette.ink)
@@ -118,6 +122,16 @@ struct FertiliserHomeView: View {
         .padding(.horizontal, 20)
     }
 
+    private var averageBatchProgress: Double {
+        let batches = store.activeBatches
+        guard !batches.isEmpty else { return 0 }
+        let total = batches.reduce(0.0) { sum, batch in
+            let stepCount = store.recipe(batch.recipeID)?.steps.count ?? 1
+            return sum + Double(batch.currentStep) / Double(max(stepCount, 1))
+        }
+        return total / Double(batches.count)
+    }
+
     private func confirmDelete(_ batchID: FertiliserBatch.ID) {
         pendingDeletion = batchID
         isConfirmingDelete = true
@@ -176,6 +190,7 @@ struct FertiliserHomeView: View {
 struct FertiliserHomeHero: View {
     let width: CGFloat
     let batchCount: Int
+    var batchProgress: Double = 0
 
     var body: some View {
         let viewport = GardenViewport(
@@ -195,7 +210,7 @@ struct FertiliserHomeHero: View {
                 TossedScraps(viewport: drawn, time: time, origin: ScenePoint(xUnits: 66.6, yUnits: 133.2))
                 if batchCount > 0 {
                     MixBadge(
-                        progress: 0.58,
+                        progress: batchProgress,
                         label: batchCount == 1 ? "1 batch" : "\(batchCount) batches",
                         diameter: drawn.length(5.2) * drawn.magnification
                     )

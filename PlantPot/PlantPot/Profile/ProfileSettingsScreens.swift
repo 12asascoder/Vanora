@@ -10,14 +10,17 @@ struct WishlistView: View {
 
     var body: some View {
         ProfilePage(title: "My wishlist", path: $path) {
-            Text("Plants you bookmarked. Add one to your garden whenever you’re ready.")
+            Text("Plants and recipes you bookmarked. Add one to your garden whenever you’re ready.")
                 .font(.system(size: 15))
                 .foregroundStyle(GardenPalette.inkSecondary)
-            if app.wishlistPlants.isEmpty {
+            if app.wishlistPlants.isEmpty && app.fertiliser.savedRecipes.isEmpty {
                 emptyState
             } else {
                 ForEach(app.wishlistPlants) { plant in
                     row(plant)
+                }
+                ForEach(app.fertiliser.savedRecipes) { recipe in
+                    recipeRow(recipe)
                 }
                 Button("Explore plants") {
                     onAddPlant(.addPlant)
@@ -62,6 +65,40 @@ struct WishlistView: View {
         )
     }
 
+    private func recipeRow(_ recipe: FertiliserRecipe) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                RecipeArtView(art: recipe.art)
+                    .frame(width: 56, height: 56)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color(gardenHex: recipe.tint))
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(recipe.name)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(GardenPalette.ink)
+                    Text(recipe.typeLabel)
+                        .font(.system(size: 13))
+                        .foregroundStyle(GardenPalette.inkSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            Button("Remove") {
+                withAnimation {
+                    app.fertiliser.toggleSavedRecipe(recipe.id)
+                }
+            }
+            .buttonStyle(SetupButtonStyle(kind: .secondary, height: 48))
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(GardenPalette.surface))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(GardenPalette.border, lineWidth: 1)
+        )
+    }
+
     private var emptyState: some View {
         VStack(spacing: 12) {
             GardenPlantThumbnail(artName: "plant-tulsi-healthy", side: 96)
@@ -69,7 +106,7 @@ struct WishlistView: View {
             Text("Your wishlist is empty")
                 .font(GardenFont.rounded(19))
                 .foregroundStyle(GardenPalette.ink)
-            Text("Tap the bookmark on any plant you discover and it will wait for you here.")
+            Text("Tap the bookmark on any plant or recipe you discover and it will wait for you here.")
                 .font(.system(size: 15))
                 .foregroundStyle(GardenPalette.inkSecondary)
                 .multilineTextAlignment(.center)

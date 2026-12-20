@@ -3,6 +3,7 @@ import UIKit
 
 struct PlantDetectedIdentityCard: View {
     var draft: DetectedDraft
+    @State private var decodedImage: UIImage?
 
     var body: some View {
         HStack(spacing: 14) {
@@ -22,11 +23,19 @@ struct PlantDetectedIdentityCard: View {
         }
         .padding(14)
         .plantDetectedCard()
+        .onAppear {
+            if decodedImage == nil, let data = draft.photo {
+                decodedImage = UIImage(data: data)
+            }
+        }
+        .onChange(of: draft.photo) { _, newData in
+            decodedImage = newData.flatMap { UIImage(data: $0) }
+        }
     }
 
     private var photoThumb: some View {
         Group {
-            if let data = draft.photo, let image = UIImage(data: data) {
+            if let image = decodedImage {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
