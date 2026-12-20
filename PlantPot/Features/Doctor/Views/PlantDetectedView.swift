@@ -9,6 +9,7 @@ struct PlantDetectedView: View {
     @State private var notes: String
     @State private var selectedSymptoms: Set<String>
     @State private var typedName = ""
+    @FocusState private var nameFocused: Bool
     @State private var showAddAlert = false
     @State private var didAskToAdd = false
 
@@ -58,7 +59,7 @@ struct PlantDetectedView: View {
 
     /// True while the plant has no name, or the name on the draft is the one the user typed.
     private var asksForName: Bool {
-        draft.plantName.isEmpty || (trimmedName.isEmpty == false && draft.plantName == trimmedName)
+        draft.plantName.isEmpty || nameFocused || (trimmedName.isEmpty == false && draft.plantName == trimmedName)
     }
 
     private var hasName: Bool {
@@ -135,6 +136,7 @@ struct PlantDetectedView: View {
                 .foregroundColor(PlantPotChrome.ink)
             TextField("e.g. Monstera, or your own nickname", text: $typedName)
                 .font(PlantPotChrome.body(15))
+                .focused($nameFocused)
                 .textInputAutocapitalization(.words)
                 .submitLabel(.done)
                 .padding(12)

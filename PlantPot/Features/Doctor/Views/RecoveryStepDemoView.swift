@@ -45,11 +45,12 @@ struct RecoveryStepDemoView: View {
                     titleBlock.staggerIn(1, shown: model.hasAppeared)
                     doSection.staggerIn(2, shown: model.hasAppeared)
                     avoidSection.staggerIn(3, shown: model.hasAppeared)
+                    whyCard.staggerIn(4, shown: model.hasAppeared)
                 }
                 .padding(20)
             }
             .scrollIndicators(.hidden)
-            bottomBar.staggerIn(4, shown: model.hasAppeared)
+            bottomBar.staggerIn(5, shown: model.hasAppeared)
         }
         .background(RecoveryPalette.background.ignoresSafeArea())
         .onAppear {
@@ -125,6 +126,10 @@ struct RecoveryStepDemoView: View {
     private var doSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionLabel("Do · tick as you go", color: RecoveryPalette.secondary)
+            Text("Work through these in order. Tick each one when it’s done, then tap the button below.")
+                .font(.system(.footnote, design: .rounded))
+                .foregroundStyle(RecoveryPalette.secondary)
+                .padding(.horizontal, 4)
             card {
                 ForEach(Array(model.dos.enumerated()), id: \.offset) { index, item in
                     if index > 0 { divider }
@@ -146,6 +151,26 @@ struct RecoveryStepDemoView: View {
                 }
             }
         }
+    }
+
+    private var whyCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Why this helps", systemImage: "lightbulb")
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .foregroundStyle(RecoveryPalette.primary)
+            Text(RecoveryCopy.why(for: task))
+                .font(.system(.footnote, design: .rounded))
+                .foregroundStyle(RecoveryPalette.text)
+            if task.when.isEmpty == false {
+                Text("When: \(task.when)")
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(RecoveryPalette.secondary)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(RecoveryPalette.primaryLight))
+        .accessibilityElement(children: .combine)
     }
 
     private var bottomBar: some View {
