@@ -3,6 +3,7 @@ import SwiftUI
 enum RecoveryDemoKind: Equatable {
     case inspect
     case remove
+    case wipe
     case airflow
     case water
     case photo
@@ -22,7 +23,7 @@ struct RecoveryDemoArt: View {
                 switch kind {
                 case .inspect:
                     inspectArt(time: clock)
-                case .remove:
+                case .remove, .wipe:
                     removeArt(time: clock)
                 case .airflow:
                     airflowArt(time: clock)

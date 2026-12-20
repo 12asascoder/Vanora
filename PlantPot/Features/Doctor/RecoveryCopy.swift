@@ -79,6 +79,9 @@ enum RecoveryCopy {
         if title.contains("photo") || title.contains("check-in") || title.contains("check in") {
             return .photo
         }
+        if title.contains("wipe") || title.contains("dust") {
+            return .wipe
+        }
         if title.contains("water") || title.contains("mist") || title.contains("dry") {
             return .water
         }

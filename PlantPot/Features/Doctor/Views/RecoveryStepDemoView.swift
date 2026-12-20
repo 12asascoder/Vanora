@@ -88,8 +88,8 @@ struct RecoveryStepDemoView: View {
     private var hero: some View {
         let kind = RecoveryCopy.demoKind(for: task)
         return Group {
-            if kind == .remove {
-                LeafHeroView(allClean: model.allChecked)
+            if kind == .remove || kind == .wipe {
+                LeafHeroView(tool: kind == .wipe ? .cloth : .scissors, allClean: model.allChecked)
             } else {
                 RecoveryDemoArt(kind: kind, pulsing: pulse)
             }

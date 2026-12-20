@@ -14,10 +14,11 @@ enum Motion {
     static let snipHold = 4.6
     static let snipOpen = 0.15
     static let snipClose = 0.15
-    static let bladeOpenDegrees = 16.0
+    static let bladeRestDegrees = 18.0
     static let spotShrink = 0.45
     static let spotHold = 0.4
     static let spotRegrow = 0.8
+    static let snipTail = spotShrink + spotHold + spotRegrow - snipClose
     static let allClean = Animation.spring(duration: 0.5, bounce: 0.25)
     // Checklist and progress
     static let tick = Animation.spring(duration: 0.35, bounce: 0.35)

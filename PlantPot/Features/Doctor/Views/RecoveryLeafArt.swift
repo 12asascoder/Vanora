@@ -58,14 +58,25 @@ nonisolated struct ScissorsShape: Shape {
         let size = min(rect.width, rect.height)
         let pivot = CGPoint(x: rect.midX, y: rect.midY)
         var path = Path()
+        let handleSpread = 24.0
         for side in [1.0, -1.0] {
-            let angle = (-45 + side * openDegrees / 2) * .pi / 180
-            let cosine = CGFloat(cos(angle))
-            let sine = CGFloat(sin(angle))
-            let ringCentre = CGPoint(x: pivot.x - cosine * size * 0.26, y: pivot.y - sine * size * 0.26)
+            // Each piece pivots as one: the blade goes up-right, the handle crosses to the other side.
+            let bladeAngle = (-45 + side * openDegrees / 2) * .pi / 180
+            let handleAngle = (135 - side * (handleSpread - openDegrees / 2)) * .pi / 180
+            let ringReach = size * 0.27
             let ringRadius = size * 0.09
-            let ringEdge = CGPoint(x: pivot.x - cosine * size * 0.17, y: pivot.y - sine * size * 0.17)
-            let tip = CGPoint(x: pivot.x + cosine * size * 0.46, y: pivot.y + sine * size * 0.46)
+            let ringCentre = CGPoint(
+                x: pivot.x + CGFloat(cos(handleAngle)) * ringReach,
+                y: pivot.y + CGFloat(sin(handleAngle)) * ringReach
+            )
+            let ringEdge = CGPoint(
+                x: pivot.x + CGFloat(cos(handleAngle)) * (ringReach - ringRadius),
+                y: pivot.y + CGFloat(sin(handleAngle)) * (ringReach - ringRadius)
+            )
+            let tip = CGPoint(
+                x: pivot.x + CGFloat(cos(bladeAngle)) * size * 0.46,
+                y: pivot.y + CGFloat(sin(bladeAngle)) * size * 0.46
+            )
             path.addEllipse(in: CGRect(
                 x: ringCentre.x - ringRadius,
                 y: ringCentre.y - ringRadius,
@@ -73,6 +84,7 @@ nonisolated struct ScissorsShape: Shape {
                 height: ringRadius * 2
             ))
             path.move(to: ringEdge)
+            path.addLine(to: pivot)
             path.addLine(to: tip)
         }
         return path
@@ -80,13 +92,16 @@ nonisolated struct ScissorsShape: Shape {
 }
 
 private struct HeroFrame {
-    var blade = 0.0
+    var blade = Motion.bladeRestDegrees
     var spot = 1.0
 }
 
 /// A spotted leaf that sways, with scissors that snip a spot away every few seconds.
 /// The loop pauses off screen, in the background and with Reduce Motion.
 struct LeafHeroView: View {
+    enum Tool { case scissors, cloth }
+
+    var tool: Tool = .scissors
     var allClean: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -128,10 +143,10 @@ struct LeafHeroView: View {
     @KeyframesBuilder<HeroFrame>
     private var snipKeyframes: some Keyframes<HeroFrame> {
         KeyframeTrack(\.blade) {
-            LinearKeyframe(0, duration: Motion.snipHold)
-            SpringKeyframe(Motion.bladeOpenDegrees, duration: Motion.snipOpen, spring: .snappy)
-            SpringKeyframe(0, duration: Motion.snipClose, spring: .bouncy)
-            LinearKeyframe(0, duration: Motion.spotShrink + Motion.spotHold + Motion.spotRegrow - Motion.snipClose)
+            LinearKeyframe(Motion.bladeRestDegrees, duration: Motion.snipHold)
+            SpringKeyframe(0, duration: Motion.snipOpen, spring: .snappy)
+            SpringKeyframe(Motion.bladeRestDegrees, duration: Motion.snipClose, spring: .bouncy)
+            LinearKeyframe(Motion.bladeRestDegrees, duration: Motion.snipTail)
         }
         KeyframeTrack(\.spot) {
             LinearKeyframe(1, duration: Motion.snipHold + Motion.snipOpen)
@@ -149,13 +164,7 @@ struct LeafHeroView: View {
         ZStack {
             leaf(frame: frame, sway: sway)
                 .offset(x: -34, y: 4)
-            ScissorsShape(openDegrees: frame.blade)
-                .stroke(
-                    RecoveryPalette.danger,
-                    style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
-                )
-                .frame(width: 78, height: 78)
-                .offset(x: 46, y: 8)
+            toolView(frame: frame)
             if allClean {
                 Image(systemName: "sparkles")
                     .font(.title)
@@ -166,6 +175,32 @@ struct LeafHeroView: View {
             }
         }
         .animation(Motion.allClean, value: allClean)
+    }
+
+    @ViewBuilder
+    private func toolView(frame: HeroFrame) -> some View {
+        switch tool {
+        case .scissors:
+            ScissorsShape(openDegrees: frame.blade)
+                .stroke(
+                    RecoveryPalette.danger,
+                    style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
+                )
+                .frame(width: 84, height: 84)
+                .offset(x: 46, y: 8)
+        case .cloth:
+            // The "blade" track doubles as the wipe: the cloth sweeps toward the leaf and back.
+            let sweep = 1 - frame.blade / Motion.bladeRestDegrees
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(RecoveryPalette.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(RecoveryPalette.ring, lineWidth: 2)
+                )
+                .frame(width: 46, height: 34)
+                .rotationEffect(.degrees(-18))
+                .offset(x: 50 - 56 * sweep, y: 14 - 10 * sweep)
+        }
     }
 
     private func leaf(frame: HeroFrame, sway: Double) -> some View {
