@@ -11,6 +11,7 @@ struct DoctorHomeView: View {
     @State private var historyFilter: DoctorHistoryFilter = .all
     @State private var showFullHistory = false
     @State private var photoError: String?
+    @State private var recoveryPage: UUID?
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -131,11 +132,38 @@ struct DoctorHomeView: View {
             if recovering.isEmpty {
                 emptyRecoveries
             } else {
-                ForEach(recovering.prefix(3)) { item in
-                    DoctorHomeRecoveryRow(item: item)
-                        .onTapGesture {
-                            Task { await model.openRecent(item, app: app, store: store, router: router) }
-                        }
+                recoveryCarousel(Array(recovering.prefix(5)))
+            }
+        }
+    }
+
+    private func recoveryCarousel(_ items: [DiagnosisSummary]) -> some View {
+        VStack(spacing: 10) {
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 12) {
+                    ForEach(items) { item in
+                        DoctorHomeRecoveryRow(item: item)
+                            .containerRelativeFrame(.horizontal) { width, _ in items.count > 1 ? width * 0.88 : width }
+                            .onTapGesture {
+                                Task { await model.openRecent(item, app: app, store: store, router: router) }
+                            }
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $recoveryPage)
+            .scrollIndicators(.hidden)
+            .padding(.horizontal, -PlantPotTheme.Space.screen)
+            .contentMargins(.horizontal, PlantPotTheme.Space.screen, for: .scrollContent)
+            if items.count > 1 {
+                HStack(spacing: 6) {
+                    ForEach(items) { item in
+                        let active = (recoveryPage ?? items[0].id) == item.id
+                        Capsule()
+                            .fill(active ? PlantPotChrome.forest : PlantPotChrome.muted.opacity(0.3))
+                            .frame(width: active ? 18 : 6, height: 6)
+                    }
                 }
             }
         }
@@ -143,17 +171,31 @@ struct DoctorHomeView: View {
 
     private var emptyRecoveries: some View {
         VStack(spacing: 10) {
+            Image(systemName: "leaf.fill")
+                .font(.system(size: 30))
+                .foregroundColor(PlantPotChrome.thriving)
+                .padding(.top, 4)
             Text("No recoveries yet")
                 .font(PlantPotChrome.heading(16))
                 .foregroundColor(PlantPotChrome.ink)
-            Text("A recovery plan appears here after you diagnose a plant.")
+            Text("Scan a struggling plant and its step-by-step recovery plan will live here.")
                 .font(PlantPotChrome.caption(12))
                 .foregroundColor(PlantPotChrome.muted)
                 .multilineTextAlignment(.center)
+            Button(action: diagnose) {
+                Text("Check a plant")
+                    .font(PlantPotChrome.heading(14))
+                    .foregroundColor(PlantPotChrome.forest)
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 11)
+                    .background(Capsule().stroke(PlantPotChrome.forest, lineWidth: 1.2))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .doctorHomeCard()
+        .dashedCard()
     }
 
     private var historySection: some View {
@@ -163,16 +205,19 @@ struct DoctorHomeView: View {
                     .font(PlantPotChrome.heading(18))
                     .foregroundColor(PlantPotChrome.ink)
                 Spacer()
-                Button("See all") { showFullHistory = true }
-                    .font(PlantPotChrome.heading(13))
-                    .foregroundColor(PlantPotChrome.forest)
+                Button {
+                    showFullHistory = true
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("See all")
+                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
+                    }
+                }
+                .font(PlantPotChrome.heading(13))
+                .foregroundColor(PlantPotChrome.forest)
             }
 
-            HStack(spacing: 10) {
-                DoctorHomeStatTile(value: "\(model.recent.count)", label: "Checks")
-                DoctorHomeStatTile(value: "\(recoveredCount)", label: "Recovered")
-                DoctorHomeStatTile(value: "\(recoveringCount)", label: "In recovery")
-            }
+            DoctorHomeSummaryCard(total: model.recent.count, recovered: recoveredCount, recovering: recoveringCount)
 
             ForEach(model.recent.prefix(3)) { item in
                 DoctorHomeDiagnosisRow(item: item)
@@ -182,10 +227,7 @@ struct DoctorHomeView: View {
             }
 
             if model.recent.isEmpty {
-                Text("Past scans will show up here.")
-                    .font(PlantPotChrome.caption(12))
-                    .foregroundColor(PlantPotChrome.muted)
-                    .padding(.top, 2)
+                DoctorHomeGhostRow()
             }
         }
     }
