@@ -225,10 +225,6 @@ struct DoctorHomeView: View {
                         Task { await model.openRecent(item, app: app, store: store, router: router) }
                     }
             }
-
-            if model.recent.isEmpty {
-                DoctorHomeGhostRow()
-            }
         }
     }
 

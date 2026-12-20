@@ -8,6 +8,7 @@ struct PlantDetectedView: View {
 
     @State private var notes: String
     @State private var selectedSymptoms: Set<String>
+    @State private var typedName = ""
     @State private var showAddAlert = false
     @State private var didAskToAdd = false
 
@@ -51,9 +52,22 @@ struct PlantDetectedView: View {
         }
     }
 
+    private var trimmedName: String {
+        typedName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// True while the plant has no name, or the name on the draft is the one the user typed.
+    private var asksForName: Bool {
+        draft.plantName.isEmpty || (trimmedName.isEmpty == false && draft.plantName == trimmedName)
+    }
+
+    private var hasName: Bool {
+        draft.plantName.isEmpty == false
+    }
+
     private var canDiagnose: Bool {
-        selectedSymptoms.isEmpty == false
-            || notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        hasName && (selectedSymptoms.isEmpty == false
+            || notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
     }
 
     private var topBar: some View {
@@ -63,7 +77,7 @@ struct PlantDetectedView: View {
                 .font(PlantPotChrome.title(24))
                 .foregroundColor(PlantPotChrome.ink)
             Spacer()
-            if draft.isLoading == false, draft.errorMessage == nil, draft.plantName.isEmpty == false {
+            if draft.isLoading == false, draft.errorMessage == nil, hasName, asksForName == false {
                 identifiedBadge
             }
         }
@@ -93,6 +107,9 @@ struct PlantDetectedView: View {
                 PlantCandidatePicker(candidates: draft.candidates, onPick: actions.onPickCandidate)
             }
             PlantDetectedIdentityCard(draft: draft)
+            if asksForName {
+                nameField
+            }
             Text("What are you noticing?")
                 .font(PlantPotChrome.heading(18))
                 .foregroundColor(PlantPotChrome.ink)
@@ -111,9 +128,31 @@ struct PlantDetectedView: View {
         }
     }
 
+    private var nameField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("What’s this plant called?")
+                .font(PlantPotChrome.heading(16))
+                .foregroundColor(PlantPotChrome.ink)
+            TextField("e.g. Monstera, or your own nickname", text: $typedName)
+                .font(PlantPotChrome.body(15))
+                .textInputAutocapitalization(.words)
+                .submitLabel(.done)
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
+                .onChange(of: typedName) { _, _ in pushChange() }
+        }
+    }
+
+    private var buttonTitle: String {
+        if hasName == false {
+            return "Tell us the plant’s name"
+        }
+        return canDiagnose ? "Diagnose my plant" : "Tell us what you’re noticing"
+    }
+
     private var diagnoseButton: some View {
         Button(action: analyse) {
-            Text(canDiagnose ? "Diagnose my plant" : "Tell us what you’re noticing")
+            Text(buttonTitle)
                 .font(PlantPotChrome.heading(16))
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -160,6 +199,9 @@ struct PlantDetectedView: View {
     private func pushChange() {
         var copy = draft
         copy.notes = notes
+        if asksForName {
+            copy.plantName = trimmedName
+        }
         copy.symptoms = selectedSymptoms
         actions.onChange(copy)
     }

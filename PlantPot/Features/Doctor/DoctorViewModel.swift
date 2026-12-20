@@ -126,6 +126,9 @@ final class DoctorViewModel {
     func updateDraft(_ draft: DetectedDraft) {
         notes = draft.notes
         symptoms = draft.symptoms
+        if draft.plantName != detectedName {
+            detectedName = draft.plantName
+        }
         if draft.selectedRoomID != selectedPlantID {
             selectCareGardenPlant(draft.selectedRoomID)
         }

@@ -273,25 +273,6 @@ struct DoctorHomeSummaryCard: View {
     }
 }
 
-/// Dashed ghost row shown under an empty history.
-struct DoctorHomeGhostRow: View {
-    var body: some View {
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(PlantPotChrome.muted.opacity(0.12))
-                .frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: 6) {
-                Capsule().fill(PlantPotChrome.muted.opacity(0.12)).frame(width: 110, height: 8)
-                Capsule().fill(PlantPotChrome.muted.opacity(0.12)).frame(width: 70, height: 8)
-            }
-            Spacer()
-            Capsule().fill(PlantPotChrome.muted.opacity(0.12)).frame(width: 52, height: 22)
-        }
-        .padding(14)
-        .dashedCard()
-    }
-}
-
 private struct DoctorHomeCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
