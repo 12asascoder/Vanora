@@ -53,6 +53,10 @@ struct PlantDetectedView: View {
         }
     }
 
+    private var suggestions: [DiseaseGuide] {
+        SymptomDiagnosis.suggestions(symptoms: selectedSymptoms, notes: notes)
+    }
+
     private var trimmedName: String {
         typedName.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -119,6 +123,10 @@ struct PlantDetectedView: View {
                 selectedSymptoms: $selectedSymptoms,
                 onChange: pushChange
             )
+            if suggestions.isEmpty == false {
+                PlantDetectedSuggestions(suggestions: suggestions)
+                    .transition(.opacity)
+            }
             PlantDetectedNotesField(
                 notes: $notes,
                 isRecording: isRecording,

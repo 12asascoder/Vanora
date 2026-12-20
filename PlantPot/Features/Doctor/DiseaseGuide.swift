@@ -63,6 +63,8 @@ struct DiseaseGuide: Sendable {
 
 extension DiseaseGuide {
     static let all: [DiseaseGuide] = fungal + bacterialAndViral + pests + careProblems
+        + moreBacterial + moreViral + morePests + moreCare
+        + nutrientProblems + moreInsects + physiological
 
     private static let fungal: [DiseaseGuide] = [
         DiseaseGuide("Early blight", cause: "fungus (Alternaria)",
