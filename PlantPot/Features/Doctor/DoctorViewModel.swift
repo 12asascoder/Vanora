@@ -18,6 +18,8 @@ final class DoctorViewModel {
     var gardenPromptHandled = false
     var notes = ""
     var symptoms: Set<String> = []
+    /// Chips pre-picked from the photo's colours; the user can untick any of them.
+    var photoHints: Set<String> = []
     var diagnosis: Diagnosis?
     var track: RecoveryTrack?
     var failureMessage = ""
@@ -69,6 +71,8 @@ final class DoctorViewModel {
         photoData = data
         gardenPlants = store.plants
         candidates = []
+        photoHints = symptoms.isEmpty ? PhotoSymptomAnalyzer.hints(for: image) : []
+        symptoms.formUnion(photoHints)
         applyLocalDetection(store: store)
         offerCandidates(store.detector.identify(in: image))
         resolveGardenLink(store: store)

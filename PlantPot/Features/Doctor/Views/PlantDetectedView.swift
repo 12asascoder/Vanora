@@ -118,6 +118,12 @@ struct PlantDetectedView: View {
             Text("What are you noticing?")
                 .font(PlantPotChrome.heading(18))
                 .foregroundColor(PlantPotChrome.ink)
+            if draft.photoHints.isEmpty == false {
+                Label("Some symptoms were picked from your photo. Untick any that are wrong.",
+                      systemImage: "camera.viewfinder")
+                    .font(PlantPotChrome.caption(12))
+                    .foregroundColor(PlantPotChrome.muted)
+            }
             PlantDetectedSymptomGrid(
                 symptoms: symptoms,
                 selectedSymptoms: $selectedSymptoms,

@@ -65,6 +65,7 @@ extension DiseaseGuide {
     static let all: [DiseaseGuide] = fungal + bacterialAndViral + pests + careProblems
         + moreBacterial + moreViral + morePests + moreCare
         + nutrientProblems + moreInsects + physiological
+        + houseplantProblems + vegetableProblems + treeAndFruitProblems + lawnProblems + roseAndFlowerProblems
 
     private static let fungal: [DiseaseGuide] = [
         DiseaseGuide("Early blight", cause: "fungus (Alternaria)",

@@ -179,6 +179,7 @@ struct DetectedDraft {
     /// What the user typed or said — symptom chips are kept apart in `symptoms`.
     var notes: String
     var symptoms: Set<String> = []
+    var photoHints: Set<String> = []
     var isLoading: Bool
     var errorMessage: String?
     var gardenLink: GardenLinkState = .skipped
