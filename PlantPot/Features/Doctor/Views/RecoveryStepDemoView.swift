@@ -114,11 +114,6 @@ struct RecoveryStepDemoView: View {
                 .font(.system(.title, design: .rounded, weight: .bold))
                 .foregroundStyle(RecoveryPalette.text)
                 .accessibilityAddTraits(.isHeader)
-            if task.detail.isEmpty == false {
-                Text(task.detail)
-                    .font(.system(.body, design: .rounded))
-                    .foregroundStyle(RecoveryPalette.secondary)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
