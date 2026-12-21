@@ -85,12 +85,21 @@ struct WishlistView: View {
                 }
                 Spacer(minLength: 0)
             }
-            Button("Remove") {
-                withAnimation {
-                    app.fertiliser.toggleSavedRecipe(recipe.id)
+            HStack(spacing: 10) {
+                Button("Remove") {
+                    withAnimation {
+                        app.fertiliser.toggleSavedRecipe(recipe.id)
+                    }
                 }
+                .buttonStyle(SetupButtonStyle(kind: .secondary, height: 48))
+                Button("Add to fertiliser") {
+                    withAnimation {
+                        _ = app.fertiliser.startBatch(of: recipe)
+                        app.fertiliser.toggleSavedRecipe(recipe.id)
+                    }
+                }
+                .buttonStyle(SetupButtonStyle(height: 48))
             }
-            .buttonStyle(SetupButtonStyle(kind: .secondary, height: 48))
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(GardenPalette.surface))

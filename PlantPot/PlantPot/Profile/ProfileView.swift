@@ -58,9 +58,10 @@ struct ProfileView: View {
     private var settingsCard: some View {
         ProfileCard {
             Group {
+                let wishlistCount = app.wishlistPlants.count + app.fertiliser.savedRecipes.count
                 ProfileRow(
-                    symbol: "bookmark", title: "My wishlist", subtitle: "Plants you saved for later",
-                    detail: app.wishlist.isEmpty ? nil : "\(app.wishlist.count)"
+                    symbol: "bookmark", title: "My wishlist", subtitle: "Plants and recipes you saved for later",
+                    detail: wishlistCount == 0 ? nil : "\(wishlistCount)"
                 ) { path.append(.wishlist) }
                 ProfileDivider()
                 ProfileRow(symbol: "bell", title: "Care reminders", subtitle: app.reminders.summary) {

@@ -164,7 +164,7 @@ struct PlantDetectedView: View {
             Text("What’s this plant called?")
                 .font(PlantPotChrome.heading(16))
                 .foregroundColor(PlantPotChrome.ink)
-            TextField("e.g. Monstera, or your own nickname", text: $typedName)
+            TextField("e.g. Monstera", text: $typedName)
                 .font(PlantPotChrome.body(15))
                 .focused($nameFocused)
                 .textInputAutocapitalization(.words)

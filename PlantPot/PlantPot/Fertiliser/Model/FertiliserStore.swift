@@ -68,13 +68,16 @@ final class FertiliserStore {
         return recipes.filter { $0.category == category }
     }
 
-    /// Batches still in progress, with their recipe.
+    /// Batches still in progress, with their recipe (one per recipe).
     var activeBatches: [FertiliserBatch] {
-        batches.filter { batch in
-            guard let recipe = self.recipe(batch.recipeID) else {
+        var seen: Set<FertiliserRecipe.ID> = []
+        return batches.filter { batch in
+            guard let recipe = self.recipe(batch.recipeID),
+                  batch.currentStep < recipe.steps.count,
+                  seen.insert(batch.recipeID).inserted else {
                 return false
             }
-            return batch.currentStep < recipe.steps.count
+            return true
         }
     }
 
@@ -154,6 +157,9 @@ final class FertiliserStore {
     /// Starts a new batch of a tested recipe and returns its id.
     @discardableResult
     func startBatch(of recipe: FertiliserRecipe) -> FertiliserBatch.ID {
+        if let existing = activeBatches.first(where: { $0.recipeID == recipe.id }) {
+            return existing.id
+        }
         let batch = FertiliserBatch(recipeID: recipe.id)
         batches.insert(batch, at: 0)
         return batch.id

@@ -88,6 +88,7 @@ enum PlantCatalog {
 
     static func plant(_ id: String) -> CatalogPlant? {
         all.first { $0.id == id }
+            ?? PurposePlantLibrary.plantRecords.first { $0.id == id }.flatMap(synthesize(from:))
     }
 
     /// Popular plants for "Find it by name", filtered by a search query.
