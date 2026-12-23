@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<dict/>
+<dict>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.scrouts.scrouts</string>
+	</array>
+	<!--
+	Switched off for now (see PlantPotFeatures). To enable, turn the flag on, add the capability in
+	Signing & Capabilities, and Xcode adds these keys:
+	  com.apple.developer.applesignin = [Default]
+	  com.apple.developer.weatherkit = true
+	-->
+</dict>
 </plist>

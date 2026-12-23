@@ -251,7 +251,7 @@ struct AccountView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(GardenPalette.border, lineWidth: 1)
             )
-        } else {
+        } else if PlantPotFeatures.appleSignIn {
             signedOutCard
         }
     }

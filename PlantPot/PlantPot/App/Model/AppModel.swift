@@ -227,6 +227,7 @@ final class AppModel {
         if let data = try? JSONEncoder().encode(snapshot) {
             try? data.write(to: storageURL, options: .atomic)
         }
+        publishWidget()
     }
 
     static var defaultStorageURL: URL? {

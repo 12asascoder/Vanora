@@ -3,6 +3,9 @@ import Foundation
 /// Fetches today's weather from Open-Meteo (free, no account or key needed).
 enum WeatherService {
     static func snapshot(latitude: Double, longitude: Double) async throws -> WeatherSnapshot {
+        if PlantPotFeatures.weatherKit {
+            return try await WeatherKitService.snapshot(latitude: latitude, longitude: longitude)
+        }
         var parts = URLComponents(string: "https://api.open-meteo.com/v1/forecast")
         parts?.queryItems = [
             URLQueryItem(name: "latitude", value: String(latitude)),

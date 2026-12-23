@@ -239,7 +239,7 @@ struct NameView: View {
         gateUpdateTask?.cancel()
         gateName = trimmed
         app.updateName(trimmed)
-        navigation.push(.signIn)
+        navigation.push(PlantPotFeatures.appleSignIn ? .signIn : .location)
     }
 }
 
