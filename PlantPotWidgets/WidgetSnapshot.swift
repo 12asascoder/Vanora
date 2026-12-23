@@ -14,6 +14,8 @@ nonisolated struct WidgetReminder: Codable, Hashable, Identifiable, Sendable {
     let subtitle: String
     let symbol: String
     let isDone: Bool
+    /// The real plant the task is about, such as "Aloe vera". Nil for tasks like fertiliser.
+    var plant: String?
 }
 
 /// Today's reminders, written by the app and read by the widget through the app group.

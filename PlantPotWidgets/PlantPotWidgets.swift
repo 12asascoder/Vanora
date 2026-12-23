@@ -33,134 +33,170 @@ struct PlantPotReminderWidget: Widget {
         StaticConfiguration(kind: WidgetShared.kind, provider: ReminderProvider()) { entry in
             ReminderWidgetView(entry: entry)
         }
-        .configurationDisplayName("Plant reminders")
-        .description("Today's care reminders for your plants.")
+        .configurationDisplayName("Plant reminder")
+        .description("A friendly nudge about the plant that needs you today.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
 
-// MARK: - Views
+// MARK: - Palette (the app's garden colours)
+
+private extension Color {
+    init(hex value: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
+    }
+}
 
 private enum Palette {
-    static let forest = Color(red: 0.18, green: 0.35, blue: 0.24)
-    static let cream = Color(red: 0.98, green: 0.97, blue: 0.93)
-    static let ink = Color(red: 0.12, green: 0.17, blue: 0.14)
-    static let muted = Color(red: 0.12, green: 0.17, blue: 0.14).opacity(0.6)
+    static let canvas = Color(hex: 0xFBF3E0)
+    static let sky = Color(hex: 0xFBF1DE)
+    static let grass = Color(hex: 0x98BA6C)
+    static let ink = Color(hex: 0x3B2F22)
+    static let inkSecondary = Color(hex: 0x6A5741)
+    static let woodInk = Color(hex: 0x6E4A2C)
+    static let forest = Color(hex: 0x3F6B35)
 }
+
+// MARK: - Message
+
+/// The nudge shown on the widget: a short line about the plant that needs the user today.
+private struct Nudge {
+    let line: String
+    let symbol: String
+    let caption: String
+
+    init(snapshot: WidgetSnapshot?, day: Date) {
+        guard let snapshot, snapshot.isCurrent else {
+            self.init(line: "Your garden is waiting. Come say hello today.", symbol: "leaf.fill", caption: "Open Plant Pot")
+            return
+        }
+        guard let next = snapshot.pending.first else {
+            let done = [
+                "All done today. Your garden says thank you.",
+                "Every plant is happy today. Nicely done."
+            ]
+            self.init(
+                line: done[Self.pick(done.count, day: day)],
+                symbol: "checkmark.circle.fill",
+                caption: snapshot.reminders.isEmpty ? "Nothing due today" : "All tasks done"
+            )
+            return
+        }
+        let count = snapshot.pending.count
+        let caption = count == 1 ? "1 task today" : "\(count) tasks today"
+        // Only tasks about a real plant get a plant line, so the name is always one the user added.
+        guard let target = snapshot.pending.first(where: { $0.plant != nil }), let plant = target.plant else {
+            self.init(line: "Your fertiliser needs a look today.", symbol: next.symbol, caption: caption)
+            return
+        }
+        let others = snapshot.pending.filter { $0.symbol == "drop" && $0.plant != nil }.count - 1
+        let lines: [String]
+        switch target.symbol {
+        case "drop" where others > 0:
+            let more = others == 1 ? "1 more plant needs" : "\(others) more plants need"
+            lines = ["\(plant) and \(more) water today."]
+        case "drop":
+            lines = [
+                "\(plant) needs water today.",
+                "\(plant) is thirsty. Come give it a drink.",
+                "\(plant) is waiting for you. A little water goes a long way."
+            ]
+        case "heart.text.square":
+            lines = [
+                "\(plant) is on the mend. Come check in on it today.",
+                "\(plant) needs a little care today."
+            ]
+        default:
+            lines = ["\(plant) should come inside tonight. A storm is on the way."]
+        }
+        self.init(line: lines[Self.pick(lines.count, day: day)], symbol: target.symbol, caption: caption)
+    }
+
+    private init(line: String, symbol: String, caption: String) {
+        self.line = line
+        self.symbol = symbol
+        self.caption = caption
+    }
+
+    /// Same line all day, a different one tomorrow.
+    private static func pick(_ count: Int, day: Date) -> Int {
+        (Calendar.current.ordinality(of: .day, in: .era, for: day) ?? 0) % count
+    }
+}
+
+// MARK: - View
 
 struct ReminderWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: ReminderEntry
 
-    private var snapshot: WidgetSnapshot? {
-        entry.snapshot?.isCurrent == true ? entry.snapshot : nil
-    }
+    private var nudge: Nudge { Nudge(snapshot: entry.snapshot, day: entry.date) }
 
     var body: some View {
         content
-            .containerBackground(for: .widget) { Palette.cream }
+            .containerBackground(for: .widget) {
+                ZStack(alignment: .bottomTrailing) {
+                    LinearGradient(
+                        colors: [Palette.sky, Palette.canvas, Palette.grass.opacity(0.35)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    Image(systemName: "leaf.fill")
+                        .font(.system(size: 120))
+                        .foregroundStyle(Palette.forest.opacity(0.08))
+                        .rotationEffect(.degrees(-20))
+                        .offset(x: 24, y: 24)
+                }
+            }
     }
 
     @ViewBuilder
     private var content: some View {
-        switch family {
-        case .accessoryRectangular:
-            lockScreen
-        case .systemSmall:
-            small
-        default:
-            medium
-        }
-    }
-
-    private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            header
-            if let snapshot, snapshot.reminders.isEmpty == false {
-                ForEach(snapshot.pending.prefix(2)) { reminder in
-                    row(reminder, showsSubtitle: false)
-                }
-                if snapshot.pending.isEmpty {
-                    Text("All done today")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                }
-            } else {
-                emptyText
+        if family == .accessoryRectangular {
+            VStack(alignment: .leading, spacing: 2) {
+                Label("Plant Pot", systemImage: "leaf.fill").font(.headline)
+                Text(nudge.line).font(.caption).lineLimit(2)
             }
-            Spacer(minLength: 0)
+        } else {
+            card
         }
     }
 
-    private var medium: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            header
-            if let snapshot, snapshot.reminders.isEmpty == false {
-                ForEach(snapshot.reminders.prefix(4)) { reminder in
-                    row(reminder, showsSubtitle: true)
-                }
-            } else {
-                emptyText
+    private var isSmall: Bool { family == .systemSmall }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: nudge.symbol)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(Palette.forest))
+                Text("PLANT POT")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .tracking(0.8)
+                    .foregroundStyle(Palette.woodInk)
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: 4)
+            Text(nudge.line)
+                .font(.system(size: isSmall ? 15 : 20, weight: .bold, design: .rounded))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(isSmall ? 5 : 3)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Text(nudge.caption)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Palette.forest))
         }
-    }
-
-    private var lockScreen: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Label(headline, systemImage: "leaf.fill")
-                .font(.headline)
-            if let next = snapshot?.pending.first {
-                Text(next.title).font(.caption)
-            } else {
-                Text(snapshot == nil ? "Open Plant Pot" : "All done today").font(.caption)
-            }
-        }
-    }
-
-    private var header: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "leaf.fill").foregroundStyle(Palette.forest)
-            Text(headline)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Palette.forest)
-        }
-    }
-
-    private var headline: String {
-        guard let snapshot else {
-            return "Plant Pot"
-        }
-        let count = snapshot.pending.count
-        return count == 0 ? "All done" : "\(count) to do today"
-    }
-
-    private var emptyText: some View {
-        Text(snapshot == nil ? "Open Plant Pot to see today's reminders." : "No reminders today.")
-            .font(.system(size: 13))
-            .foregroundStyle(Palette.muted)
-    }
-
-    private func row(_ reminder: WidgetReminder, showsSubtitle: Bool) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: reminder.isDone ? "checkmark.circle.fill" : reminder.symbol)
-                .font(.system(size: 14))
-                .foregroundStyle(reminder.isDone ? Palette.forest : Palette.ink)
-                .frame(width: 20)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(reminder.title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .strikethrough(reminder.isDone)
-                    .foregroundStyle(reminder.isDone ? Palette.muted : Palette.ink)
-                    .lineLimit(1)
-                if showsSubtitle {
-                    Text(reminder.subtitle)
-                        .font(.system(size: 11))
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(1)
-                }
-            }
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -168,17 +204,22 @@ struct ReminderWidgetView: View {
 
 extension WidgetSnapshot {
     static let sample = WidgetSnapshot(
-        name: "Riya",
+        name: "Arnav",
         reminders: [
-            WidgetReminder(id: "1", title: "Water Money plant", subtitle: "Balcony · due every day", symbol: "drop", isDone: false),
-            WidgetReminder(id: "2", title: "Check-in · Basil", subtitle: "Day 3 of 7", symbol: "heart.text.square", isDone: false),
-            WidgetReminder(id: "3", title: "Water Snake plant", subtitle: "Living room · due every day", symbol: "drop", isDone: true)
+            WidgetReminder(id: "1", title: "Water Aloe vera", subtitle: "Outdoor garden", symbol: "drop", isDone: false, plant: "Aloe vera"),
+            WidgetReminder(id: "2", title: "Water Sage", subtitle: "Outdoor garden", symbol: "drop", isDone: false, plant: "Sage")
         ],
         updated: .now
     )
 }
 
 #Preview("Medium", as: .systemMedium) {
+    PlantPotReminderWidget()
+} timeline: {
+    ReminderEntry(date: .now, snapshot: .sample)
+}
+
+#Preview("Small", as: .systemSmall) {
     PlantPotReminderWidget()
 } timeline: {
     ReminderEntry(date: .now, snapshot: .sample)
